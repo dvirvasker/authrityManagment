@@ -87,38 +87,38 @@ function HomePage(props) {
 
   useEffect(async () => {
     console.log(user.personalnumber);
-    let axiosStrDashboardData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/all`;
-    // const axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
-    let axiosStrDashboardTodayData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/Today/all`;
+    let axiosStrDashboardData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/all`;
+    // const axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
+    let axiosStrDashboardTodayData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/Today/all`;
 
     if (user.admin === "0") {
       // על פי nfkuk ybt
 
-      axiosStrDashboardData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/all`;
-      //  axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
-      axiosStrDashboardTodayData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/Today/all`;
+      axiosStrDashboardData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/all`;
+      //  axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
+      axiosStrDashboardTodayData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/Today/all`;
     } else if (user.admin === "1") {
       // for here in army the last else if insted
       // על פי פיקוד
-      axiosStrDashboardData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/pikod/${user.pikod}`;
-      //  axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
-      axiosStrDashboardTodayData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/Today/pikod/${user.pikod}`;
+      axiosStrDashboardData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/pikod/${user.pikod}`;
+      //  axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
+      axiosStrDashboardTodayData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/Today/pikod/${user.pikod}`;
     } else if (user.admin === "2") {
       // על פי מסגרות טנא
-      axiosStrDashboardData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/all`;
-      //  axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
-      axiosStrDashboardTodayData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/Today/all`;
+      axiosStrDashboardData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/all`;
+      //  axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
+      axiosStrDashboardTodayData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/Today/all`;
     } else if (user.admin === "3" && props.userView === "sourceHoli_Home") {
       // על פי גוף משלח
-      axiosStrDashboardData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/gofMeshaleh/${user.source_holi}`;
-      //  axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
-      axiosStrDashboardTodayData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/Today/gofMeshaleh/${user.source_holi}`;
+      axiosStrDashboardData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/gofMeshaleh/${user.source_holi}`;
+      //  axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
+      axiosStrDashboardTodayData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/Today/gofMeshaleh/${user.source_holi}`;
     } else if (user.admin === "3" && props.userView === "sourceHoli_all") {
       // thats in the army because of user state
       // על פי פיקוד
-      axiosStrDashboardData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/pikod/${user.source_holi}`;
-      //  axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
-      axiosStrDashboardTodayData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/Today/pikod/${user.source_holi}`;
+      axiosStrDashboardData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/pikod/${user.source_holi}`;
+      //  axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
+      axiosStrDashboardTodayData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/Today/pikod/${user.source_holi}`;
     }
 
     axios
@@ -146,7 +146,7 @@ function HomePage(props) {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/Pikod/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Pikod/`)
       .then((response) => {
         setPikodsDB(response.data);
         // console.log(response.data);
@@ -158,38 +158,38 @@ function HomePage(props) {
 
   useEffect(async () => {
     console.log(user.personalnumber);
-    let axiosStrDashboardData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/all`;
-    // const axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
-    let axiosStrDashboardTodayData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/Today/all`;
+    let axiosStrDashboardData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/all`;
+    // const axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
+    let axiosStrDashboardTodayData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/Today/all`;
 
     if (user.admin === "0") {
       // על פי nfkuk ybt
 
-      axiosStrDashboardData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/all`;
-      //  axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
-      axiosStrDashboardTodayData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/Today/all`;
+      axiosStrDashboardData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/all`;
+      //  axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
+      axiosStrDashboardTodayData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/Today/all`;
     } else if (user.admin === "1") {
       // for here in army the last else if insted
       // על פי פיקוד
-      axiosStrDashboardData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/pikod/${user.pikod}`;
-      //  axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
-      axiosStrDashboardTodayData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/Today/pikod/${user.pikod}`;
+      axiosStrDashboardData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/pikod/${user.pikod}`;
+      //  axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
+      axiosStrDashboardTodayData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/Today/pikod/${user.pikod}`;
     } else if (user.admin === "2") {
       // על פי מסגרות טנא
-      axiosStrDashboardData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/all`;
-      //  axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
-      axiosStrDashboardTodayData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/Today/all`;
+      axiosStrDashboardData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/all`;
+      //  axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
+      axiosStrDashboardTodayData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/Today/all`;
     } else if (user.admin === "3" && props.userView === "sourceHoli_Home") {
       // על פי גוף משלח
-      axiosStrDashboardData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/gofMeshaleh/${user.source_holi}`;
-      //  axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
-      axiosStrDashboardTodayData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/Today/gofMeshaleh/${user.source_holi}`;
+      axiosStrDashboardData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/gofMeshaleh/${user.source_holi}`;
+      //  axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
+      axiosStrDashboardTodayData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/Today/gofMeshaleh/${user.source_holi}`;
     } else if (user.admin === "3" && props.userView === "sourceHoli_all") {
       // thats in the army because of user state
       // על פי פיקוד
-      axiosStrDashboardData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/pikod/${user.source_holi}`;
-      //  axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
-      axiosStrDashboardTodayData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/Today/pikod/${user.source_holi}`;
+      axiosStrDashboardData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/pikod/${user.source_holi}`;
+      //  axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/all`;
+      axiosStrDashboardTodayData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/Today/pikod/${user.source_holi}`;
     }
 
     axios
@@ -217,7 +217,7 @@ function HomePage(props) {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/Pikod/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Pikod/`)
       .then((response) => {
         setPikodsDB(response.data);
         // console.log(response.data);

@@ -64,8 +64,8 @@ const colors = {
   },
   mekatnar: {
     // main: "#a47148",
-    main: "#1991DC",
-    focus: "#1e2f97",
+    main: "#FF1F01",
+    focus: "#FFC700",
     // focus: "#ddb892",
   },
   success: {
@@ -123,8 +123,8 @@ const colors = {
       state: "#1A73E8",
     },
     mekatnar: {
-      main: "#1991DC",
-      state: "#1e2f97",
+      main: "#FF1F01",
+      state: "#FFC700",
     },
     success: {
       main: "#66BB6A",
@@ -232,8 +232,8 @@ const colors = {
       text: "#095bc6",
     },
     mekatnar: {
-      background: "#82CDF2",
-      text: "#0D1340",
+      background: "#fcd3d0",
+      text: "#FF1F01",
     },
     success: {
       background: "#bce2be",
@@ -259,6 +259,39 @@ const colors = {
       background: "#8097bf",
       text: "#1e2e4a",
     },
+
+    // ? 25 - 20 ממתין להתייחסות בה"ד
+    // ? 50 - ממתין לזימון
+    // ? 75 - ביצע מבחן
+    // ? 100 - הוסמך
+    // ? 888 - לא עומד בקריטריונים
+    // ? 999 - לא הוסמך
+    status: {
+      25: {
+        background: "#fcd3d0",
+        text: "#f61200",
+      },
+      50: {
+        background: "#ffd59f",
+        text: "#c87000",
+      },
+      75: {
+        background: "#bce2be",
+        text: "#339537",
+      },
+      100: {
+        background: "#82CDF2",
+        text: "#1e2f97",
+      },
+      888: {
+        background: "#fcd3d0",
+        text: "#f61200",
+      },
+      999: {
+        background: "#fcd3d0",
+        text: "#f61200",
+      },
+    },
   },
 
   coloredShadows: {
@@ -266,7 +299,7 @@ const colors = {
     primary: "#1991DC",
     secondary: "#110e0e",
     info: "#00bbd4",
-    mekatnar: "#1991DC",
+    mekatnar: "#f44336",
     success: "#4caf4f",
     warning: "#ff9900",
     error: "#f44336",
@@ -277,8 +310,8 @@ const colors = {
   inputBorderColor: "#d2d6da",
 
   tabs: {
-    indicator: { boxShadow: "#82CDF2" },
-    // indicator: { boxShadow: "#ddd" },
+    // indicator: { boxShadow: "#82CDF2" },
+    indicator: { boxShadow: "#ddd" },
   },
 };
 

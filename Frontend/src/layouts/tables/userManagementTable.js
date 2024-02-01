@@ -133,7 +133,7 @@ const userManagementTable = () => {
                 id="demo-simple-select-autowidth"
                 value={() => {
                   axios
-                    .post(`http://localhost:5000/TapiTableApi/user/getuserbyid`, {
+                    .post(`http://localhost:5000/authrityManagmentAPI/user/getuserbyid`, {
                       userid: pressedID,
                     })
                     .then(
@@ -147,7 +147,7 @@ const userManagementTable = () => {
                 }}
                 onChange={() => {
                   axios
-                    .put(`http://localhost:5000/TapiTableApi/user/update/${pressedID}`, {
+                    .put(`http://localhost:5000/authrityManagmentAPI/user/update/${pressedID}`, {
                       admin: "00",
                       adminType: "00",
                     })

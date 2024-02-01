@@ -73,7 +73,7 @@ const soldierKevaTable = () => {
 
   // useEffect(() => {
   //   axios
-  //     .get(`http://localhost:5000/TapiTableApi/SourceHoliClassType/`)
+  //     .get(`http://localhost:5000/authrityManagmentAPI/SourceHoliClassType/`)
   //     .then((response) => {
   //       const temp1 = response.data.map((item) => ({ label: item.name, id: item._id }));
   //       // const temp = [{ label: "בחר", id: "בחר" }];
@@ -182,25 +182,25 @@ const soldierKevaTable = () => {
         ? (tempdata_to_excel[i].pikod_m = tempdata_to_excel[i].pikod)
         : (tempdata_to_excel[i].pikod_m = " ");
 
-        tempdata_to_excel[i].unit
+      tempdata_to_excel[i].unit
         ? (tempdata_to_excel[i].unit_m = tempdata_to_excel[i].unit)
         : (tempdata_to_excel[i].unit_m = " ");
 
-        tempdata_to_excel[i].pikod_kashak
+      tempdata_to_excel[i].pikod_kashak
         ? (tempdata_to_excel[i].pikod_kashak_m = tempdata_to_excel[i].pikod_kashak)
         : (tempdata_to_excel[i].pikod_kashak_m = " ");
 
-    //   tempdata_to_excel[i].ogda
-    //     ? (tempdata_to_excel[i].ogda_m = tempdata_to_excel[i].ogda)
-    //     : (tempdata_to_excel[i].ogda_m = " ");
+      //   tempdata_to_excel[i].ogda
+      //     ? (tempdata_to_excel[i].ogda_m = tempdata_to_excel[i].ogda)
+      //     : (tempdata_to_excel[i].ogda_m = " ");
 
-    //   tempdata_to_excel[i].hativa
-    //     ? (tempdata_to_excel[i].hativa_m = tempdata_to_excel[i].hativa)
-    //     : (tempdata_to_excel[i].hativa_m = " ");
+      //   tempdata_to_excel[i].hativa
+      //     ? (tempdata_to_excel[i].hativa_m = tempdata_to_excel[i].hativa)
+      //     : (tempdata_to_excel[i].hativa_m = " ");
 
-    //   tempdata_to_excel[i].gdod
-    //     ? (tempdata_to_excel[i].gdod_m = tempdata_to_excel[i].gdod)
-    //     : (tempdata_to_excel[i].gdod_m = " ");
+      //   tempdata_to_excel[i].gdod
+      //     ? (tempdata_to_excel[i].gdod_m = tempdata_to_excel[i].gdod)
+      //     : (tempdata_to_excel[i].gdod_m = " ");
     }
 
     // export to excel -fix

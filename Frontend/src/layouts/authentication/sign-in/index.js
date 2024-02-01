@@ -243,7 +243,7 @@ function signIn() {
     setSignInData({ ...signInData, loading: true, successmsg: false, error: false });
     const { personalnumber, password } = signInData;
     await axios
-      .post(`http://localhost:5000/TapiTableApi/signin`, { personalnumber })
+      .post(`http://localhost:5000/authrityManagmentAPI/signin`, { personalnumber })
       .then((res) => {
         // console.log(res.data.user);
         if (res.data.user === "DoNotExist" || res.data.user === undefined) {

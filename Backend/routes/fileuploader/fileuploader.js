@@ -1,4 +1,4 @@
-"use strict";
+// "use strict";
 const express = require("express");
 const router = express.Router();
 const { upload } = require("../../helpers/filehelper");
@@ -14,7 +14,7 @@ const {
   deleteMultiFiles,
   showFiles,
   // uploadToraHeilitVolumes,
-} = require("../../controllers/authentication/fileuploader/fileuploader");
+} = require("../../controllers/fileuploader/fileuploader");
 
 router.post("/singleFile", upload.single("file"), singleFileUpload);
 router.post("/multipleFiles", upload.array("files"), multipleFileUpload);

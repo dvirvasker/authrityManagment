@@ -52,85 +52,41 @@ mongoose
 //user routes
 const authRoutes = require("./routes/authentication/auth");
 const userRoutes = require("./routes/authentication/users");
-app.use("/TapiTableApi", authRoutes);
-app.use("/TapiTableApi", userRoutes);
-
-//Template Example Requests routes for Client
-// const HolyaReports = require("./routes/reports/report");
-// app.use("/TapiTableApi/HolyaReports", HolyaReports);
-
-const CasualtiesFamily = require("./routes/casualtiesFamily/casualtiesFamily");
-app.use("/TapiTableApi/CasualtiesFamily", CasualtiesFamily);
-
-const SoldiersKeva = require("./routes/soldiersKeva/soldiersKeva");
-app.use("/TapiTableApi/SoldiersKeva", SoldiersKeva);
-
-const halals = require("./routes/halal/halal");
-app.use("/TapiTableApi/halals", halals);
-
-const ranks = require("./routes/rank/rank");
-app.use("/TapiTableApi/ranks", ranks);
-
-const familystatus = require("./routes/familystatus/familystatus");
-app.use("/TapiTableApi/familystatus", familystatus);
-
-const forces = require("./routes/force/force");
-app.use("/TapiTableApi/forces", forces);
-
-const servicetypes = require("./routes/servicetype/servicetype");
-app.use("/TapiTableApi/servicetypes", servicetypes);
-
-const professions = require("./routes/profession/profession");
-app.use("/TapiTableApi/professions", professions);
-
-const minoritys = require("./routes/minority/minority");
-app.use("/TapiTableApi/minoritys", minoritys);
-
-const mainfalls = require("./routes/mainfall/mainfall");
-app.use("/TapiTableApi/mainfalls", mainfalls);
-
-const cemeterys = require("./routes/cemetery/cemetery");
-app.use("/TapiTableApi/cemetery", cemeterys);
-
-const relationships = require("./routes/relationship/relationship");
-app.use("/TapiTableApi/relationship", relationships);
+app.use("/authrityManagmentAPI", authRoutes);
+app.use("/authrityManagmentAPI", userRoutes);
 
 const Pikod = require("./routes/units/pikod");
-app.use("/TapiTableApi/Pikod", Pikod);
-
-const pikodkashak = require("./routes/units/pikodkashak");
-app.use("/TapiTableApi/pikodkashak", pikodkashak);
-
-const unit = require("./routes/units/unit");
-app.use("/TapiTableApi/unit", unit);
+app.use("/authrityManagmentAPI/Pikod", Pikod);
 
 const Ogda = require("./routes/units/ogda");
-app.use("/TapiTableApi/Ogda", Ogda);
+app.use("/authrityManagmentAPI/Ogda", Ogda);
 
 const Hativa = require("./routes/units/hativa");
-app.use("/TapiTableApi/Hativa", Hativa);
+app.use("/authrityManagmentAPI/Hativa", Hativa);
 
 const Gdod = require("./routes/units/gdod");
-app.use("/TapiTableApi/Gdod", Gdod);
+app.use("/authrityManagmentAPI/Gdod", Gdod);
 
-const day = require("./routes/date/day");
-app.use("/TapiTableApi/day", day);
+const Profession = require("./routes/professions/professions");
+app.use("/authrityManagmentAPI/Profession", Profession);
 
-const month = require("./routes/date/month");
-app.use("/TapiTableApi/month", month);
+const Frame = require("./routes/frames/frames");
+app.use("/authrityManagmentAPI/Frame", Frame);
 
-const year = require("./routes/date/year");
-app.use("/TapiTableApi/year", year);
+const Stage = require("./routes/stages/stages");
+app.use("/authrityManagmentAPI/Stage", Stage);
 
+const Request = require("./routes/requests/requests");
+app.use("/authrityManagmentAPI/Request", Request);
 
 //* file uploader Routes
 // upload files
 const fileuploaderRoutes = require("./routes/fileuploader/fileuploader");
-app.use("/TapiTableApi", fileuploaderRoutes);
+app.use("/authrityManagmentAPI", fileuploaderRoutes);
 
 //! ----------------- nodemailer --------------------
 // app.use(express.static(path.join(__dirname, "./public")));
-// app.post("/TapiTableApi/sendemail", (req, res) => {
+// app.post("/authrityManagmentAPI/sendemail", (req, res) => {
 //   console.log(req.body);
 //   const { mail } = req.body;
 //   const { type } = req.body;
@@ -145,7 +101,7 @@ app.use("/TapiTableApi", fileuploaderRoutes);
 //   });
 //   sendEmail(mailList, type, msd, reportID, zadik, amlah);
 // });
-// app.post("/TapiTableApi/sendemail/sourceHoli", (req, res) => {
+// app.post("/authrityManagmentAPI/sendemail/sourceHoli", (req, res) => {
 //   console.log("sendemail/sourceHoli");
 //   console.log(req.body);
 //   // const { sourceHoli } = req.body;

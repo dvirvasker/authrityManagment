@@ -64,7 +64,7 @@ export default function data() {
 
   useEffect(() => {
     axios
-      .get(`http://localhost:5000/TapiTableApi/usersLevel`)
+      .get(`http://localhost:5000/authrityManagmentAPI/usersLevel`)
       .then((response) => {
         // console.log(response.data);
         if (user.user.admin === "0") {
@@ -116,7 +116,7 @@ export default function data() {
   };
 
   const handleChange = () => {
-    // axios.post(`http://localhost:5000/TapiTableApi/updateApproved`, ).then((res) => {
+    // axios.post(`http://localhost:5000/authrityManagmentAPI/updateApproved`, ).then((res) => {
     //   // toast.success(`הטופס נשלח בהצלחה`);
     //   // history.push(`/signin`);
     //   console.log(res.data);
@@ -128,14 +128,20 @@ export default function data() {
     let typeName = "";
     let color = "mekatnar";
     if (admin === "0") {
-      typeName = "מנהל מערכת";
+      typeName = 'קה"ד';
       color = "success";
     } else if (admin === "1") {
-      typeName = "צפייה";
+      typeName = "מפקד מסגרת";
       color = "mekatnar";
     } else if (admin === "2") {
-      typeName = "עריכה";
+      typeName = "מנחה הכשרות חילי";
       color = "warning";
+    } else if (admin === "3") {
+      typeName = "מנחה פיתוח המקצועיות";
+      color = "info";
+    } else if (admin === "4") {
+      typeName = 'קצין כ"א';
+      color = "mekatnar";
     }
     return [typeName, color];
   };

@@ -192,7 +192,7 @@ export default function SoldierKevaForm() {
 
   useEffect(() => {
     axios
-      .get(`http://localhost:5000/TapiTableApi/ranks/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/ranks/`)
       .then((response) => {
         setRanks(response.data);
         // console.log(response.data);
@@ -202,7 +202,7 @@ export default function SoldierKevaForm() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/Pikod/pikod`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Pikod/pikod`)
       .then((response) => {
         setPikods(response.data);
         // console.log(response.data);
@@ -211,8 +211,8 @@ export default function SoldierKevaForm() {
         console.log(error);
       });
 
-      axios
-      .get(`http://localhost:5000/TapiTableApi/pikodKashak`)
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/pikodKashak`)
       .then((response) => {
         setPikodKashaks(response.data);
         // console.log(response.data);
@@ -221,15 +221,13 @@ export default function SoldierKevaForm() {
         console.log(error);
       });
 
-    axios
-      .get(`http://localhost:5000/TapiTableApi/unit`)
-      .then((response) => {
-        setUnits(response.data);
-        // console.log(response.data);
-      })
+    axios.get(`http://localhost:5000/authrityManagmentAPI/unit`).then((response) => {
+      setUnits(response.data);
+      // console.log(response.data);
+    });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Ogda/ogda`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Ogda/ogda`)
     //   .then((response) => {
     //     setOgdas(response.data);
     //     // console.log(response.data);
@@ -239,7 +237,7 @@ export default function SoldierKevaForm() {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Hativa/hativa`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Hativa/hativa`)
     //   .then((response) => {
     //     setHativas(response.data);
     //     // console.log(response.data);
@@ -249,7 +247,7 @@ export default function SoldierKevaForm() {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Gdod/gdod`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod`)
     //   .then((response) => {
     //     setGdods(response.data);
     //     // console.log(response.data);
@@ -261,7 +259,7 @@ export default function SoldierKevaForm() {
 
   // useEffect(() => {
   //   axios
-  //     .post(`http://localhost:5000/TapiTableApi/Ogda/ogda/ogdotByPikodId`, { pikod: data.pikod })
+  //     .post(`http://localhost:5000/authrityManagmentAPI/Ogda/ogda/ogdotByPikodId`, { pikod: data.pikod })
   //     .then((response) => {
   //       setOgdas(response.data);
   //       // console.log(response.data);
@@ -273,7 +271,7 @@ export default function SoldierKevaForm() {
 
   // useEffect(() => {
   //   axios
-  //     .post(`http://localhost:5000/TapiTableApi/Hativa/hativa/hativasbyogdaid`, { ogda: data.ogda })
+  //     .post(`http://localhost:5000/authrityManagmentAPI/Hativa/hativa/hativasbyogdaid`, { ogda: data.ogda })
   //     .then((response) => {
   //       setHativas(response.data);
   //       // console.log(response.data);
@@ -285,7 +283,7 @@ export default function SoldierKevaForm() {
 
   // useEffect(() => {
   //   axios
-  //     .post(`http://localhost:5000/TapiTableApi/Gdod/gdod/gdodsByHativaId`, { hativa: data.hativa })
+  //     .post(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod/gdodsByHativaId`, { hativa: data.hativa })
   //     .then((response) => {
   //       setGdods(response.data);
   //       // console.log(response.data);
@@ -400,7 +398,7 @@ export default function SoldierKevaForm() {
 
     console.log(requestData);
     axios
-      .post(`http://localhost:5000/TapiTableApi/SoldiersKeva/add`, requestData)
+      .post(`http://localhost:5000/authrityManagmentAPI/SoldiersKeva/add`, requestData)
       .then((response) => {
         setData({
           ...data,
@@ -675,7 +673,7 @@ export default function SoldierKevaForm() {
                 </FormGroup> */}
                 <FormGroup>
                   <Row>
-                  <Col
+                    <Col
                       style={{
                         justifyContent: "right",
                         alignContent: "right",

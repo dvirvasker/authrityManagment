@@ -7,16 +7,20 @@ const UserSchema = new mongoose.Schema(
     firstName: { type: String, trim: true, required: true, maxlength: 32 },
     lastName: { type: String, trim: true, required: true },
 
-    admin: { type: String, default: "0" },
     password: { type: String, required: true },
     // adminType: { type: String, default: "0" },
+    admin: { type: String, default: "0" },
     /*
-      ? 0 -  מנהל מערכת
-     ? 1 - צפייה  
-     ? 2 - עריכה  
+    ? 0 – קה"ד
+    ? 1 – מפקד מסגרת
+? 2 – מנחה הכשרות חילי
+? 3 – מנחה פיתוח המקצועיות
+? 4 – קצין כ"א
+ 
      */
 
     approved: { type: Boolean, default: false },
+    frame: { type: mongoose.Schema.Types.ObjectId, default: null },
   },
   { timestamps: true }
 );

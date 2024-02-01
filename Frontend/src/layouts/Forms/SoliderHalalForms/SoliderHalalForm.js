@@ -157,7 +157,7 @@ export default function soldierHalalForm() {
     type_minority: "",
     bereavement: "",
     date_death: "",
-    
+
     day_death_heb: "",
     month_death_heb: "",
     year_death_heb: "",
@@ -180,37 +180,37 @@ export default function soldierHalalForm() {
 
   useEffect(() => {
     axios
-    .get(`http://localhost:5000/TapiTableApi/day/`)
-    .then((response) => {
-      setDay(response.data);
-      // console.log(response.data);
-    })
-    .catch((error) => {
-      console.log(error);
-    });
+      .get(`http://localhost:5000/authrityManagmentAPI/day/`)
+      .then((response) => {
+        setDay(response.data);
+        // console.log(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
 
     axios
-    .get(`http://localhost:5000/TapiTableApi/month/`)
-    .then((response) => {
-      setMonth(response.data);
-      // console.log(response.data);
-    })
-    .catch((error) => {
-      console.log(error);
-    });
+      .get(`http://localhost:5000/authrityManagmentAPI/month/`)
+      .then((response) => {
+        setMonth(response.data);
+        // console.log(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
 
     axios
-    .get(`http://localhost:5000/TapiTableApi/year/`)
-    .then((response) => {
-      setYear(response.data);
-      // console.log(response.data);
-    })
-    .catch((error) => {
-      console.log(error);
-    });
+      .get(`http://localhost:5000/authrityManagmentAPI/year/`)
+      .then((response) => {
+        setYear(response.data);
+        // console.log(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/ranks/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/ranks/`)
       .then((response) => {
         setRanks(response.data);
         // console.log(response.data);
@@ -220,7 +220,7 @@ export default function soldierHalalForm() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/familystatus`)
+      .get(`http://localhost:5000/authrityManagmentAPI/familystatus`)
       .then((response) => {
         setFamilyStatus(response.data);
         // console.log(response.data);
@@ -230,7 +230,7 @@ export default function soldierHalalForm() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/forces`)
+      .get(`http://localhost:5000/authrityManagmentAPI/forces`)
       .then((response) => {
         setForces(response.data);
         // console.log(response.data);
@@ -240,7 +240,7 @@ export default function soldierHalalForm() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/servicetypes`)
+      .get(`http://localhost:5000/authrityManagmentAPI/servicetypes`)
       .then((response) => {
         setTypeService(response.data);
         // console.log(response.data);
@@ -250,7 +250,7 @@ export default function soldierHalalForm() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/professions`)
+      .get(`http://localhost:5000/authrityManagmentAPI/professions`)
       .then((response) => {
         setProfession(response.data);
         // console.log(response.data);
@@ -260,7 +260,7 @@ export default function soldierHalalForm() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/minoritys`)
+      .get(`http://localhost:5000/authrityManagmentAPI/minoritys`)
       .then((response) => {
         setMinority(response.data);
         // console.log(response.data);
@@ -270,7 +270,7 @@ export default function soldierHalalForm() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/mainfalls`)
+      .get(`http://localhost:5000/authrityManagmentAPI/mainfalls`)
       .then((response) => {
         setMainFall(response.data);
         // console.log(response.data);
@@ -280,7 +280,7 @@ export default function soldierHalalForm() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/cemetery`)
+      .get(`http://localhost:5000/authrityManagmentAPI/cemetery`)
       .then((response) => {
         setCemetery(response.data);
         // console.log(response.data);
@@ -290,7 +290,7 @@ export default function soldierHalalForm() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/Pikod/pikod`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Pikod/pikod`)
       .then((response) => {
         setPikods(response.data);
         // console.log(response.data);
@@ -300,7 +300,7 @@ export default function soldierHalalForm() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/pikodKashak`)
+      .get(`http://localhost:5000/authrityManagmentAPI/pikodKashak`)
       .then((response) => {
         setPikodKashaks(response.data);
         // console.log(response.data);
@@ -310,7 +310,7 @@ export default function soldierHalalForm() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/unit`)
+      .get(`http://localhost:5000/authrityManagmentAPI/unit`)
       .then((response) => {
         setUnits(response.data);
         // console.log(response.data);
@@ -322,7 +322,7 @@ export default function soldierHalalForm() {
 
   // useEffect(() => {
   //   axios
-  //     .post(`http://localhost:5000/TapiTableApi/Ogda/ogda/ogdotByPikodId`, { pikod: data.pikod })
+  //     .post(`http://localhost:5000/authrityManagmentAPI/Ogda/ogda/ogdotByPikodId`, { pikod: data.pikod })
   //     .then((response) => {
   //       setOgdas(response.data);
   //       // console.log(response.data);
@@ -334,7 +334,7 @@ export default function soldierHalalForm() {
 
   // useEffect(() => {
   //   axios
-  //     .post(`http://localhost:5000/TapiTableApi/Hativa/hativa/hativasbyogdaid`, { ogda: data.ogda })
+  //     .post(`http://localhost:5000/authrityManagmentAPI/Hativa/hativa/hativasbyogdaid`, { ogda: data.ogda })
   //     .then((response) => {
   //       setHativas(response.data);
   //       // console.log(response.data);
@@ -346,7 +346,7 @@ export default function soldierHalalForm() {
 
   // useEffect(() => {
   //   axios
-  //     .post(`http://localhost:5000/TapiTableApi/Gdod/gdod/gdodsByHativaId`, { hativa: data.hativa })
+  //     .post(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod/gdodsByHativaId`, { hativa: data.hativa })
   //     .then((response) => {
   //       setGdods(response.data);
   //       // console.log(response.data);
@@ -368,7 +368,7 @@ export default function soldierHalalForm() {
 
     //   setData({ ...data, [evt.target.name]: value, date_death_heb: hebrewDate });
     // } else {
-      setData({ ...data, [evt.target.name]: value });
+    setData({ ...data, [evt.target.name]: value });
     // }
   }
 
@@ -489,7 +489,7 @@ export default function soldierHalalForm() {
 
     console.log(requestData);
     axios
-      .post(`http://localhost:5000/TapiTableApi/halals/add`, requestData)
+      .post(`http://localhost:5000/authrityManagmentAPI/halals/add`, requestData)
       .then((response) => {
         setData({
           ...data,
@@ -1231,7 +1231,7 @@ export default function soldierHalalForm() {
                 </FormGroup>
                 <FormGroup>
                   <Row>
-                  <Col
+                    <Col
                       style={{
                         justifyContent: "right",
                         alignContent: "right",
@@ -1300,7 +1300,6 @@ export default function soldierHalalForm() {
                         ))}{" "}
                       </Input>
                     </Col>
-
                   </Row>
                 </FormGroup>
                 <FormGroup>

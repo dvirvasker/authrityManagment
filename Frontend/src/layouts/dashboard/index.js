@@ -141,10 +141,10 @@ function Dashboard() {
 
   useMemo(async () => {
     console.log(user.personalnumber);
-    const axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/range/all`;
-    const axiosStrDashboardEvgHourDate = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByhour/Date/range/all`;
-    const axiosStrDashboardSourceHoliGrap = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/Date/range/getAllReportsDateRangeApproved`;
-    const axiosStrDashboardTop7ClassReport = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByClassReport/Date/range/pie`;
+    const axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/range/all`;
+    const axiosStrDashboardEvgHourDate = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByhour/Date/range/all`;
+    const axiosStrDashboardSourceHoliGrap = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/Date/range/getAllReportsDateRangeApproved`;
+    const axiosStrDashboardTop7ClassReport = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByClassReport/Date/range/pie`;
 
     axios
       .post(axiosStrDashboardDateRangeData, {
@@ -207,7 +207,7 @@ function Dashboard() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/Pikod/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Pikod/`)
       .then((response) => {
         setPikodsDB(response.data);
         // console.log(response.data);
@@ -217,7 +217,7 @@ function Dashboard() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/Pikod/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Pikod/`)
       .then((response) => {
         setPikodsDB(response.data);
         // console.log(response.data);
@@ -227,7 +227,7 @@ function Dashboard() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/SourceHoliClassType/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/SourceHoliClassType/`)
       .then((response) => {
         setClassReportsDB(response.data);
         // console.log(response.data);
@@ -239,10 +239,10 @@ function Dashboard() {
 
   useMemo(async () => {
     console.log(user.personalnumber);
-    const axiosStrDashboardDateRangeData = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByStatus/Date/range/all`;
-    const axiosStrDashboardEvgHourDate = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByhour/Date/range/all`;
-    const axiosStrDashboardSourceHoliGrap = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/Date/range/getAllReportsDateRangeApproved`;
-    const axiosStrDashboardTop7ClassReport = `http://localhost:5000/TapiTableApi/HolyaReports/report/dashboardData/CountByClassReport/Date/range/pie`;
+    const axiosStrDashboardDateRangeData = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByStatus/Date/range/all`;
+    const axiosStrDashboardEvgHourDate = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByhour/Date/range/all`;
+    const axiosStrDashboardSourceHoliGrap = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/Date/range/getAllReportsDateRangeApproved`;
+    const axiosStrDashboardTop7ClassReport = `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/dashboardData/CountByClassReport/Date/range/pie`;
 
     axios
       .post(axiosStrDashboardDateRangeData, {
@@ -305,7 +305,7 @@ function Dashboard() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/Pikod/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Pikod/`)
       .then((response) => {
         setPikodsDB(response.data);
         // console.log(response.data);

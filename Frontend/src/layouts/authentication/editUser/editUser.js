@@ -72,9 +72,11 @@ function EditUser() {
     firstName: "",
     lastName: "",
     personalnumber: "",
-    password: "",
 
     admin: "",
+    frame: null,
+
+    password: "",
 
     approved: false,
   });
@@ -87,12 +89,12 @@ function EditUser() {
     NavigateToReferrer: false,
   });
 
-  const [pikods, setPikods] = useState([]);
+  const [frames, setFrames] = useState([]);
   useEffect(() => {
     axios
-      .get(`http://localhost:5000/TapiTableApi/Pikod/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Frame/find`)
       .then((response) => {
-        setPikods(response.data);
+        setFrames(response.data);
       })
       .catch((error) => {
         console.log(error);
@@ -100,7 +102,7 @@ function EditUser() {
       });
 
     axios
-      .post(`http://localhost:5000/TapiTableApi/getuserbyid`, { userid: params.id })
+      .post(`http://localhost:5000/authrityManagmentAPI/getuserbyid`, { userid: params.id })
       .then((response) => {
         setEditUserData(response.data);
       })
@@ -248,15 +250,53 @@ function EditUser() {
     let flag = true;
     const ErrorReason = [];
 
+    if (editUserData.personalnumber === "") {
+      flag = false;
+      ErrorReason.push("אנא הכנס מספר אישי");
+      // toast.error(ErrorReason);
+    }
     if (editUserData.password === "") {
       flag = false;
-      ErrorReason.push("אנא מלא סיסמא");
+      ErrorReason.push("אנא הכנס סיסמא");
+      // toast.error(ErrorReason);
+    }
+    // if (editUserData.personalnumber.length >= 8) {
+    //   flag = false;
+    //   ErrorReason.push("אנא וודא כי המספר האישי תקין");
+    //   // toast.error(ErrorReason);
+    // }
+    if (editUserData.firstName === "") {
+      flag = false;
+      ErrorReason.push("אנא הכנס שם פרטי");
+      // toast.error(ErrorReason);
+    }
+    if (editUserData.lastName === "") {
+      flag = false;
+      ErrorReason.push("אנא הכנס שם משפחה");
+      // toast.error(ErrorReason);
+    }
+    if (editUserData.admin === "") {
+      flag = false;
+      ErrorReason.push("אנא בחר סוג משתמש ");
       // toast.error(ErrorReason);
     }
 
-    if (editUserData.personalnumber === "") {
+    if (editUserData.admin === "1" && editUserData.frame == null) {
       flag = false;
-      ErrorReason.push("אנא מלא מספר אישי");
+      ErrorReason.push("אנא בחר סוג משתמש ");
+      // toast.error(ErrorReason);
+    }
+    const c = editUserData.personalnumber.charAt(0);
+    if (
+      !(
+        c.toLowerCase() === "s" ||
+        c.toLowerCase() === "c" ||
+        c.toLowerCase() === "o" ||
+        c.toLowerCase() === "m"
+      )
+    ) {
+      flag = false;
+      ErrorReason.push("אנא הכנס מספר אישי תקין");
       // toast.error(ErrorReason);
     }
 
@@ -282,9 +322,10 @@ function EditUser() {
       password: editUserData.password,
       admin: editUserData.admin,
       approved: editUserData.approved,
+      frame: editUserData.frame,
     };
     await axios
-      .put(`http://localhost:5000/TapiTableApi/user/update/${params.id}`, updateUser)
+      .put(`http://localhost:5000/authrityManagmentAPI/user/update/${params.id}`, updateUser)
       .then((res) => {
         if (res.data.personalnumber === user.personalnumber) {
           authenticate(res.data);
@@ -343,7 +384,7 @@ function EditUser() {
           </MDBox>
           <MDBox mb={2}>
             <MDInput
-              disabled
+              // disabled
               type="text"
               name="firstName"
               label="שם פרטי"
@@ -355,18 +396,7 @@ function EditUser() {
           </MDBox>
           <MDBox mb={2}>
             <MDInput
-              type="text"
-              name="password"
-              label="סיסמא"
-              variant="standard"
-              value={editUserData.password}
-              onChange={handleChange}
-              fullWidth
-            />
-          </MDBox>
-          <MDBox mb={2}>
-            <MDInput
-              disabled
+              // disabled
               type="text"
               name="lastName"
               label="שם משפחה"
@@ -375,6 +405,17 @@ function EditUser() {
               onChange={handleChange}
               fullWidth
             />
+            <MDBox mb={2}>
+              <MDInput
+                type="text"
+                name="password"
+                label="סיסמא"
+                variant="standard"
+                value={editUserData.password}
+                onChange={handleChange}
+                fullWidth
+              />
+            </MDBox>
           </MDBox>
           <FormControl required>
             <InputLabel id="demo-simple-select-autowidth-label">בחר הרשאה</InputLabel>
@@ -389,9 +430,17 @@ function EditUser() {
               label="בחר הרשאה"
               sx={{ height: 50, minWidth: 150 }}
             >
-              <MenuItem value="0">מנהל מערכת</MenuItem>
-              <MenuItem value="1">צפייה</MenuItem>
-              <MenuItem value="2">עריכה</MenuItem>
+              <MenuItem value="0">קה"ד</MenuItem>
+              <MenuItem disabled value="1">
+                מפקד מסגרת
+              </MenuItem>
+              <MenuItem disabled value="2">
+                מנחה הכשרות חילי
+              </MenuItem>
+              <MenuItem disabled value="3">
+                מנחה פיתוח המקצועיות
+              </MenuItem>
+              <MenuItem value="4">קצין כ"א</MenuItem>
             </Select>
           </FormControl>
 
@@ -414,6 +463,30 @@ function EditUser() {
               </Select>
             </FormControl>
           </MDBox>
+
+          {editUserData.admin === "1" && (
+            <MDBox my={2}>
+              <FormControl required>
+                <InputLabel id="frame">בחר מסגרת</InputLabel>
+                <Select
+                  required
+                  labelId="frame"
+                  name="frame"
+                  id="frame"
+                  value={editUserData.frame}
+                  onChange={handleChange}
+                  autoWidth
+                  label="בחר מסגרת"
+                  sx={{ height: 50, minWidth: 150 }}
+                >
+                  {frames.map((frame) => (
+                    <MenuItem value={frame._id}>{frame.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </MDBox>
+          )}
+
           <MDBox
             sx={{
               display: "inline-flex",
@@ -436,7 +509,7 @@ function EditUser() {
                 fullWidth
                 onClick={() => {
                   axios
-                    .post(`http://localhost:5000/TapiTableApi/user/remove/${params.id}`)
+                    .post(`http://localhost:5000/authrityManagmentAPI/user/remove/${params.id}`)
                     .then((response) => {
                       if (params.id === user.id) {
                         signout();

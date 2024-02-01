@@ -140,7 +140,7 @@ export default function SoldierKevaFormDB() {
   useEffect(() => {
     const classReportTemp = "";
     axios
-      .get(`http://localhost:5000/TapiTableApi/SoldiersKeva/${params.id}`)
+      .get(`http://localhost:5000/authrityManagmentAPI/SoldiersKeva/${params.id}`)
       .then((response) => {
         setReportData(response.data);
       })
@@ -155,7 +155,7 @@ export default function SoldierKevaFormDB() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/ranks/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/ranks/`)
       .then((response) => {
         setRanks(response.data);
         // console.log(response.data);
@@ -165,7 +165,7 @@ export default function SoldierKevaFormDB() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/Pikod/pikod`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Pikod/pikod`)
       .then((response) => {
         setPikods(response.data);
         // console.log(response.data);
@@ -174,8 +174,8 @@ export default function SoldierKevaFormDB() {
         console.log(error);
       });
 
-      axios
-      .get(`http://localhost:5000/TapiTableApi/pikodKashak`)
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/pikodKashak`)
       .then((response) => {
         setPikodKashaks(response.data);
         // console.log(response.data);
@@ -185,7 +185,7 @@ export default function SoldierKevaFormDB() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/unit`)
+      .get(`http://localhost:5000/authrityManagmentAPI/unit`)
       .then((response) => {
         setUnits(response.data);
         // console.log(response.data);
@@ -194,9 +194,8 @@ export default function SoldierKevaFormDB() {
         console.log(error);
       });
 
-
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Ogda/ogda`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Ogda/ogda`)
     //   .then((response) => {
     //     setOgdas(response.data);
     //     // console.log(response.data);
@@ -206,7 +205,7 @@ export default function SoldierKevaFormDB() {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Hativa/hativa`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Hativa/hativa`)
     //   .then((response) => {
     //     setHativas(response.data);
     //     // console.log(response.data);
@@ -216,7 +215,7 @@ export default function SoldierKevaFormDB() {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Gdod/gdod`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod`)
     //   .then((response) => {
     //     setGdods(response.data);
     //     // console.log(response.data);
@@ -228,7 +227,7 @@ export default function SoldierKevaFormDB() {
 
   // useEffect(() => {
   //   axios
-  //     .post(`http://localhost:5000/TapiTableApi/Ogda/ogda/ogdotByPikodId`, {
+  //     .post(`http://localhost:5000/authrityManagmentAPI/Ogda/ogda/ogdotByPikodId`, {
   //       pikod: reportData.pikod,
   //     })
   //     .then((response) => {
@@ -242,7 +241,7 @@ export default function SoldierKevaFormDB() {
 
   // useEffect(() => {
   //   axios
-  //     .post(`http://localhost:5000/TapiTableApi/Hativa/hativa/hativasbyogdaid`, {
+  //     .post(`http://localhost:5000/authrityManagmentAPI/Hativa/hativa/hativasbyogdaid`, {
   //       ogda: reportData.ogda,
   //     })
   //     .then((response) => {
@@ -256,7 +255,7 @@ export default function SoldierKevaFormDB() {
 
   // useEffect(() => {
   //   axios
-  //     .post(`http://localhost:5000/TapiTableApi/Gdod/gdod/gdodsByHativaId`, {
+  //     .post(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod/gdodsByHativaId`, {
   //       hativa: reportData.hativa,
   //     })
   //     .then((response) => {
@@ -372,10 +371,13 @@ export default function SoldierKevaFormDB() {
       shar: reportData.shar,
     };
     axios
-      .put(`http://localhost:5000/TapiTableApi/SoldiersKeva/update/${params.id}`, requestData)
+      .put(
+        `http://localhost:5000/authrityManagmentAPI/SoldiersKeva/update/${params.id}`,
+        requestData
+      )
       .then((response) => {
         // axios
-        //   .post(`http://localhost:5000/TapiTableApi/sendemail`, {
+        //   .post(`http://localhost:5000/authrityManagmentAPI/sendemail`, {
         //     mail: mails,
         //     type: getWorkStuts(response.data.status)[0],
         //     msd: reportData.msd,
@@ -386,13 +388,13 @@ export default function SoldierKevaFormDB() {
         //   .then(() => {
         //     if (response.data.status == 50) {
         //       axios
-        //         .post(`http://localhost:5000/TapiTableApi/user/getEmilListSourceHoli`, {
+        //         .post(`http://localhost:5000/authrityManagmentAPI/user/getEmilListSourceHoli`, {
         //           source_holi: response.data.source_holi,
         //         })
         //         .then((r) => {
         //           console.log(r.data);
         //           axios
-        //             .post(`http://localhost:5000/TapiTableApi/sendemail/sourceHoli`, {
+        //             .post(`http://localhost:5000/authrityManagmentAPI/sendemail/sourceHoli`, {
         //               mail: r.data,
         //               msd: reportData.msd,
         //               reportID: params.id,
@@ -692,7 +694,7 @@ export default function SoldierKevaFormDB() {
                 </FormGroup>
                 <FormGroup>
                   <Row>
-                  <Col
+                    <Col
                       style={{
                         justifyContent: "right",
                         alignContent: "right",

@@ -1,3 +1,4 @@
+/* eslint-disable eqeqeq */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-else-return */
@@ -72,6 +73,7 @@ function SignUpUser() {
     personalnumber: "",
 
     admin: "",
+    frame: null,
 
     password: "",
 
@@ -87,12 +89,12 @@ function SignUpUser() {
     setSignUpData({ ...signUpData, [evt.target.name]: value });
   }
 
-  const [pikods, setPikods] = useState([]);
+  const [frames, setFrames] = useState([]);
   useEffect(() => {
     axios
-      .get(`http://localhost:5000/TapiTableApi/Pikod/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Frame/find`)
       .then((response) => {
-        setPikods(response.data);
+        setFrames(response.data);
       })
       .catch((error) => {
         console.log(error);
@@ -243,11 +245,11 @@ function SignUpUser() {
       ErrorReason.push("אנא הכנס סיסמא");
       // toast.error(ErrorReason);
     }
-    if (signUpData.personalnumber.length >= 8) {
-      flag = false;
-      ErrorReason.push("אנא וודא כי המספר האישי תקין");
-      // toast.error(ErrorReason);
-    }
+    // if (signUpData.personalnumber.length >= 8) {
+    //   flag = false;
+    //   ErrorReason.push("אנא וודא כי המספר האישי תקין");
+    //   // toast.error(ErrorReason);
+    // }
     if (signUpData.firstName === "") {
       flag = false;
       ErrorReason.push("אנא הכנס שם פרטי");
@@ -263,26 +265,26 @@ function SignUpUser() {
       ErrorReason.push("אנא בחר סוג משתמש ");
       // toast.error(ErrorReason);
     }
-    // const c = signUpData.personalnumber.charAt(0);
-    // if (c >= "0" && c <= "9") {
-    //   // it is a number
-    //   let temppersonalnumber = signUpData.personalnumber;
-    //   temppersonalnumber = `s${temppersonalnumber}`;
-    //   signUpData.personalnumber = temppersonalnumber;
-    // } else {
-    //   // it isn't
-    //   if (c === c.toUpperCase()) {
-    //     // UpperCase Letter -Make Lowercase
-    //     const tempc = c.toLowerCase();
-    //     let temppersonalnumber = signUpData.personalnumber;
-    //     temppersonalnumber = temppersonalnumber.substring(1);
-    //     temppersonalnumber = tempc + temppersonalnumber;
-    //     signUpData.personalnumber = temppersonalnumber;
-    //   }
-    //   if (c === c.toLowerCase()) {
-    //     // LowerCase Letter - All Good
-    //   }
-    // }
+
+    if (signUpData.admin === "1" && signUpData.frame == null) {
+      flag = false;
+      ErrorReason.push("אנא בחר סוג משתמש ");
+      // toast.error(ErrorReason);
+    }
+    const c = signUpData.personalnumber.charAt(0);
+    if (
+      !(
+        c.toLowerCase() === "s" ||
+        c.toLowerCase() === "c" ||
+        c.toLowerCase() === "o" ||
+        c.toLowerCase() === "m"
+      )
+    ) {
+      flag = false;
+      ErrorReason.push("אנא הכנס מספר אישי תקין");
+      // toast.error(ErrorReason);
+    }
+
     if (flag !== true) {
       ErrorReason.forEach((reason) => {
         toast.error(reason);
@@ -303,17 +305,18 @@ function SignUpUser() {
       lastName: signUpData.lastName,
       personalnumber: signUpData.personalnumber,
       admin: signUpData.admin,
-      approved: true,
+      approved: signUpData.admin == "4",
       password: signUpData.password,
+      frame: signUpData.frame,
     };
     await axios
-      .post(`http://localhost:5000/TapiTableApi/signup`, newUser)
+      .post(`http://localhost:5000/authrityManagmentAPI/signup`, newUser)
       .then((res) => {
-        console.log(`gotten new user from sign up`);
-        console.log(`${res.data}`);
-        console.log({ personalnumber: res.data.user.personalnumber });
-        console.log(res.data.user.personalnumber);
-        if (signUpData.admin === "1") {
+        // console.log(`gotten new user from sign up`);
+        // console.log(`${res.data}`);
+        // console.log({ personalnumber: res.data.user.personalnumber });
+        // console.log(res.data.user.personalnumber);
+        if (signUpData.admin === "4") {
           authenticate(res.data);
         }
         setSignUpData({ ...signUpData, loading: false, error: false, successmsg: true });
@@ -348,7 +351,7 @@ function SignUpUser() {
         textAlign="center"
       >
         <MDTypography variant="h4" fontWeight="medium" color="white" mt={1}>
-          {`הרשמה למערכת חללים`}
+          {`הרשמה למערכת ניהול הסמכות לבה"ד 20`}
         </MDTypography>
         {/* <MDTypography display="block" variant="button" color="white" my={1}>
           הגיע הזמן להירשם אלינו 😉
@@ -365,18 +368,6 @@ function SignUpUser() {
               variant="standard"
               label="מספר אישי"
               value={signUpData.personalnumber}
-              fullWidth
-            />
-          </MDBox>
-          <MDBox mb={2}>
-            <MDInput
-              required
-              type="text"
-              name="password"
-              onChange={handleChange}
-              variant="standard"
-              label="סיסמא"
-              value={signUpData.password}
               fullWidth
             />
           </MDBox>
@@ -404,6 +395,18 @@ function SignUpUser() {
               fullWidth
             />
           </MDBox>
+          <MDBox mb={2}>
+            <MDInput
+              required
+              type="text"
+              name="password"
+              onChange={handleChange}
+              variant="standard"
+              label="סיסמא"
+              value={signUpData.password}
+              fullWidth
+            />
+          </MDBox>
           <FormControl required>
             <InputLabel id="demo-simple-select-autowidth-label">בחר הרשאה</InputLabel>
             <Select
@@ -417,11 +420,43 @@ function SignUpUser() {
               label="בחר הרשאה"
               sx={{ height: 50, minWidth: 150 }}
             >
-              <MenuItem value="0">מנהל מערכת</MenuItem>
-              <MenuItem value="1">צפייה</MenuItem>
-              <MenuItem value="2">עריכה</MenuItem>
+              <MenuItem value="0">קה"ד</MenuItem>
+              <MenuItem disabled value="1">
+                מפקד מסגרת
+              </MenuItem>
+              <MenuItem disabled value="2">
+                מנחה הכשרות חילי
+              </MenuItem>
+              <MenuItem disabled value="3">
+                מנחה פיתוח המקצועיות
+              </MenuItem>
+              <MenuItem value="4">קצין כ"א</MenuItem>
             </Select>
           </FormControl>
+
+          {signUpData.admin === "1" && (
+            <MDBox my={2}>
+              <FormControl required>
+                <InputLabel id="frame">בחר מסגרת</InputLabel>
+                <Select
+                  required
+                  labelId="frame"
+                  name="frame"
+                  id="frame"
+                  value={signUpData.frame}
+                  onChange={handleChange}
+                  autoWidth
+                  label="בחר מסגרת"
+                  sx={{ height: 50, minWidth: 150 }}
+                >
+                  {frames.map((frame) => (
+                    <MenuItem value={frame._id}>{frame.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </MDBox>
+          )}
+
           <MDBox mt={4} mb={1}>
             <MDButton variant="gradient" color="mekatnar" type="submit" fullWidth>
               הירשם

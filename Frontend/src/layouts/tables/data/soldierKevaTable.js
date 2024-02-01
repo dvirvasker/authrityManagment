@@ -148,7 +148,7 @@ export default function data() {
     console.log(user.personalnumber);
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/SoldiersKeva/getWithoutCollectionId`)
+      .get(`http://localhost:5000/authrityManagmentAPI/SoldiersKeva/getWithoutCollectionId`)
       .then((response) => {
         // const sortedProjects = response.data.sort(
         //   (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
@@ -165,7 +165,7 @@ export default function data() {
       });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/ranks/`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/ranks/`)
     //   .then((response) => {
     //     seRanksDB(response.data);
     //     // console.log(response.data);
@@ -175,7 +175,7 @@ export default function data() {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Pikod/pikod/`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Pikod/pikod/`)
     //   .then((response) => {
     //     setPikodsDB(response.data);
     //     // console.log(response.data);
@@ -185,7 +185,7 @@ export default function data() {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Ogda/ogda/`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Ogda/ogda/`)
     //   .then((response) => {
     //     setOgdasDB(response.data);
     //     // console.log(response.data);
@@ -195,7 +195,7 @@ export default function data() {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Hativa/hativa/`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Hativa/hativa/`)
     //   .then((response) => {
     //     setHativasDB(response.data);
     //     // console.log(response.data);
@@ -205,7 +205,7 @@ export default function data() {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Gdod/gdod/`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod/`)
     //   .then((response) => {
     //     setGdodsDB(response.data);
     //     // console.log(response.data);

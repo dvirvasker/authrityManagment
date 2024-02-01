@@ -137,7 +137,7 @@ export default function HoliyaRequestFormDB() {
   useEffect(() => {
     let classReportTemp = "";
     axios
-      .get(`http://localhost:5000/TapiTableApi/HolyaReports/report/${params.id}`)
+      .get(`http://localhost:5000/authrityManagmentAPI/HolyaReports/report/${params.id}`)
       .then((response) => {
         setReportData(response.data);
         setmailsarray(response.data.mail);
@@ -155,7 +155,7 @@ export default function HoliyaRequestFormDB() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/Pikod/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Pikod/`)
       .then((response) => {
         setPikods(response.data);
       })
@@ -165,7 +165,7 @@ export default function HoliyaRequestFormDB() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/SourceHoliClassType/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/SourceHoliClassType/`)
       .then((response) => {
         setClassReportDB(response.data);
         const temp = response.data.map((item) => ({ label: item.name, id: item._id }));
@@ -194,20 +194,27 @@ export default function HoliyaRequestFormDB() {
 
   function handleChange(evt) {
     const { value } = evt.target;
-    if(evt.target.name === "date_arrival" || evt.target.name === "date_sechauled" ||evt.target.name === "date_need" ||evt.target.name === "date_start" ||evt.target.name === "date_end" ||evt.target.name === "date_return" ){
+    if (
+      evt.target.name === "date_arrival" ||
+      evt.target.name === "date_sechauled" ||
+      evt.target.name === "date_need" ||
+      evt.target.name === "date_start" ||
+      evt.target.name === "date_end" ||
+      evt.target.name === "date_return"
+    ) {
       // Input date in string format
       const inputDateStr = value;
-  
+
       // Convert the string to a Date object
       const inputDate = new Date(inputDateStr);
-  
+
       // Add 3 hours to the Date object
       inputDate.setHours(inputDate.getHours() + 2);
-  
+
       // Convert the result back to the desired string format
       const value1 = inputDate.toISOString();
       setReportData({ ...reportData, [evt.target.name]: value1 });
-      }else if (evt.target.name === "kshirot_tne") {
+    } else if (evt.target.name === "kshirot_tne") {
       setReportData({
         ...reportData,
         date_kshirot_tne: new Date().toISOString(),
@@ -226,7 +233,9 @@ export default function HoliyaRequestFormDB() {
 
   function checkZadik(evt) {
     axios
-      .get(`http://localhost:5000/TapiTableApi/HolyaReports/report/forms/getAllZadikNotFinished`)
+      .get(
+        `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/forms/getAllZadikNotFinished`
+      )
       .then((response) => {
         response.data.forEach((element) => {
           if (
@@ -602,12 +611,12 @@ export default function HoliyaRequestFormDB() {
     console.log(requestData.classReport);
     axios
       .post(
-        `http://localhost:5000/TapiTableApi/HolyaReports/report/update/${params.id}`,
+        `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/update/${params.id}`,
         requestData
       )
       .then((response) => {
         axios
-          .post(`http://localhost:5000/TapiTableApi/sendemail`, {
+          .post(`http://localhost:5000/authrityManagmentAPI/sendemail`, {
             mail: mails,
             type: getWorkStuts(response.data.status)[0],
             msd: reportData.msd,
@@ -618,13 +627,13 @@ export default function HoliyaRequestFormDB() {
           .then(() => {
             if (response.data.status == 50) {
               axios
-                .post(`http://localhost:5000/TapiTableApi/user/getEmilListSourceHoli`, {
+                .post(`http://localhost:5000/authrityManagmentAPI/user/getEmilListSourceHoli`, {
                   source_holi: response.data.source_holi,
                 })
                 .then((r) => {
                   console.log(r.data);
                   axios
-                    .post(`http://localhost:5000/TapiTableApi/sendemail/sourceHoli`, {
+                    .post(`http://localhost:5000/authrityManagmentAPI/sendemail/sourceHoli`, {
                       mail: r.data,
                       msd: reportData.msd,
                       reportID: params.id,

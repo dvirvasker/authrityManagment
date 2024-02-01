@@ -257,7 +257,7 @@ function SignUpAdmin() {
       approved: false,
     };
     await axios
-      .post(`http://localhost:5000/TapiTableApi/signup`, newUser)
+      .post(`http://localhost:5000/authrityManagmentAPI/signup`, newUser)
       .then((res) => {
         console.log(`gotten new user from sign up`);
         console.log(`${res.data}`);

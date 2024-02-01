@@ -79,12 +79,12 @@ import SignUpUser from "layouts/authentication/sign-up/signUpUser";
 import { authenticate, isAuthenticated, signin, updateRefreshCount } from "auth/index";
 
 import sidenav from "assets/theme/components/sidenav";
-import CasualtiesFamilyFormDB from "layouts/Forms/CasualtiesFamilyForms/CasualtiesFamilyFormDB";
-import HoliyaRequestFormDB from "layouts/Forms/HoliyaRequestForms/HoliyaRequestFormDB";
-import SoldierKevaFormDB from "layouts/Forms/SoldierKevaForms/SoldierKevaFormDB";
-import SoldierHalalFormDB from "layouts/Forms/SoliderHalalForms/SoliderHalalFormDB";
+// import CasualtiesFamilyFormDB from "layouts/Forms/CasualtiesFamilyForms/CasualtiesFamilyFormDB";
+// import HoliyaRequestFormDB from "layouts/Forms/HoliyaRequestForms/HoliyaRequestFormDB";
+// import SoldierKevaFormDB from "layouts/Forms/SoldierKevaForms/SoldierKevaFormDB";
+// import SoldierHalalFormDB from "layouts/Forms/SoliderHalalForms/SoliderHalalFormDB";
 import EditUser from "layouts/authentication/editUser/editUser";
-import AboutPage from "views/aboutpage/AboutPage";
+// import AboutPage from "views/aboutpage/AboutPage";
 
 export default function App() {
   const brandName = 'תפ"י';
@@ -249,13 +249,7 @@ export default function App() {
                   // hozla
                   // routes={user.user.admin !== "0" ? AdminRoutes : routes}
                   // tora heilit
-                  routes={
-                    user.user.admin === "0"
-                      ? AdminRoutes
-                      : user.user.admin === "1"
-                      ? SemiAdminRoutes
-                      : UserRoutes
-                  }
+                  routes={user.user.admin === "0" ? AdminRoutes : UserRoutes}
                   onMouseEnter={handleOnMouseEnter}
                   onMouseLeave={handleOnMouseLeave}
                 />
@@ -273,7 +267,7 @@ export default function App() {
                     <Route path=":id" element={<EditUser />} />
                   </Route>
 
-                  <Route path="/casualtiesFamily/profile/">
+                  {/* <Route path="/casualtiesFamily/profile/">
                     <Route path=":id" element={<CasualtiesFamilyFormDB />} />
                   </Route>
 
@@ -283,31 +277,7 @@ export default function App() {
 
                   <Route path="/soldiersHalal/profile/">
                     <Route path=":id" element={<SoldierHalalFormDB />} />
-                  </Route>
-
-                  <Route path="/Error404" element={<Error404 />} />
-                  <Route path="/" element={<Navigate to="/casualtiesTable" />} />
-                  <Route path="*" element={<Error404 />} />
-                </Routes>
-              ) : user.user.admin === "1" ? (
-                <Routes>
-                  {getRoutes(SemiAdminRoutes)}
-
-                  <Route path="/soldiersKeva/profile/">
-                    <Route path="/:id" element={<SoldierKevaFormDB />} />
-                  </Route>
-
-                  <Route path="/casualtiesFamily/profile/">
-                    <Route path="/:id" element={<CasualtiesFamilyFormDB />} />
-                  </Route>
-
-                  <Route path="/soldiersHalal/profile/">
-                    <Route path=":id" element={<SoldierHalalFormDB />} />
-                  </Route>
-
-                  <Route path="/authentication/admin/edituser">
-                    <Route path=":id" element={<EditUser />} />
-                  </Route>
+                  </Route> */}
 
                   <Route path="/Error404" element={<Error404 />} />
                   <Route path="/" element={<Navigate to="/casualtiesTable" />} />
@@ -320,14 +290,14 @@ export default function App() {
                   <Route path="/authentication/admin/edituser">
                     <Route path=":id" element={<EditUser />} />
                   </Route> */}
-
+                  {/* 
                   <Route path="/soldiersKeva/profile/">
                     <Route path=":id" element={<SoldierKevaFormDB />} />
                   </Route>
 
                   <Route path="/soldiersHalal/profile/">
                     <Route path=":id" element={<SoldierHalalFormDB />} />
-                  </Route>
+                  </Route> */}
 
                   <Route path="/Error404" element={<Error404 />} />
                   <Route path="/" element={<Navigate to="/casualtiesTable" />} />

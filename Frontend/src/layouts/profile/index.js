@@ -48,10 +48,10 @@ import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 import Header from "layouts/profile/components/Header";
 import PlatformSettings from "layouts/profile/components/PlatformSettings";
 
-import CasualtiesFamilyTable from "layouts/tables/casualtiesFamilyTable";
+// import CasualtiesFamilyTable from "layouts/tables/casualtiesFamilyTable";
 
 // Data
-import profilesListData from "layouts/profile/data/profilesListData";
+// import profilesListData from "layouts/profile/data/profilesListData";
 
 // Images
 import { HDate } from "@hebcal/core";
@@ -251,7 +251,7 @@ function Overview(props) {
     // let gdodsUseEffect = [];
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/ranks/`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/ranks/`)
     //   .then((response) => {
     //     // setRanks(response.data);
     //     ranksUseEffect = response.data;
@@ -262,7 +262,7 @@ function Overview(props) {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/familystatus`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/familystatus`)
     //   .then((response) => {
     //     // setFamilyStatus(response.data);
     //     familyStatusUseEffect = response.data;
@@ -273,7 +273,7 @@ function Overview(props) {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/forces`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/forces`)
     //   .then((response) => {
     //     // setForces(response.data);
     //     forcesUseEffect = response.data;
@@ -284,7 +284,7 @@ function Overview(props) {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/servicetypes`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/servicetypes`)
     //   .then((response) => {
     //     // setTypeService(response.data);
     //     typeServiceUseEffect = response.data;
@@ -295,7 +295,7 @@ function Overview(props) {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/professions`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/professions`)
     //   .then((response) => {
     //     // setProfession(response.data);
     //     professionsUseEffect = response.data;
@@ -306,7 +306,7 @@ function Overview(props) {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/minoritys`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/minoritys`)
     //   .then((response) => {
     //     // setMinority(response.data);
     //     minoritysUseEffect = response.data;
@@ -317,7 +317,7 @@ function Overview(props) {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/mainfalls`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/mainfalls`)
     //   .then((response) => {
     //     // setMainFall(response.data);
     //     mainFallUseEffect = response.data;
@@ -328,7 +328,7 @@ function Overview(props) {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/cemetery`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/cemetery`)
     //   .then((response) => {
     //     // setCemetery(response.data);
     //     cemeterysUseEffect = response.data;
@@ -339,7 +339,7 @@ function Overview(props) {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Pikod/pikod`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Pikod/pikod`)
     //   .then((response) => {
     //     // setPikods(response.data);
     //     pikodsUseEffect = response.data;
@@ -350,7 +350,7 @@ function Overview(props) {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Ogda/ogda`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Ogda/ogda`)
     //   .then((response) => {
     //     // setOgdas(response.data);
     //     ogdasUseEffect = response.data;
@@ -361,7 +361,7 @@ function Overview(props) {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Hativa/hativa`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Hativa/hativa`)
     //   .then((response) => {
     //     // setHativas(response.data);
     //     hativasUseEffect = response.data;
@@ -372,7 +372,7 @@ function Overview(props) {
     //   });
 
     // axios
-    //   .get(`http://localhost:5000/TapiTableApi/Gdod/gdod`)
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod`)
     //   .then((response) => {
     //     // setGdods(response.data);
     //     gdodsUseEffect = response.data;
@@ -383,7 +383,7 @@ function Overview(props) {
     //   });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/halals/findHalal/${params.id}`)
+      .get(`http://localhost:5000/authrityManagmentAPI/halals/findHalal/${params.id}`)
       .then((response) => {
         // setReportData(response.data);
         // setProfile(response.data);
@@ -502,9 +502,15 @@ function Overview(props) {
           {
             label: "תאריך פטירה עברי",
             value:
-              (response.data[0].day_death_hebD.length > 0 && response.data[0].month_death_hebD.length > 0 && response.data[0].year_death_hebD.length > 0)
-                ? response.data[0].day_death_hebD[0].name + " " +response.data[0].month_death_hebD[0].name+ " " +response.data[0].year_death_hebD[0].name
-                : "" ,
+              response.data[0].day_death_hebD.length > 0 &&
+              response.data[0].month_death_hebD.length > 0 &&
+              response.data[0].year_death_hebD.length > 0
+                ? response.data[0].day_death_hebD[0].name +
+                  " " +
+                  response.data[0].month_death_hebD[0].name +
+                  " " +
+                  response.data[0].year_death_hebD[0].name
+                : "",
           },
 
           {

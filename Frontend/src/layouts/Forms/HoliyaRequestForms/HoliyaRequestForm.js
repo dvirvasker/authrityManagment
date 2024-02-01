@@ -230,7 +230,7 @@ export default function HoliyaRequestForm() {
 
   useEffect(() => {
     axios
-      .get(`http://localhost:5000/TapiTableApi/Pikod/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Pikod/`)
       .then((response) => {
         setPikods(response.data);
       })
@@ -240,7 +240,7 @@ export default function HoliyaRequestForm() {
       });
 
     axios
-      .get(`http://localhost:5000/TapiTableApi/SourceHoliClassType/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/SourceHoliClassType/`)
       .then((response) => {
         setClassReportDB(response.data);
         const temp = response.data.map((item) => ({ label: item.name, id: item._id }));
@@ -254,28 +254,29 @@ export default function HoliyaRequestForm() {
 
   function handleChange(evt) {
     const { value } = evt.target;
-    if(evt.target.name === "date_need"){
+    if (evt.target.name === "date_need") {
       // Input date in string format
       const inputDateStr = evt.target.value;
-  
+
       // Convert the string to a Date object
       const inputDate = new Date(inputDateStr);
-  
+
       // Add 3 hours to the Date object
       inputDate.setHours(inputDate.getHours() + 2);
-  
+
       // Convert the result back to the desired string format
       const value1 = inputDate.toISOString();
       setData({ ...data, [evt.target.name]: value1 });
-      }else{
-  
-    setData({ ...data, [evt.target.name]: value });
-      }
+    } else {
+      setData({ ...data, [evt.target.name]: value });
+    }
   }
 
   function checkZadik(evt) {
     axios
-      .get(`http://localhost:5000/TapiTableApi/HolyaReports/report/forms/getAllZadikNotFinished`)
+      .get(
+        `http://localhost:5000/authrityManagmentAPI/HolyaReports/report/forms/getAllZadikNotFinished`
+      )
       .then((response) => {
         response.data.forEach((element) => {
           if (data.zadik !== "" && element.zadik === data.zadik) {
@@ -512,7 +513,7 @@ export default function HoliyaRequestForm() {
 
     console.log(requestData);
     axios
-      .post(`http://localhost:5000/TapiTableApi/HolyaReports/report`, requestData)
+      .post(`http://localhost:5000/authrityManagmentAPI/HolyaReports/report`, requestData)
       .then((response) => {
         setData({
           ...data,
@@ -561,7 +562,7 @@ export default function HoliyaRequestForm() {
 
   useEffect(() => {
     axios
-      .get(`http://localhost:5000/TapiTableApi/HolyaReports/report`)
+      .get(`http://localhost:5000/authrityManagmentAPI/HolyaReports/report`)
       .then(async (response) => {
         response.data.forEach((element) => {
           msdArray.push(element.msd);

@@ -75,7 +75,7 @@ const soldierHalalTable = () => {
 
   // useEffect(() => {
   //   axios
-  //     .get(`http://localhost:5000/TapiTableApi/SourceHoliClassType/`)
+  //     .get(`http://localhost:5000/authrityManagmentAPI/SourceHoliClassType/`)
   //     .then((response) => {
   //       const temp1 = response.data.map((item) => ({ label: item.name, id: item._id }));
   //       // const temp = [{ label: "בחר", id: "בחר" }];
