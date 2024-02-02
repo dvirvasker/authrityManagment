@@ -42,217 +42,54 @@ import DataTable from "examples/Tables/DataTable";
 // Data
 
 import { Autocomplete, Dialog, DialogContent, Icon, TextField } from "@mui/material";
-import casualtiesFamilyTableData from "layouts/tables/data/casualtiesFamilyTable";
+import soldierHalalTableData from "layouts/tables/data/requestTable";
+import soldierKevaTableData from "layouts/tables/data/soldierKevaTable";
 import { useEffect, useState } from "react";
 
-import { HDate, months } from "@hebcal/core";
+import { isAuthenticated } from "auth";
 import axios from "axios";
 import MDButton from "components/MDButton";
-import CasualtiesFamilyForm from "layouts/Forms/CasualtiesFamilyForms/CasualtiesFamilyForm";
 import HoliyaRequestForm from "layouts/Forms/HoliyaRequestForms/HoliyaRequestForm";
+import SoldierKevaForm from "layouts/Forms/SoldierKevaForms/SoldierKevaForm";
+import SoldierHalalFrom from "layouts/Forms/SoliderHalalForms/SoliderHalalForm";
 import EditUser from "layouts/authentication/editUser/editUser";
-import { Outlet, useParams } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { CardBody, Col, Container, Form, FormGroup, FormText, Input, Label, Row } from "reactstrap";
 
-const casualtiesFamilyTable = (props) => {
-  const params = useParams();
+const { user } = isAuthenticated();
 
-  const tableTittle = "ניהול שארים";
+const requestTable = () => {
+  const tableTittle = user.admin === "4" ? "הבקשות שלי" : "בקשות המערכת";
 
   const [dbError, setDbError] = useState(false);
   const [toAddFile, setToAddFile] = useState(false);
 
-  const [letterReciver, setLetterReciver] = useState("בחר");
-  const [giftReciver, setGiftReciver] = useState("בחר");
-  const [visitWanted, setVisitWanted] = useState("בחר");
-  const [dead, setDead] = useState("בחר");
+  const [urgents, seturgents] = useState([]);
+  const [merhavAmlah, setmerhavAmlah] = useState([]);
+  const [typetakala, settypetakala] = useState([]);
+  const [sourceHoliya, setsourceHoliya] = useState([]);
+  const [typeclass, settypeclass] = useState([]);
+  const [statusre, setstatusre] = useState([]);
 
-  const [currentViewer, setCurrentViewerKeva] = useState({});
-
-  const [ranks, setRanks] = useState([]);
-  const [familyStatus, setFamilyStatus] = useState([]);
-  const [forces, setForces] = useState([]);
-  const [typeService, setTypeService] = useState([]);
-  const [professions, setProfession] = useState([]);
-  const [minoritys, setMinority] = useState([]);
-  const [mainFall, setMainFall] = useState([]);
-  const [cemeterys, setCemetery] = useState([]);
-
-  const [pikods, setPikods] = useState([]);
-  // const [ogdas, setOgdas] = useState([]);
-  // const [hativas, setHativas] = useState([]);
-  // const [gdods, setGdods] = useState([]);
-  const [pikod_kashaks, setPikodKashaks] = useState([]);
-  const [units, setUnits] = useState([]);
+  const [classReportForSelect, setClassReportForSelect] = useState([]);
 
   // eslint-disable-next-line global-require
   const XLSX = require("xlsx");
 
-  useEffect(() => {
-    if (props.viewType === "Halal") {
-      axios
-        .get(`http://localhost:5000/authrityManagmentAPI/halals/${params.id}`)
-        .then((response) => {
-          setCurrentViewerKeva(response.data);
-        })
-        .catch((error) => {
-          console.log(error);
-        });
-    } else if (props.viewType === "SoldiersKeva") {
-      axios
-        .get(`http://localhost:5000/authrityManagmentAPI/SoldiersKeva/${params.id}`)
-        .then((response) => {
-          setCurrentViewerKeva(response.data);
-        })
-        .catch((error) => {
-          console.log(error);
-        });
-    } else {
-      setCurrentViewerKeva({ personalnumber: "כללי" });
-    }
-
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/ranks/`)
-      .then((response) => {
-        setRanks(response.data);
-        // console.log(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/familystatus`)
-      .then((response) => {
-        setFamilyStatus(response.data);
-        // console.log(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/forces`)
-      .then((response) => {
-        setForces(response.data);
-        // console.log(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/servicetypes`)
-      .then((response) => {
-        setTypeService(response.data);
-        // console.log(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/professions`)
-      .then((response) => {
-        setProfession(response.data);
-        // console.log(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/minoritys`)
-      .then((response) => {
-        setMinority(response.data);
-        // console.log(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/mainfalls`)
-      .then((response) => {
-        setMainFall(response.data);
-        // console.log(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/cemetery`)
-      .then((response) => {
-        setCemetery(response.data);
-        // console.log(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/Pikod/pikod`)
-      .then((response) => {
-        setPikods(response.data);
-        // console.log(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/pikodKashak`)
-      .then((response) => {
-        setPikodKashaks(response.data);
-        // console.log(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-
-    axios.get(`http://localhost:5000/authrityManagmentAPI/unit`).then((response) => {
-      setUnits(response.data);
-      // console.log(response.data);
-    });
-
-    // axios
-    //   .get(`http://localhost:5000/authrityManagmentAPI/Ogda/ogda`)
-    //   .then((response) => {
-    //     setOgdas(response.data);
-    //     // console.log(response.data);
-    //   })
-    //   .catch((error) => {
-    //     console.log(error);
-    //   });
-
-    // axios
-    //   .get(`http://localhost:5000/authrityManagmentAPI/Hativa/hativa`)
-    //   .then((response) => {
-    //     setHativas(response.data);
-    //     // console.log(response.data);
-    //   })
-    //   .catch((error) => {
-    //     console.log(error);
-    //   });
-
-    // axios
-    //   .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod`)
-    //   .then((response) => {
-    //     setGdods(response.data);
-    //     // console.log(response.data);
-    //   })
-    //   .catch((error) => {
-    //     console.log(error);
-    //   });
-  }, []);
-
-  const getname = (idnum, arr) => {
-    for (let i = 0; i < arr.length; i++) {
-      if (arr[i]._id === idnum) return arr[i].name;
-    }
-    return "";
-  };
+  // useEffect(() => {
+  //   axios
+  //     .get(`http://localhost:5000/authrityManagmentAPI/SourceHoliClassType/`)
+  //     .then((response) => {
+  //       const temp1 = response.data.map((item) => ({ label: item.name, id: item._id }));
+  //       // const temp = [{ label: "בחר", id: "בחר" }];
+  //       // temp.push(...temp1);
+  //       setClassReportForSelect(temp1);
+  //       // console.log(response.data);
+  //     })
+  //     .catch((error) => {
+  //       console.log(error);
+  //     });
+  // }, []);
 
   //   const { columns, rows } = authorsTableData();
   const {
@@ -260,17 +97,7 @@ const casualtiesFamilyTable = (props) => {
     rows: pRows,
     dbError: dbe,
     setDBerror: setDbe,
-  } = casualtiesFamilyTableData(
-    letterReciver,
-    giftReciver,
-    visitWanted,
-    dead,
-    props.viewType,
-    props.halalID
-  );
-
-  // console.log(pRows);
-
+  } = soldierHalalTableData();
   const handleErrorClose = () => {
     setDbError(true);
     setDbe(false);
@@ -318,245 +145,13 @@ const casualtiesFamilyTable = (props) => {
     >
       <MDBox variant="gradient" bgColor="mekatnar" coloredShadow="mekatnar" borderRadius="l">
         <DialogContent>
-          <CasualtiesFamilyForm />
+          <SoldierHalalFrom />
         </DialogContent>
       </MDBox>
     </Dialog>
   );
 
   // ------------------ excel function -----------------------------------------------
-  function FixDataAndExportToExcelAndHalal() {
-    let tempdata_to_excel = [];
-
-    for (let i = 0; i < pRows.length; i++) {
-      tempdata_to_excel.push({ ...pRows[i] });
-    }
-
-    for (let i = 0; i < tempdata_to_excel.length; i++) {
-      tempdata_to_excel[i].name_halal === ""
-        ? (tempdata_to_excel[i].name_m = " ")
-        : (tempdata_to_excel[i].name_m = tempdata_to_excel[i].name_halal);
-
-      tempdata_to_excel[i].lastname_halal === ""
-        ? (tempdata_to_excel[i].lastname_m = " ")
-        : (tempdata_to_excel[i].lastname_m = tempdata_to_excel[i].lastname_halal);
-
-      tempdata_to_excel[i].personalnumber_halal === ""
-        ? (tempdata_to_excel[i].personalnumber_m = " ")
-        : (tempdata_to_excel[i].personalnumber_m = tempdata_to_excel[i].personalnumber_halal);
-
-      tempdata_to_excel[i].idnum_halal === ""
-        ? (tempdata_to_excel[i].idnum_m = " ")
-        : (tempdata_to_excel[i].idnum_m = tempdata_to_excel[i].idnum_halal);
-
-      tempdata_to_excel[i].rank_halal === ""
-        ? (tempdata_to_excel[i].rank_m = " ")
-        : (tempdata_to_excel[i].rank_m = getname(tempdata_to_excel[i].rank_halal, ranks));
-
-      tempdata_to_excel[i].pikod_halal === ""
-        ? (tempdata_to_excel[i].pikod_m = " ")
-        : (tempdata_to_excel[i].pikod_m = getname(tempdata_to_excel[i].pikod_halal, pikods));
-
-      tempdata_to_excel[i].pikod_kashak_halal === ""
-        ? (tempdata_to_excel[i].pikod_kashak_m = " ")
-        : (tempdata_to_excel[i].pikod_kashak_m = getname(
-            tempdata_to_excel[i].pikod_kashak_halal,
-            pikods
-          ));
-
-      tempdata_to_excel[i].date_death_halal === ""
-        ? (tempdata_to_excel[i].date_death_m = " ")
-        : (tempdata_to_excel[i].date_death_m = tempdata_to_excel[i].date_death_halal);
-
-      tempdata_to_excel[i].date_death_heb_halal === ""
-        ? (tempdata_to_excel[i].date_death_heb_m = " ")
-        : (tempdata_to_excel[i].date_death_heb_m = new HDate(
-            new Date(tempdata_to_excel[i].date_death_heb_halal)
-          ).renderGematriya());
-
-      tempdata_to_excel[i].what_happend_halal === ""
-        ? (tempdata_to_excel[i].what_happend_m = " ")
-        : (tempdata_to_excel[i].what_happend_m = getname(
-            tempdata_to_excel[i].what_happend_halal,
-            mainFall
-          ));
-
-      tempdata_to_excel[i].Description_death_halal === ""
-        ? (tempdata_to_excel[i].Description_death_m = " ")
-        : (tempdata_to_excel[i].Description_death_m = tempdata_to_excel[i].Description_death_halal);
-
-      tempdata_to_excel[i].cemetery_halal
-        ? (tempdata_to_excel[i].cemetery_m = " ")
-        : (tempdata_to_excel[i].cemetery_m = getname(
-            tempdata_to_excel[i].cemetery_halal,
-            cemeterys
-          ));
-
-      tempdata_to_excel[i].kevaInfo === ""
-        ? (tempdata_to_excel[i].kevaInfo_m = " ")
-        : (tempdata_to_excel[i].kevaInfo_m = tempdata_to_excel[i].kevaInfo);
-
-      tempdata_to_excel[i].plot_halal === ""
-        ? (tempdata_to_excel[i].plot_m = " ")
-        : (tempdata_to_excel[i].plot_m = tempdata_to_excel[i].plot_halal);
-
-      tempdata_to_excel[i].row_halal === ""
-        ? (tempdata_to_excel[i].row_m = " ")
-        : (tempdata_to_excel[i].row_m = tempdata_to_excel[i].row_halal);
-
-      tempdata_to_excel[i].grave_halal === ""
-        ? (tempdata_to_excel[i].grave_m = " ")
-        : (tempdata_to_excel[i].grave_m = tempdata_to_excel[i].grave_halal);
-
-      tempdata_to_excel[i].idNumber
-        ? (tempdata_to_excel[i].idNumber_m = tempdata_to_excel[i].idNumber)
-        : (tempdata_to_excel[i].idNumber_m = " ");
-
-      tempdata_to_excel[i].relationship
-        ? (tempdata_to_excel[i].relationship_m = tempdata_to_excel[i].relationship)
-        : (tempdata_to_excel[i].relationship_m = " ");
-
-      tempdata_to_excel[i].firstName
-        ? (tempdata_to_excel[i].firstName_m = tempdata_to_excel[i].firstName)
-        : (tempdata_to_excel[i].firstName_m = " ");
-
-      tempdata_to_excel[i].lastName
-        ? (tempdata_to_excel[i].lastName_m = tempdata_to_excel[i].lastName)
-        : (tempdata_to_excel[i].lastName_m = " ");
-
-      tempdata_to_excel[i].phoneNumber
-        ? (tempdata_to_excel[i].phoneNumber_m = tempdata_to_excel[i].phoneNumber)
-        : (tempdata_to_excel[i].phoneNumber_m = " ");
-
-      tempdata_to_excel[i].phoneNumber2
-        ? (tempdata_to_excel[i].phoneNumber2_m = tempdata_to_excel[i].phoneNumber2)
-        : (tempdata_to_excel[i].phoneNumber2_m = " ");
-
-      tempdata_to_excel[i].address
-        ? (tempdata_to_excel[i].address_m = tempdata_to_excel[i].address)
-        : (tempdata_to_excel[i].address_m = " ");
-
-      tempdata_to_excel[i].city
-        ? (tempdata_to_excel[i].city_m = tempdata_to_excel[i].city)
-        : (tempdata_to_excel[i].city_m = " ");
-
-      tempdata_to_excel[i].letterReciver
-        ? (tempdata_to_excel[i].letterReciver_m = tempdata_to_excel[i].letterReciver)
-        : (tempdata_to_excel[i].letterReciver_m = " ");
-
-      tempdata_to_excel[i].giftReciver
-        ? (tempdata_to_excel[i].giftReciver_m = tempdata_to_excel[i].giftReciver)
-        : (tempdata_to_excel[i].giftReciver_m = " ");
-
-      tempdata_to_excel[i].visitWanted
-        ? (tempdata_to_excel[i].visitWanted_m = tempdata_to_excel[i].visitWanted)
-        : (tempdata_to_excel[i].visitWanted_m = " ");
-
-      tempdata_to_excel[i].note
-        ? (tempdata_to_excel[i].note_m = tempdata_to_excel[i].note)
-        : (tempdata_to_excel[i].note_m = " ");
-
-      tempdata_to_excel[i].updatedDate
-        ? (tempdata_to_excel[i].updatedDate_m = tempdata_to_excel[i].updatedDate)
-        : (tempdata_to_excel[i].updatedDate_m = " ");
-    }
-
-    // export to excel -fix
-    for (let i = 0; i < tempdata_to_excel.length; i++) {
-      // delete unwanted fields
-      delete tempdata_to_excel[i].name_halal;
-      delete tempdata_to_excel[i].personalnumber_halal;
-      delete tempdata_to_excel[i].idnum_halal;
-      delete tempdata_to_excel[i].rank_halal;
-      delete tempdata_to_excel[i].lastname_halal;
-      delete tempdata_to_excel[i].pikod_halal;
-      delete tempdata_to_excel[i].pikod_kashak_halal;
-      delete tempdata_to_excel[i].date_death_halal;
-      delete tempdata_to_excel[i].date_death_heb_halal;
-      delete tempdata_to_excel[i].what_happend_halal;
-      delete tempdata_to_excel[i].Description_death_halal;
-      delete tempdata_to_excel[i].cemetery_halal;
-      delete tempdata_to_excel[i].plot_halal;
-      delete tempdata_to_excel[i].row_halal;
-      delete tempdata_to_excel[i].grave_halal;
-
-      delete tempdata_to_excel[i].idNumber;
-      delete tempdata_to_excel[i].name;
-      delete tempdata_to_excel[i].relationship;
-      delete tempdata_to_excel[i].firstName;
-      delete tempdata_to_excel[i].lastName;
-      delete tempdata_to_excel[i].phoneNumber;
-      delete tempdata_to_excel[i].phoneNumber2;
-      delete tempdata_to_excel[i].address;
-      delete tempdata_to_excel[i].city;
-      delete tempdata_to_excel[i].letterReciver;
-      delete tempdata_to_excel[i].giftReciver;
-      delete tempdata_to_excel[i].visitWanted;
-      delete tempdata_to_excel[i].letterReciver_b;
-      delete tempdata_to_excel[i].giftReciver_b;
-      delete tempdata_to_excel[i].visitWanted_b;
-      delete tempdata_to_excel[i].note;
-      delete tempdata_to_excel[i].updatedDate;
-    }
-
-    console.log(tempdata_to_excel);
-
-    const currentDate = new Date();
-    const month = (currentDate.getMonth() + 1).toString().padStart(2, "0");
-    const day = currentDate.getDate().toString().padStart(2, "0");
-
-    let EXCEL_EXTENSION = ".xlsx";
-    let worksheet = XLSX.WorkSheet;
-    let sheetName = `דוח שארים ${day}-${month}-${currentDate.getFullYear()}`;
-
-    const headers = {
-      name_m: "שם חלל",
-      lastname_m: "שם משפחה חלל",
-      personalnumber_m: "מספר אישי חלל",
-      idnum_m: "ת.ז חלל",
-      rank_m: "דרגה חלל",
-      pikod_m: "פיקוד",
-      pikod_kashak_m: "פיקוד לפי חלל",
-      date_death_m: "תאריך פטירה",
-      date_death_heb_m: "תאריך פטירה עברי",
-      what_happend_m: "נסיבות נפילה ראשי",
-      Description_death_m: "תיאור הנפילה",
-      cemetery_m: "בית העלמין",
-      plot_m: "חלקה",
-      row_m: "שורה",
-      grave_m: "קבר",
-
-      idNumber_m: "מספר זהות",
-      relationship_m: "קירבה",
-      firstName_m: "שם פרטי",
-      lastName_m: "שם משפחה",
-      phoneNumber_m: "טלפון",
-      phoneNumber2_m: "טלפון נוסף",
-      address_m: "כתובת",
-      city_m: "עיר",
-      letterReciver_m: "מקבל מכתב",
-      giftReciver_m: "זכאי לשי",
-      visitWanted_m: "מעוניין בביקור",
-      note_m: "הערות",
-      updatedDate_m: "תאריך עדכון",
-    };
-    tempdata_to_excel.unshift(headers); // if custom header, then make sure first row of data is custom header
-
-    worksheet = XLSX.utils.json_to_sheet(tempdata_to_excel, {
-      skipHeader: true,
-    });
-
-    const workbook = XLSX.utils.book_new();
-    // const fileName = `דוח שארים- ${
-    //   currentSoldierKeva.personalnumber
-    // }- ${day}-${month}-${currentDate.getFullYear()}${EXCEL_EXTENSION}`;
-    const fileName = `דוח שארים- ${currentViewer.personalnumber}${EXCEL_EXTENSION}`;
-    XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
-    XLSX.writeFile(workbook, fileName);
-
-    window.location.reload();
-  }
-
   function FixDataAndExportToExcel() {
     let tempdata_to_excel = [];
     for (let i = 0; i < pRows.length; i++) {
@@ -564,84 +159,17 @@ const casualtiesFamilyTable = (props) => {
     }
 
     for (let i = 0; i < tempdata_to_excel.length; i++) {
-      tempdata_to_excel[i].name_halal
-        ? (tempdata_to_excel[i].name_m = tempdata_to_excel[i].name_halal)
-        : (tempdata_to_excel[i].name_m = " ");
-
-      tempdata_to_excel[i].lastname_halal
-        ? (tempdata_to_excel[i].lastname_m = tempdata_to_excel[i].lastname_halal)
-        : (tempdata_to_excel[i].lastname_m = " ");
-
-      tempdata_to_excel[i].personalnumber_halal
-        ? (tempdata_to_excel[i].personalnumber_m = tempdata_to_excel[i].personalnumber_halal)
+      tempdata_to_excel[i].personalnumber
+        ? (tempdata_to_excel[i].personalnumber_m = tempdata_to_excel[i].personalnumber)
         : (tempdata_to_excel[i].personalnumber_m = " ");
 
-      tempdata_to_excel[i].idnum_halal
-        ? (tempdata_to_excel[i].idnum_m = tempdata_to_excel[i].idnum_halal)
-        : (tempdata_to_excel[i].idnum_m = " ");
+      tempdata_to_excel[i].updatedDate
+        ? (tempdata_to_excel[i].updatedDate_m = tempdata_to_excel[i].updatedDate)
+        : (tempdata_to_excel[i].updatedDate_m = " ");
 
-      tempdata_to_excel[i].rank_halal
-        ? (tempdata_to_excel[i].rank_m = tempdata_to_excel[i].rank_halal)
+      tempdata_to_excel[i].rank
+        ? (tempdata_to_excel[i].rank_m = tempdata_to_excel[i].rank)
         : (tempdata_to_excel[i].rank_m = " ");
-
-      tempdata_to_excel[i].pikod_halal
-        ? (tempdata_to_excel[i].pikod_m = tempdata_to_excel[i].pikod_halal)
-        : (tempdata_to_excel[i].pikod_m = " ");
-
-      tempdata_to_excel[i].pikod_kashak_halal
-        ? (tempdata_to_excel[i].pikod_kashak_m = tempdata_to_excel[i].pikod_kashak_halal)
-        : (tempdata_to_excel[i].pikod_kashak_m = " ");
-
-      tempdata_to_excel[i].date_death_halal
-        ? (tempdata_to_excel[i].date_death_m = tempdata_to_excel[i].date_death_halal)
-        : (tempdata_to_excel[i].date_death_m = " ");
-
-      tempdata_to_excel[i].date_death_heb_halal
-        ? (tempdata_to_excel[i].date_death_heb_m = tempdata_to_excel[i].date_death_heb_halal)
-        : (tempdata_to_excel[i].date_death_heb_m = " ");
-
-      tempdata_to_excel[i].what_happend_halal
-        ? (tempdata_to_excel[i].what_happend_m = tempdata_to_excel[i].what_happend_halal)
-        : (tempdata_to_excel[i].what_happend_m = " ");
-
-      tempdata_to_excel[i].Description_death_halal
-        ? (tempdata_to_excel[i].Description_death_m = tempdata_to_excel[i].Description_death_halal)
-        : (tempdata_to_excel[i].Description_death_m = " ");
-
-      tempdata_to_excel[i].cemetery_halal
-        ? (tempdata_to_excel[i].cemetery_m = tempdata_to_excel[i].cemetery_halal)
-        : (tempdata_to_excel[i].cemetery_m = " ");
-
-      tempdata_to_excel[i].plot_halal
-        ? (tempdata_to_excel[i].plot_m = tempdata_to_excel[i].plot_halal)
-        : (tempdata_to_excel[i].plot_m = " ");
-
-      tempdata_to_excel[i].row_halal
-        ? (tempdata_to_excel[i].row_m = tempdata_to_excel[i].row_halal)
-        : (tempdata_to_excel[i].row_m = " ");
-
-      tempdata_to_excel[i].grave_halal
-        ? (tempdata_to_excel[i].grave_m = tempdata_to_excel[i].grave_halal)
-        : (tempdata_to_excel[i].grave_m = " ");
-
-      tempdata_to_excel[i].kevaInfo
-        ? (tempdata_to_excel[i].kevaInfo_m = tempdata_to_excel[i].kevaInfo)
-        : (tempdata_to_excel[i].kevaInfo_m = " ");
-
-      // !========================================
-
-      tempdata_to_excel[i].idNumber
-        ? (tempdata_to_excel[i].idNumber_m = tempdata_to_excel[i].idNumber)
-        : (tempdata_to_excel[i].idNumber_m = " ");
-
-      tempdata_to_excel[i].casualtiesPersonalnumber
-        ? (tempdata_to_excel[i].casualtiesPersonalnumber_m =
-            tempdata_to_excel[i].casualtiesPersonalnumber)
-        : (tempdata_to_excel[i].casualtiesPersonalnumber_m = " ");
-
-      tempdata_to_excel[i].relationship
-        ? (tempdata_to_excel[i].relationship_m = tempdata_to_excel[i].relationship)
-        : (tempdata_to_excel[i].relationship_m = " ");
 
       tempdata_to_excel[i].firstName
         ? (tempdata_to_excel[i].firstName_m = tempdata_to_excel[i].firstName)
@@ -655,84 +183,41 @@ const casualtiesFamilyTable = (props) => {
         ? (tempdata_to_excel[i].phoneNumber_m = tempdata_to_excel[i].phoneNumber)
         : (tempdata_to_excel[i].phoneNumber_m = " ");
 
-      tempdata_to_excel[i].phoneNumber2
-        ? (tempdata_to_excel[i].phoneNumber2_m = tempdata_to_excel[i].phoneNumber2)
-        : (tempdata_to_excel[i].phoneNumber2_m = " ");
+      tempdata_to_excel[i].pikod
+        ? (tempdata_to_excel[i].pikod_m = tempdata_to_excel[i].pikod)
+        : (tempdata_to_excel[i].pikod_m = " ");
 
-      tempdata_to_excel[i].address
-        ? (tempdata_to_excel[i].address_m = tempdata_to_excel[i].address)
-        : (tempdata_to_excel[i].address_m = " ");
+      tempdata_to_excel[i].ogda
+        ? (tempdata_to_excel[i].ogda_m = tempdata_to_excel[i].ogda)
+        : (tempdata_to_excel[i].ogda_m = " ");
 
-      tempdata_to_excel[i].city
-        ? (tempdata_to_excel[i].city_m = tempdata_to_excel[i].city)
-        : (tempdata_to_excel[i].city_m = " ");
+      tempdata_to_excel[i].hativa
+        ? (tempdata_to_excel[i].hativa_m = tempdata_to_excel[i].hativa)
+        : (tempdata_to_excel[i].hativa_m = " ");
 
-      tempdata_to_excel[i].letterReciver
-        ? (tempdata_to_excel[i].letterReciver_m = tempdata_to_excel[i].letterReciver)
-        : (tempdata_to_excel[i].letterReciver_m = " ");
+      tempdata_to_excel[i].gdod
+        ? (tempdata_to_excel[i].gdod_m = tempdata_to_excel[i].gdod)
+        : (tempdata_to_excel[i].gdod_m = " ");
 
-      tempdata_to_excel[i].giftReciver
-        ? (tempdata_to_excel[i].giftReciver_m = tempdata_to_excel[i].giftReciver)
-        : (tempdata_to_excel[i].giftReciver_m = " ");
-
-      tempdata_to_excel[i].visitWanted
-        ? (tempdata_to_excel[i].visitWanted_m = tempdata_to_excel[i].visitWanted)
-        : (tempdata_to_excel[i].visitWanted_m = " ");
-
-      tempdata_to_excel[i].dead
-        ? (tempdata_to_excel[i].dead_m = tempdata_to_excel[i].dead)
-        : (tempdata_to_excel[i].dead_m = " ");
-
-      tempdata_to_excel[i].note
-        ? (tempdata_to_excel[i].note_m = tempdata_to_excel[i].note)
-        : (tempdata_to_excel[i].note_m = " ");
-
-      tempdata_to_excel[i].updatedDate
-        ? (tempdata_to_excel[i].updatedDate_m = tempdata_to_excel[i].updatedDate)
-        : (tempdata_to_excel[i].updatedDate_m = " ");
+      tempdata_to_excel[i].shar
+        ? (tempdata_to_excel[i].shar_m = tempdata_to_excel[i].shar)
+        : (tempdata_to_excel[i].shar_m = " ");
     }
 
     // export to excel -fix
     for (let i = 0; i < tempdata_to_excel.length; i++) {
       // delete unwanted fields
-      delete tempdata_to_excel[i].name_halal;
-      delete tempdata_to_excel[i].personalnumber_halal;
-      delete tempdata_to_excel[i].idnum_halal;
-      delete tempdata_to_excel[i].rank_halal;
-      delete tempdata_to_excel[i].lastname_halal;
-      delete tempdata_to_excel[i].pikod_halal;
-      delete tempdata_to_excel[i].pikod_kashak_halal;
-      delete tempdata_to_excel[i].date_death_halal;
-      delete tempdata_to_excel[i].date_death_heb_halal;
-      delete tempdata_to_excel[i].what_happend_halal;
-      delete tempdata_to_excel[i].Description_death_halal;
-      delete tempdata_to_excel[i].cemetery_halal;
-      delete tempdata_to_excel[i].plot_halal;
-      delete tempdata_to_excel[i].row_halal;
-      delete tempdata_to_excel[i].grave_halal;
-
-      delete tempdata_to_excel[i].idNumber;
-      delete tempdata_to_excel[i].relationship;
+      delete tempdata_to_excel[i].personalnumber;
+      delete tempdata_to_excel[i].updatedDate;
+      delete tempdata_to_excel[i].rank;
       delete tempdata_to_excel[i].firstName;
       delete tempdata_to_excel[i].lastName;
       delete tempdata_to_excel[i].phoneNumber;
-      delete tempdata_to_excel[i].phoneNumber2;
-      delete tempdata_to_excel[i].address;
-      delete tempdata_to_excel[i].city;
-      delete tempdata_to_excel[i].letterReciver;
-      delete tempdata_to_excel[i].giftReciver;
-      delete tempdata_to_excel[i].visitWanted;
-      delete tempdata_to_excel[i].dead;
-      delete tempdata_to_excel[i].letterReciver_b;
-      delete tempdata_to_excel[i].giftReciver_b;
-      delete tempdata_to_excel[i].visitWanted_b;
-      delete tempdata_to_excel[i].dead_b;
-      delete tempdata_to_excel[i].note;
-      delete tempdata_to_excel[i].updatedDate;
-      delete tempdata_to_excel[i].kevaInfo;
-
-      delete tempdata_to_excel[i].casualtiesInfo;
-      delete tempdata_to_excel[i].casualtiesInfo;
+      delete tempdata_to_excel[i].pikod;
+      delete tempdata_to_excel[i].ogda;
+      delete tempdata_to_excel[i].hativa;
+      delete tempdata_to_excel[i].gdod;
+      delete tempdata_to_excel[i].shar;
     }
 
     console.log(tempdata_to_excel);
@@ -743,40 +228,20 @@ const casualtiesFamilyTable = (props) => {
 
     let EXCEL_EXTENSION = ".xlsx";
     let worksheet = XLSX.WorkSheet;
-    let sheetName = `דוח שארים ${day}-${month}-${currentDate.getFullYear()}`;
+    let sheetName = `דוח אנשי קבע ${day}-${month}-${currentDate.getFullYear()}`;
 
     const headers = {
-      name_m: "שם חלל",
-      lastname_m: "שם משפחה חלל",
-      personalnumber_m: "מספר אישי חלל",
-      idnum_m: "ת.ז חלל",
-      rank_m: "דרגה חלל",
-      pikod_m: "פיקוד",
-      pikod_kashak_m: ' פיקוד לפי קש"ק',
-      date_death_m: "תאריך פטירה",
-      date_death_heb_m: "תאריך פטירה עברי",
-      what_happend_m: "נסיבות נפילה ראשי",
-      Description_death_m: "תיאור הנפילה",
-      cemetery_m: "בית העלמין",
-      plot_m: "חלקה",
-      row_m: "שורה",
-      grave_m: "קבר",
-
-      kevaInfo_m: "פרטי קשר הקבע",
-      idNumber_m: "מספר זהות",
-      relationship_m: "קירבה",
+      personalnumber_m: "מספר אישי",
+      updatedDate_m: "עודכן לאחרונה",
+      rank_m: "דרגה",
       firstName_m: "שם פרטי",
       lastName_m: "שם משפחה",
       phoneNumber_m: "טלפון",
-      phoneNumber2_m: "טלפון נוסף",
-      address_m: "כתובת",
-      city_m: "עיר",
-      letterReciver_m: "מקבל מכתב",
-      giftReciver_m: "זכאי לשי",
-      visitWanted_m: "מעוניין בביקור",
-      dead_m: "נפטר",
-      note_m: "הערות",
-      updatedDate_m: "תאריך עדכון",
+      pikod_m: "פיקוד",
+      ogda_m: "אוגדה",
+      hativa_m: "חטיבה",
+      gdod_m: "גדוד",
+      shar_m: "פרטי שאר",
     };
     tempdata_to_excel.unshift(headers); // if custom header, then make sure first row of data is custom header
 
@@ -785,10 +250,7 @@ const casualtiesFamilyTable = (props) => {
     });
 
     const workbook = XLSX.utils.book_new();
-    // const fileName = `דוח שארים- ${
-    //   currentSoldierKeva.personalnumber
-    // }- ${day}-${month}-${currentDate.getFullYear()}${EXCEL_EXTENSION}`;
-    const fileName = `דוח שארים- ${currentViewer.personalnumber}${EXCEL_EXTENSION}`;
+    const fileName = `דוח אנשי קבע ${day}-${month}-${currentDate.getFullYear()}${EXCEL_EXTENSION}`;
     XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
     XLSX.writeFile(workbook, fileName);
 
@@ -796,16 +258,33 @@ const casualtiesFamilyTable = (props) => {
   }
 
   function handleChange(evt) {
-    const { value, name } = evt.target;
-    if (name === "letterReciver") {
-      setLetterReciver(value);
-    } else if (name === "giftReciver") {
-      setGiftReciver(value);
-    } else if (name === "visitWanted") {
-      setVisitWanted(value);
-    } else if (name === "dead") {
-      setDead(value);
-    }
+    const { value } = evt.target;
+    console.log(evt.target.value);
+    setmerhavAmlah({ ...merhavAmlah, [evt.target.name]: evt.target.value });
+  }
+
+  function handleChange2(evt) {
+    const { value } = evt.target;
+    console.log(evt.target.value);
+    settypetakala({ ...typetakala, [evt.target.name]: evt.target.value });
+  }
+
+  function handleChange3(evt) {
+    const { value } = evt.target;
+    console.log(evt.target.value);
+    setsourceHoliya({ ...sourceHoliya, [evt.target.name]: evt.target.value });
+  }
+
+  function handleChange4(evt) {
+    const { value } = evt.target;
+    console.log(evt.target.value);
+    seturgents({ ...urgents, [evt.target.name]: evt.target.value });
+  }
+
+  function handleChange5(evt) {
+    const { value } = evt.target;
+    console.log(evt.target.value);
+    setstatusre({ ...statusre, [evt.target.name]: evt.target.value });
   }
 
   const table = () => (
@@ -828,23 +307,21 @@ const casualtiesFamilyTable = (props) => {
               </MDTypography>
               <Grid container justifyContent="flex-end">
                 {/* <Link to="/UploadEcxelFile"> */}
-                {props.viewType === "Halal" && (
-                  <Grid item xs={2} md={1} xl={0.5}>
-                    <MDButton
-                      variant="gradient"
-                      onClick={() => setToAddFile(true)}
-                      // onClick={() => {
-                      //   // setIsInfoPressed(true);
-                      //   // setpressedID(hozla._id);
-                      // }}
-                      circular="true"
-                      iconOnly="true"
-                      size="medium"
-                    >
-                      <Icon>add</Icon>
-                    </MDButton>
-                  </Grid>
-                )}
+                <Grid item xs={2} md={1} xl={0.5}>
+                  <MDButton
+                    variant="gradient"
+                    onClick={() => setToAddFile(true)}
+                    // onClick={() => {
+                    //   // setIsInfoPressed(true);
+                    //   // setpressedID(hozla._id);
+                    // }}
+                    circular="true"
+                    iconOnly="true"
+                    size="medium"
+                  >
+                    <Icon>add</Icon>
+                  </MDButton>
+                </Grid>
                 <Grid item xs={2} md={1} xl={0.5}>
                   <MDButton
                     circular="true"
@@ -858,7 +335,7 @@ const casualtiesFamilyTable = (props) => {
                 {/* </Link> */}
               </Grid>
             </MDBox>
-            <MDBox mx={2} mt={1} px={2}>
+            {/* <MDBox mx={2} mt={1} px={2}>
               <Row>
                 <Col
                   style={{
@@ -867,17 +344,18 @@ const casualtiesFamilyTable = (props) => {
                     textAlign: "right",
                   }}
                 >
-                  <h6 style={{}}>מקבל מכתב</h6>
+                  <h6 style={{}}>מרחב אמל&quot;ח</h6>
                   <Input
-                    placeholder="מקבל מכתב"
+                    placeholder='מרחב האמל"ח'
                     type="select"
-                    name="letterReciver"
-                    value={letterReciver}
+                    name="merhav_amlah"
+                    value={merhavAmlah.merhav_amlah}
                     onChange={handleChange}
                   >
                     <option value="בחר">בחר</option>
-                    <option value={true}>כן</option>
-                    <option value={false}>לא</option>
+                    <option value="צפון">צפון</option>
+                    <option value="דרום">דרום</option>
+                    <option value="מרכז">מרכז</option>
                   </Input>
                 </Col>
                 <Col
@@ -887,17 +365,17 @@ const casualtiesFamilyTable = (props) => {
                     textAlign: "right",
                   }}
                 >
-                  <h6 style={{}}>זכאי לשי</h6>
+                  <h6 style={{}}>סוג התקלה</h6>
                   <Input
-                    placeholder="זכאי לשי"
+                    placeholder="סוג התקלה"
                     type="select"
-                    name="giftReciver"
-                    value={giftReciver}
-                    onChange={handleChange}
+                    name="type_happend"
+                    value={typetakala.type_happend}
+                    onChange={handleChange2}
                   >
                     <option value="בחר">בחר</option>
-                    <option value={true}>כן</option>
-                    <option value={false}>לא</option>
+                    <option value={true}>משבית</option>
+                    <option value={false}>לא משבית</option>
                   </Input>
                 </Col>
                 <Col
@@ -907,17 +385,22 @@ const casualtiesFamilyTable = (props) => {
                     textAlign: "right",
                   }}
                 >
-                  <h6 style={{}}>מעוניין בביקור</h6>
+                  <h6 style={{}}>מקור החוליה</h6>
                   <Input
-                    placeholder="מעוניין בביקור"
+                    placeholder="מקור החוליה"
                     type="select"
-                    name="visitWanted"
-                    value={visitWanted}
-                    onChange={handleChange}
+                    name="source_holi"
+                    value={sourceHoliya.source_holi}
+                    onChange={handleChange3}
                   >
                     <option value="בחר">בחר</option>
-                    <option value={true}>כן</option>
-                    <option value={false}>לא</option>
+                    <option value="1">אגד טנ&quot;א ארצי</option>
+                    <option value="2">חט&quot;ל</option>
+                    <option value="3">רפ&quot;ט</option>
+                    <option value="4">מש&quot;א</option>
+                    <option value="5">תעשייה</option>
+                    <option value="6">מקטנא"ר</option>
+                    <option value="7">בה"ד 20</option>
                   </Input>
                 </Col>
                 <Col
@@ -927,21 +410,71 @@ const casualtiesFamilyTable = (props) => {
                     textAlign: "right",
                   }}
                 >
-                  <h6 style={{}}>נפטר</h6>
+                  <h6 style={{}}>דחיפות</h6>
                   <Input
-                    placeholder="נפטר"
+                    // placeholder={textPlaceHolderInputs[5]}
+                    name="urgent"
                     type="select"
-                    name="dead"
-                    value={dead}
-                    onChange={handleChange}
+                    value={urgents.urgent}
+                    onChange={handleChange4}
+                    // disabled={user.admin === "1"}
                   >
                     <option value="בחר">בחר</option>
-                    <option value={true}>כן</option>
-                    <option value={false}>לא</option>
+                    <option value={false}>לא דחוף</option>
+                    <option value={true}>דחוף - מבצעי מאוד</option>
                   </Input>
+                </Col>
+                <Col
+                  style={{
+                    justifyContent: "right",
+                    alignContent: "right",
+                    textAlign: "right",
+                  }}
+                >
+                  <h6 style={{}}>סטטוס</h6>
+                  <Input
+                    placeholder="סטטוס"
+                    type="select"
+                    name="status"
+                    value={statusre.status}
+                    onChange={handleChange5}
+                    // id="selamlah"
+                  >
+                    <option value="בחר">בחר</option>
+                    <option value="5">ממתין להשלמת נתונים</option>
+                    <option value="15">חדש</option>
+                    <option value="25">ממתין לאישור מכלול טנ&quot;א </option>
+                    <option value="50">אושר</option>
+                    <option value="75">בתהליך</option>
+                    <option value="100">הסתיים</option>
+                    <option value="999">הסתיים - עקב ביטול</option>
+                    <option value="888">נדחה</option>
+                  </Input>
+                </Col>
+                <Col
+                  style={{
+                    justifyContent: "right",
+                    alignContent: "right",
+                    textAlign: "right",
+                  }}
+                >
+                  <h6 style={{}}>סוג כיתה</h6>
+                  <Autocomplete
+                    disablePortal
+                    id="classReport"
+                    name="classReport"
+                    options={classReportForSelect}
+                    value={typeclass.classReport}
+                    selectOnFocus
+                    onChange={(event, newValue) => {
+                      console.log(newValue);
+                      settypeclass({ ...typeclass, classReport: newValue });
+                    }} // sx={{ width: 300 }}
+                    renderInput={(params) => <TextField {...params} label="בחר" />}
+                  />
                 </Col>
               </Row>
-            </MDBox>
+            </MDBox> */}
 
             <MDBox>
               {pRows.length !== 0 ? (
@@ -959,7 +492,7 @@ const casualtiesFamilyTable = (props) => {
                 </MDTypography>
               ) : (
                 <MDTypography mx={30} variant="h3" color="mekatnar" textGradient={true}>
-                  לא קיימים שארים המקושרים לאיש קבע זה{" "}
+                  לא קיימות בקשות בחשבונך
                 </MDTypography>
               )}
             </MDBox>
@@ -968,7 +501,7 @@ const casualtiesFamilyTable = (props) => {
       </Grid>
     </MDBox>
   );
-  return props.viewType === "All" ? (
+  return (
     <DashboardLayout>
       <DashboardNavbar />
       {showError()}
@@ -977,14 +510,7 @@ const casualtiesFamilyTable = (props) => {
       <Outlet />
       <Footer />
     </DashboardLayout>
-  ) : (
-    <>
-      {showError()}
-      {table()}
-      {addFile()}
-      <Outlet />
-    </>
   );
 };
 
-export default casualtiesFamilyTable;
+export default requestTable;

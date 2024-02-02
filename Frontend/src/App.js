@@ -63,7 +63,7 @@ import { setMiniSidenav, setOpenConfigurator, useMaterialUIController } from "co
 import {
   default as brandDark,
   default as brandWhite,
-} from "assets/images/projectLogoImages/CasualtiesLogo.png";
+} from "assets/images/projectLogoImages/logobhd20.png";
 // ! ------------------------------------------
 
 import WebsiteLoader from "components/WebsiteLoader/WebsiteLoader";

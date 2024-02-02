@@ -45,7 +45,7 @@ Coded by www.creative-tim.com
 import Dashboard from "layouts/dashboard";
 import HomePage from "layouts/home";
 // import RequiredProjects from "layouts/requiedProjects";
-// import CasualtiesFamilyTable from "layouts/tables/casualtiesFamilyTable";
+import RequestTable from "layouts/tables/requestTable";
 // import SoldierKevaTable from "layouts/tables/soldierKevaTable";
 // import SoldierHalalTable from "layouts/tables/soliderHalalTable";
 import AdminManagementTable from "layouts/tables/userManagementTable";
@@ -76,11 +76,11 @@ const AdminRoutes = [
   // },
   {
     type: "collapse",
-    name: "ניהול חללים",
+    name: "בקשות המערכת",
     key: "casualtiesTable",
-    icon: <Icon fontSize="small">military_tech</Icon>,
+    icon: <Icon fontSize="small">topic</Icon>,
     route: "/casualtiesTable",
-    // component: <SoldierHalalTable />,
+    component: <RequestTable />,
   },
   {
     type: "divider",

@@ -159,41 +159,25 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
     setRequestDB(filter4);
   };
 
-  useEffect(async () => {
-    filteruse();
-  }, [letterReciver, giftReciver, visitWanted, dead]);
+  // useEffect(async () => {
+  //   filteruse();
+  // }, [letterReciver, giftReciver, visitWanted, dead]);
 
   useEffect(async () => {
-    let familysIDarray = [];
+    const familysIDarray = [];
     // console.log(`params.id ${params.id}`);
-    let axiosStr = "http://localhost:5000/authrityManagmentAPI/CasualtiesFamily/";
-    if (viewType === "All") {
-      axiosStr = "http://localhost:5000/authrityManagmentAPI/CasualtiesFamily/";
+    let axiosStr = "http://localhost:5000/authrityManagmentAPI/Request/find";
+    if (user.admin === "4") {
+      axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/find/${params.id}`;
     } else if (viewType === "SoldiersKeva") {
-      axiosStr = `http://localhost:5000/authrityManagmentAPI/CasualtiesFamily/findBySoldiersKeva/${params.id}`;
-    } else if (viewType === "Halal") {
-      axiosStr = `http://localhost:5000/authrityManagmentAPI/CasualtiesFamily/findByCasualtiesID/${params.id}`;
+      axiosStr = "http://localhost:5000/authrityManagmentAPI/Request/find";
     }
     // console.log(`axiosStr ${axiosStr}`);
     axios
       .get(axiosStr)
       .then((response) => {
-        familysIDarray = response.data.map((cf) => cf._id);
-        axios
-          .post(
-            `http://localhost:5000/authrityManagmentAPI/CasualtiesFamily/getCasualtiesFamilyTableV`,
-            familysIDarray
-          )
-          .then((r) => {
-            console.log(r.data);
-            setRequestDB(r.data);
-            setOriginaldata(r.data);
-          })
-          .catch((error) => {
-            console.log(error);
-            setIsError(true);
-          });
-        // console.log(response.data);
+        setRequestDB(response.data);
+        // setOriginaldata(response.data);
       })
       .catch((error) => {
         console.log(error);
@@ -273,91 +257,14 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
     // console.log("currentHalal");
     // console.log(cf);
     ({
-      // project: <Project image={LogoAsana} name="Asana" />,
-      updatedDate: new Date(cf.updatedAt).toLocaleDateString(undefined, options).split(", ")[0],
-
-      name_halal: cf.halal[0].name,
-      personalnumber_halal: cf.halal[0].personalnumber,
-      idnum_halal: cf.halal[0].idnum,
-      rank_halal: cf.halal[0].rankD.length > 0 ? cf.halal[0].rankD[0].name : "",
-      lastname_halal: cf.halal[0].lastname,
-      pikod_halal: cf.halal[0].pikodD.length > 0 ? cf.halal[0].pikodD[0].name : "",
-      pikod_kashak_halal:
-        cf.halal[0].pikod_kashakD.length > 0 ? cf.halal[0].pikod_kashakD[0].name : "",
-      date_death_halal: cf.halal[0].date_death,
-      date_death_heb_halal:
-        cf.halal[0].day_death_hebD.length > 0 &&
-        cf.halal[0].month_death_hebD.length > 0 &&
-        cf.halal[0].year_death_hebD.length > 0
-          ? `${cf.halal[0].day_death_hebD[0].name} ${cf.halal[0].month_death_hebD[0].name} ${cf.halal[0].year_death_hebD[0].name}`
-          : "",
-      what_happend_halal:
-        cf.halal[0].what_happendD.length > 0 ? cf.halal[0].what_happendD[0].name : "",
-      Description_death_halal: cf.halal[0].Description_death,
-      cemetery_halal: cf.halal[0].cemeteryD.length > 0 ? cf.halal[0].cemeteryD[0].name : "",
-      plot_halal: cf.halal[0].plot,
-      row_halal: cf.halal[0].row,
-      grave_halal: cf.halal[0].grave,
-
-      casualtiesInfo: `${cf.halal[0].name} ${cf.halal[0].lastname} - ${cf.halal[0].personalnumber}`,
-      kevaInfo:
-        cf.keva.length > 0
-          ? `${cf.keva[0].firstName} ${cf.keva[0].lastName} - ${cf.keva[0].personalnumber}`
-          : "",
-
-      idNumber: cf.idNumber,
-
-      relationship: cf.relationshipD.length > 0 ? cf.relationshipD[0].name : "",
-
-      firstName: cf.firstName,
-      lastName: cf.lastName,
-
-      address: cf.address,
-      city: cf.city,
-
-      phoneNumber: cf.phoneNumber,
-      phoneNumber2: cf.phoneNumber2,
-
-      letterReciver_b: (
-        <MDBadge
-          badgeContent={cf.letterReciver ? "כן" : "לא"}
-          color={cf.letterReciver ? "success" : "error"}
-          variant="contained"
-          container
-        />
-      ),
-      giftReciver_b: (
-        <MDBadge
-          badgeContent={cf.giftReciver ? "כן" : "לא"}
-          color={cf.giftReciver ? "success" : "error"}
-          variant="contained"
-          container
-        />
-      ),
-      visitWanted_b: (
-        <MDBadge
-          badgeContent={cf.visitWanted ? "כן" : "לא"}
-          color={cf.visitWanted ? "success" : "error"}
-          variant="contained"
-          container
-        />
-      ),
-      dead_b: (
-        <MDBadge
-          badgeContent={cf.dead ? "כן" : "לא"}
-          color={cf.dead ? "success" : "error"}
-          variant="contained"
-          container
-        />
-      ),
-
-      letterReciver: cf.letterReciver ? "כן" : "לא",
-      giftReciver: cf.giftReciver ? "כן" : "לא",
-      visitWanted: cf.visitWanted ? "כן" : "לא",
-      dead: cf.dead ? "כן" : "לא",
-
-      note: cf.note,
-
+      // updatedDate: new Date(cf.updatedAt).toLocaleDateString(undefined, options).split(", ")[0],
+      fullName: cf.fullName,
+      personalnumber: cf.personalnumber,
+      gdodId: cf.gdodId,
+      professionId: cf.professionId,
+      stageId: cf.stageId,
+      appointmentDate: cf.appointmentDate,
+      status: cf.status,
       additionalInfo: (
         <Link to={`/casualtiesFamily/profile/${cf._id}`} key={cf._id}>
           <MDButton
@@ -374,63 +281,66 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
     })
   );
   // console.log(`isError ${isError}`);
+  // הרשאת המשתמש.
+  // 0 – קה"ד
+  // 1 – מפקד מסגרת
+  // 2 – מנחה הכשרות חילי
+  // 3 – מנחה פיתוח המקצועיות
+  // 4 – קצין כ"א
+
   return {
     //* the tables headers
     columns:
-      viewType === "Halal"
+      user.admin === "0" || user.admin === "2" || user.admin === "4"
         ? [
-            { Header: "מספר זהות", accessor: "idNumber", align: "center" },
-            { Header: "קירבה", accessor: "relationship", align: "center" },
-            { Header: "שם פרטי", accessor: "firstName", align: "center" },
             {
-              Header: "שם משפחה",
-              accessor: "lastName",
+              Header: "מספר אישי",
+              accessor: "fullName",
               align: "center",
             },
             {
-              Header: "כתובת",
-              accessor: "address",
+              Header: "שם מלא",
+              accessor: "personalnumber",
               align: "center",
             },
             {
-              Header: "עיר",
-              accessor: "city",
+              Header: "פיקוד",
+              accessor: "gdodId",
               align: "center",
             },
             {
-              Header: "טלפון",
-              accessor: "phoneNumber",
+              Header: "אוגדה",
+              accessor: "gdodId",
               align: "center",
             },
             {
-              Header: "טלפון נוסף",
-              accessor: "phoneNumber2",
+              Header: "חטיבה",
+              accessor: "gdodId",
               align: "center",
             },
             {
-              Header: "מקבל מכתב",
-              accessor: "letterReciver_b",
+              Header: "גדוד",
+              accessor: "gdodId",
               align: "center",
             },
             {
-              Header: "זכאי לשי",
-              accessor: "giftReciver_b",
+              Header: "מקצוע מבוקש",
+              accessor: "professionId",
               align: "center",
             },
             {
-              Header: "מעוניין בביקור",
-              accessor: "visitWanted_b",
+              Header: "שלב מקצועי מבוקש",
+              accessor: "stageId",
               align: "center",
             },
             {
-              Header: "נפטר",
-              accessor: "dead_b",
+              Header: "סטטוס הבקשה",
+              accessor: "status",
               align: "center",
             },
-            { Header: "פרטי קשר הקבע", accessor: "kevaInfo", align: "center" },
             {
-              Header: "תאריך עדכון",
-              accessor: "updatedDate",
+              Header: "תאריך זימון",
+              accessor: "appointmentDate",
               align: "center",
             },
             {
@@ -439,127 +349,60 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
               align: "center",
             },
           ]
-        : viewType === "SoldiersKeva"
-        ? [
-            { Header: "מספר זהות", accessor: "idNumber", align: "center" },
-            { Header: "פרטי החלל", accessor: "casualtiesInfo", align: "center" },
-            { Header: "קירבה", accessor: "relationship", align: "center" },
-            { Header: "שם פרטי", accessor: "firstName", align: "center" },
-            {
-              Header: "שם משפחה",
-              accessor: "lastName",
-              align: "center",
-            },
-            {
-              Header: "כתובת",
-              accessor: "address",
-              align: "center",
-            },
-            {
-              Header: "עיר",
-              accessor: "city",
-              align: "center",
-            },
-            {
-              Header: "טלפון",
-              accessor: "phoneNumber",
-              align: "center",
-            },
-            {
-              Header: "טלפון נוסף",
-              accessor: "phoneNumber2",
-              align: "center",
-            },
-            {
-              Header: "מקבל מכתב",
-              accessor: "letterReciver_b",
-              align: "center",
-            },
-            {
-              Header: "זכאי לשי",
-              accessor: "giftReciver_b",
-              align: "center",
-            },
-            {
-              Header: "מעוניין בביקור",
-              accessor: "visitWanted_b",
-              align: "center",
-            },
-            {
-              Header: "נפטר",
-              accessor: "dead_b",
-              align: "center",
-            },
-            {
-              Header: "הערות",
-              accessor: "note",
-              align: "center",
-            },
-            // {
-            //   Header: "תאריך עדכון",
-            //   accessor: "updatedDate",
-            //   align: "center",
-            // },
-          ]
         : [
-            { Header: "מספר זהות", accessor: "idNumber", align: "center" },
-            { Header: "פרטי החלל", accessor: "casualtiesInfo", align: "center" },
-            { Header: "פרטי קשר הקבע", accessor: "kevaInfo", align: "center" },
-            { Header: "קירבה", accessor: "relationship", align: "center" },
-            { Header: "שם פרטי", accessor: "firstName", align: "center" },
             {
-              Header: "שם משפחה",
-              accessor: "lastName",
+              Header: "מספר אישי",
+              accessor: "fullName",
               align: "center",
             },
             {
-              Header: "כתובת",
-              accessor: "address",
+              Header: "שם מלא",
+              accessor: "personalnumber",
               align: "center",
             },
             {
-              Header: "עיר",
-              accessor: "city",
+              Header: "פיקוד",
+              accessor: "gdodId",
               align: "center",
             },
             {
-              Header: "טלפון",
-              accessor: "phoneNumber",
+              Header: "אוגדה",
+              accessor: "gdodId",
               align: "center",
             },
             {
-              Header: "טלפון נוסף",
-              accessor: "phoneNumber2",
+              Header: "חטיבה",
+              accessor: "gdodId",
               align: "center",
             },
             {
-              Header: "מקבל מכתב",
-              accessor: "letterReciver_b",
+              Header: "גדוד",
+              accessor: "gdodId",
               align: "center",
             },
             {
-              Header: "זכאי לשי",
-              accessor: "giftReciver_b",
+              Header: "מקצוע מבוקש",
+              accessor: "professionId",
               align: "center",
             },
             {
-              Header: "מעוניין בביקור",
-              accessor: "visitWanted_b",
+              Header: "שלב מקצועי מבוקש",
+              accessor: "stageId",
               align: "center",
             },
             {
-              Header: "נפטר",
-              accessor: "dead_b",
+              Header: "סטטוס הבקשה",
+              accessor: "status",
               align: "center",
             },
             {
-              Header: "הערות",
-              accessor: "note",
+              Header: "תאריך זימון",
+              accessor: "appointmentDate",
               align: "center",
             },
             // {
-            //   Header: "תאריך עדכון",
-            //   accessor: "updatedDate",
+            //   Header: "עריכה",
+            //   accessor: "additionalInfo",
             //   align: "center",
             // },
           ],

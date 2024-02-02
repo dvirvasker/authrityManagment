@@ -104,7 +104,7 @@ const { user } = isAuthenticated();
 // console.log("Hozla Print Request Form");
 // console.log(user);
 
-export default function CasualtiesFamilyForm() {
+export default function RequestForm() {
   const params = useParams();
   const navigate = useNavigate();
 
@@ -164,7 +164,7 @@ export default function CasualtiesFamilyForm() {
   const [data, setData] = useState({
     fullName: `${user.firstName} ${user.lastName}`,
 
-    personalnumber: user.personalnumber.slice(1, user.personalnumber.length - 1),
+    personalnumber: user.personalnumber,
 
     medicalProfile: "",
 
@@ -280,34 +280,39 @@ export default function CasualtiesFamilyForm() {
     });
     // console.log(`params.id: ${params.id}`);
     const requestData = {
-      idNumber: data.idNumber,
+      fullName: data.fullName,
+      personalnumber: data.personalnumber,
+      medicalProfile: data.medicalProfile,
 
-      soldiersKeva: data.soldiersKeva.id,
+      gdodId: data.gdodId,
+      professionId: data.professionId,
+      stageId: data.stageId,
 
-      casualties: params.id,
-      // casualtiesPersonalnumber: data.casualtiesPersonalnumber,
+      tasks: data.tasks,
+      requiredTasks: data.requiredTasks,
+      recommandation: data.recommandation,
+      recommandationFileId: data.recommandationFileId,
+      signatureName: data.signatureName,
+      signatureRank: data.signatureRank,
+      signaturePersonalnumber: data.signaturePersonalnumber,
 
-      firstName: data.firstName,
-      lastName: data.lastName,
+      files: data.files,
 
-      phoneNumber: data.phoneNumber,
-      phoneNumber2: data.phoneNumber2,
+      standInCritia: data.standInCritia,
 
-      relationship: data.relationship,
+      appointmentDate: data.appointmentDate,
 
-      address: data.address,
-      city: data.city,
+      donePracticalTest: data.donePracticalTest,
+      doneTheoreticTest: data.doneTheoreticTest,
 
-      letterReciver: data.letterReciver,
-      giftReciver: data.giftReciver,
-      visitWanted: data.visitWanted,
-      dead: data.dead,
+      status: data.status,
+
       note: data.note,
     };
 
     console.log(requestData);
     axios
-      .post(`http://localhost:5000/authrityManagmentAPI/CasualtiesFamily/add`, requestData)
+      .post(`http://localhost:5000/authrityManagmentAPI/Request/add`, requestData)
       .then((response) => {
         setData({
           ...data,
@@ -373,7 +378,7 @@ export default function CasualtiesFamilyForm() {
         textAlign="center"
       >
         <MDTypography variant="h1" fontWeight="medium" color="white" mt={1}>
-          הוספת קרוב חלל הסתיימה בהצלחה
+          הוספת בקשה הסתיימה בהצלחה
         </MDTypography>
       </MDBox>
     </Dialog>
@@ -440,7 +445,7 @@ export default function CasualtiesFamilyForm() {
     </Dialog>
   );
 
-  const casualtiesFamilyForm = () => (
+  const requestForm = () => (
     <Container className="" dir="rtl">
       <Row className="justify-content-center">
         <Col lg="12" md="12">
@@ -458,7 +463,7 @@ export default function CasualtiesFamilyForm() {
                 textAlign="center"
               >
                 <MDTypography variant="h4" fontWeight="medium" color="white" mt={1}>
-                  טופס הוספת קרוב חלל
+                  טופס בקשה חדשה
                 </MDTypography>
               </MDBox>
               <Form
@@ -467,22 +472,22 @@ export default function CasualtiesFamilyForm() {
               >
                 <FormGroup>
                   <Row>
-                    <Col
+                    {/* <Col
                       style={{
                         justifyContent: "right",
                         alignContent: "right",
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>מספר תעודת זהות</h6>
+                      <h6 style={{}}></h6>
                       <Input
-                        placeholder="מספר תעודת זהות"
+                        placeholder=""
                         type="string"
-                        name="idNumber"
-                        value={data.idNumber}
+                        name=""
+                        value={data.}
                         onChange={handleChange}
                       />
-                    </Col>
+                    </Col> */}
                     <Col
                       style={{
                         justifyContent: "right",
@@ -796,7 +801,7 @@ export default function CasualtiesFamilyForm() {
       {showLoading()}
       {NavigateUser()}
 
-      {casualtiesFamilyForm()}
+      {requestForm()}
       <Outlet />
     </MDBox>
   );
