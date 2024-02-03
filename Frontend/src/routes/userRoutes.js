@@ -43,14 +43,12 @@ Coded by www.creative-tim.com
 import Dashboard from "layouts/dashboard";
 import HomePage from "layouts/home";
 // import CasualtiesFamilyTable from "layouts/tables/casualtiesFamilyTable";
-import SoldierKevaTable from "layouts/tables/soldierKevaTable";
-import SoldierHalalTable from "layouts/tables/soliderHalalTable";
-import AdminManagementTable from "layouts/tables/userManagementTable";
 // @mui icons
 import Icon from "@mui/material/Icon";
 //my components
 import AboutPage from "views/aboutpage/AboutPage";
 // import Error404 from "views/Error404";
+import RequestTable from "layouts/tables/requestTable";
 
 const routes = [
   // {
@@ -71,11 +69,11 @@ const routes = [
   // },
   {
     type: "collapse",
-    name: "טבלת ניהול חללים",
-    key: "casualtiesTable",
-    icon: <Icon fontSize="small">military_tech</Icon>,
-    route: "/casualtiesTable",
-    // component: <SoldierHalalTable />,
+    name: "הבקשות שלי",
+    key: "RequestTable",
+    icon: <Icon fontSize="small">topic</Icon>,
+    route: "/RequestTable",
+    component: <RequestTable />,
   },
   // {
   //   type: "collapse",

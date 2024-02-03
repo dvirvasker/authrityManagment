@@ -9,6 +9,17 @@ exports.find = (req, res) => {
   }).sort({ createdAt: -1 });
 };
 
+exports.getAllRequestID = async (req, res) => {
+  Request.find({}, "requestID")
+    .then((request) => {
+      console.log(request);
+      const requestIDs = request.map((r) => r.requestID);
+
+      return res.json(requestIDs);
+    })
+    .catch((err) => res.status(400).json("Error: " + err));
+};
+
 exports.findById = async (req, res) => {
   Request.findById(req.params.id)
     .then((request) => res.json(request))
@@ -16,9 +27,10 @@ exports.findById = async (req, res) => {
 };
 
 exports.create = (req, res) => {
+  const requestID = req.body.requestID;
   const fullName = req.body.fullName;
-  const personalNumber = req.body.personalNumber;
-  const medicalProfile = req.body.medicalProfile;
+  const personalnumber = req.body.personalnumber;
+  const medicalProfile = Number(req.body.medicalProfile);
 
   const gdodId = req.body.gdodId;
   const professionId = req.body.professionId;
@@ -47,8 +59,9 @@ exports.create = (req, res) => {
   const status = req.body.status;
 
   const request = new Request({
+    requestID,
     fullName,
-    personalNumber,
+    personalnumber,
     medicalProfile,
 
     gdodId,
@@ -92,9 +105,10 @@ exports.update = (req, res) => {
   // console.log(req.params.id);
   // console.log(req.body);
   Request.findById(req.params.id).then((request) => {
+    request.requestID = req.body.requestID;
     request.fullName = req.body.fullName;
-    request.personalNumber = req.body.personalNumber;
-    request.medicalProfile = req.body.medicalProfile;
+    request.personalnumber = req.body.personalnumber;
+    request.medicalProfile = Number(req.body.medicalProfile);
 
     request.gdodId = req.body.gdodId;
     request.professionId = req.body.professionId;

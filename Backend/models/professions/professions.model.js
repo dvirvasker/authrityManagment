@@ -5,13 +5,8 @@ const professionSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
     number: { type: String, required: true }, //מספר מקצוע
-    frameId: { type: mongoose.Schema.Types.ObjectId, required: true },
-    stages: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Stage", // Reference to another Mongoose model (optional)
-      },
-    ],
+    frameId: { type: String, required: true },
+    stages: { type: [String] },
   },
   { timestamps: true }
 );

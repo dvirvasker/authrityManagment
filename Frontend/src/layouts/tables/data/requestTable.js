@@ -1,3 +1,4 @@
+/* eslint-disable eqeqeq */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable camelcase */
 /* eslint-disable prefer-destructuring */
@@ -163,6 +164,31 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
   //   filteruse();
   // }, [letterReciver, giftReciver, visitWanted, dead]);
 
+  const getWorkStuts = (value) => {
+    let stutus = '20 ממתין להתייחסות בה"ד';
+    let color = "info";
+    if (value == 25) {
+      stutus = '20 ממתין להתייחסות בה"ד';
+      color = "info";
+    } else if (value == 50) {
+      stutus = "ממתין לזימון";
+      color = "warning";
+    } else if (value == 75) {
+      stutus = "ביצע מבחן";
+      color = "primary";
+    } else if (value == 100) {
+      stutus = "הוסמך";
+      color = "success";
+    } else if (value == 888) {
+      stutus = "לא עומד בקריטריונים";
+      color = "error";
+    } else if (value == 999) {
+      stutus = "לא הוסמך";
+      color = "error";
+    }
+    return [stutus, color];
+  };
+
   useEffect(async () => {
     const familysIDarray = [];
     // console.log(`params.id ${params.id}`);
@@ -241,7 +267,16 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
     }
     return "";
   };
-
+  const Progress = ({ color, value }) => (
+    <MDBox display="flex" alignItems="center">
+      <MDTypography variant="caption" color="text" fontWeight="medium">
+        {value}%
+      </MDTypography>
+      <MDBox ml={0.5} width="9rem">
+        <MDProgress variant="gradient" color={color} value={value} />
+      </MDBox>
+    </MDBox>
+  );
   const options = {
     // weekday: 'long', // or 'short', 'narrow'
     year: "numeric",
@@ -258,15 +293,27 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
     // console.log(cf);
     ({
       // updatedDate: new Date(cf.updatedAt).toLocaleDateString(undefined, options).split(", ")[0],
+      requestID: cf.requestID,
       fullName: cf.fullName,
       personalnumber: cf.personalnumber,
-      gdodId: cf.gdodId,
+      gdod: cf.gdodId,
       professionId: cf.professionId,
       stageId: cf.stageId,
       appointmentDate: cf.appointmentDate,
-      status: cf.status,
+      status: (
+        <>
+          <MDTypography component="p" variant="caption" color="text" fontWeight="medium">
+            {getWorkStuts(cf.status)[0]}
+          </MDTypography>
+          <Progress
+            variant="gradient"
+            color={getWorkStuts(cf.status)[1]}
+            value={cf.status > 100 ? 100 : cf.status}
+          />
+        </>
+      ),
       additionalInfo: (
-        <Link to={`/casualtiesFamily/profile/${cf._id}`} key={cf._id}>
+        <Link to={`/Requests/${cf._id}`} key={cf._id}>
           <MDButton
             variant="gradient"
             color="mekatnar"
@@ -294,6 +341,11 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
       user.admin === "0" || user.admin === "2" || user.admin === "4"
         ? [
             {
+              Header: "מספר אסמכתא",
+              accessor: "requestID",
+              align: "center",
+            },
+            {
               Header: "מספר אישי",
               accessor: "fullName",
               align: "center",
@@ -305,22 +357,22 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
             },
             {
               Header: "פיקוד",
-              accessor: "gdodId",
+              accessor: "pikod",
               align: "center",
             },
             {
               Header: "אוגדה",
-              accessor: "gdodId",
+              accessor: "ogda",
               align: "center",
             },
             {
               Header: "חטיבה",
-              accessor: "gdodId",
+              accessor: "hativa",
               align: "center",
             },
             {
               Header: "גדוד",
-              accessor: "gdodId",
+              accessor: "gdod",
               align: "center",
             },
             {
@@ -351,6 +403,11 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
           ]
         : [
             {
+              Header: "מספר אסמכתא",
+              accessor: "requestID",
+              align: "center",
+            },
+            {
               Header: "מספר אישי",
               accessor: "fullName",
               align: "center",
@@ -362,22 +419,22 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
             },
             {
               Header: "פיקוד",
-              accessor: "gdodId",
+              accessor: "pikod",
               align: "center",
             },
             {
               Header: "אוגדה",
-              accessor: "gdodId",
+              accessor: "ogda",
               align: "center",
             },
             {
               Header: "חטיבה",
-              accessor: "gdodId",
+              accessor: "hativa",
               align: "center",
             },
             {
               Header: "גדוד",
-              accessor: "gdodId",
+              accessor: "gdod",
               align: "center",
             },
             {

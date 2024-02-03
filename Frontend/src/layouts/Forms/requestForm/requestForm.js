@@ -1,3 +1,5 @@
+/* eslint-disable no-unused-expressions */
+/* eslint-disable eqeqeq */
 /* eslint-disable no-shadow */
 /* eslint-disable no-self-assign */
 /* eslint-disable react/jsx-boolean-value */
@@ -89,6 +91,7 @@ import {
   Modal,
   Select,
   TextField,
+  Typography,
 } from "@mui/material";
 import MDAlert from "components/MDAlert";
 import { DropzoneAreaBase } from "material-ui-dropzone";
@@ -156,17 +159,25 @@ export default function RequestForm() {
   // }
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const [fileLimit, setFileLimit] = useState(false);
-  const [file, setFile] = useState([]);
+  const [recommandationFile, setRecommandationFile] = useState([]);
+  const [files, setFiles] = useState([]);
 
-  const [soldiersKevaList, setSoldiersKevaList] = useState([]);
+  const [professionIdList, setProfessionIdList] = useState([]);
   const [relationshipList, setRelationshipList] = useState([]);
+  const [gdodList, setGdodList] = useState([]);
+  const [temptasks, settemptasks] = useState({});
+
+  const [msdArray, setMSDArray] = useState([]);
+
+  const [currentMSD, setCurrentMSD] = useState("");
 
   const [data, setData] = useState({
+    msd: "",
     fullName: `${user.firstName} ${user.lastName}`,
 
     personalnumber: user.personalnumber,
 
-    medicalProfile: "",
+    medicalProfile: 97,
 
     gdodId: "",
     professionId: "",
@@ -189,7 +200,7 @@ export default function RequestForm() {
     donePracticalTest: "",
     doneTheoreticTest: "",
 
-    status: "",
+    status: "25",
 
     note: "",
 
@@ -199,28 +210,239 @@ export default function RequestForm() {
     NavigateToReferrer: false,
   });
 
-  // useEffect(() => {
-  //   axios
-  //     .get(`http://localhost:5000/authrityManagmentAPI/SoldiersKeva/`)
-  //     .then((response) => {
-  //       const temp = response.data.map((item) => ({
-  //         label: `${item.firstName} ${item.lastName} - ${item.personalnumber}`,
-  //         id: item._id,
-  //       }));
-  //       setSoldiersKevaList(temp);
-  //       // console.log(response.data);
-  //     })
-  //     .catch((error) => {
-  //       console.log(error);
-  //     });
+  useEffect(() => {
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/Profession/fullData`)
+      .then((response) => {
+        const temp = response.data.map((item) => ({
+          label: `${item.name} - ${item.number}`,
+          id: item._id,
+          stagesData: item.stagesData,
+        }));
+        setProfessionIdList(temp);
+        // console.log(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
 
-  // }, []);
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod`)
+      .then((response) => {
+        setGdodList(response.data);
+        // console.log(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  }, []);
 
+  useEffect(() => {
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/Request/getAllRequestID`)
+      .then(async (response) => {
+        console.log(response.data);
+        [...msdArray, ...response.data];
+        console.log(msdArray);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  }, []);
+
+  const makemsd = (length) => {
+    console.log(msdArray);
+    let result = "";
+    // const characters =
+    //   "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz0123456789";
+    const characters_str = "ABCDEFGHIJKLMNOPQRSTUVWXYabcdefghijklmnopqrstuvwxyz";
+    const characters_num =
+      "012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789";
+    const charactersLength_str = characters_str.length;
+    const charactersLength_num = characters_num.length;
+    let counter = 0;
+    while (counter < length) {
+      // result += characters.charAt(Math.floor(Math.random() * charactersLength));
+      // if (counter === 0) {
+      //   result += characters_str.charAt(Math.floor(Math.random() * charactersLength_str));
+      // } else {
+      result += characters_num.charAt(Math.floor(Math.random() * charactersLength_num));
+      // }
+      counter += 1;
+    }
+    return result;
+  };
+  const handleUploadFiles = (uploadFiles) => {
+    const uploaded = [...recommandationFile];
+    let flag = true;
+    const ErrorReason = [];
+    let limitExceeded = false;
+    uploadFiles.some((filePush, index) => {
+      if (uploaded.findIndex((f) => f.name === filePush.name) === -1) {
+        if (
+          filePush.type === "application/pdf" ||
+          filePush.type === "image/jpeg" ||
+          filePush.type === "image/png" ||
+          // filePush.type === "application/vnd.ms-excel" ||
+          // filePush.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
+          filePush.type === "application/vnd.ms-powerpoint" ||
+          filePush.type ===
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation" ||
+          filePush.type === "application/msword" ||
+          filePush.type ===
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ) {
+          uploaded.push(filePush);
+          const newfield = {
+            nameFile: `${filePush.name}`,
+          };
+
+          // setPropPrint([
+          //   {
+          //     ...propPrint[index],
+          //     nameFile: `${filePush.name}`,
+          //     propCopyType: "b&w2",
+          //     propPageType: "A4",
+          //   },
+          // ]);
+        } else {
+          flag = false;
+          ErrorReason.push(`לא תקין ${filePush.name} קובץ`);
+        }
+        if (flag !== true) {
+          ErrorReason.forEach((reason) => {
+            toast.error(reason);
+            return false;
+            // setData({ ...data, loading: false, successmsg: false, error: true });
+          });
+        } else {
+          return true;
+          // setData({ ...data, loading: false, successmsg: true, error: false });
+        }
+        // console.log("file name: " + data.propPrint.nameFile);
+        // setPropPrint({ ...propPrint, nameFile: filePush.name });
+        // setTextArea({ ...textArea, nameFiletxt: filePush.name });
+
+        // if (uploaded.length === MAX_COUNT) setFileLimit(true);
+        if (uploaded.length < 0) {
+          // alert(`You can only add a maximum of ${MAX_COUNT} files`);
+          // setFileLimit(false);
+          limitExceeded = false;
+          return false;
+        }
+      }
+      return setRecommandationFile(uploaded);
+    });
+    if (!limitExceeded) setRecommandationFile(uploaded);
+  };
+  const handleUploadFilesMulti = (uploadFiles) => {
+    const uploaded = [...files];
+    let flag = true;
+    const ErrorReason = [];
+    let limitExceeded = false;
+    uploadFiles.some((filePush, index) => {
+      if (uploaded.findIndex((f) => f.name === filePush.name) === -1) {
+        if (
+          filePush.type === "application/pdf" ||
+          filePush.type === "image/jpeg" ||
+          filePush.type === "image/png" ||
+          // filePush.type === "application/vnd.ms-excel" ||
+          // filePush.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
+          filePush.type === "application/vnd.ms-powerpoint" ||
+          filePush.type ===
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation" ||
+          filePush.type === "application/msword" ||
+          filePush.type ===
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ) {
+          uploaded.push(filePush);
+          const newfield = {
+            nameFile: `${filePush.name}`,
+          };
+
+          // setPropPrint([
+          //   {
+          //     ...propPrint[index],
+          //     nameFile: `${filePush.name}`,
+          //     propCopyType: "b&w2",
+          //     propPageType: "A4",
+          //   },
+          // ]);
+        } else {
+          flag = false;
+          ErrorReason.push(`לא תקין ${filePush.name} קובץ`);
+        }
+        if (flag !== true) {
+          ErrorReason.forEach((reason) => {
+            toast.error(reason);
+            return false;
+            // setData({ ...data, loading: false, successmsg: false, error: true });
+          });
+        } else {
+          return true;
+          // setData({ ...data, loading: false, successmsg: true, error: false });
+        }
+        // console.log("file name: " + data.propPrint.nameFile);
+        // setPropPrint({ ...propPrint, nameFile: filePush.name });
+        // setTextArea({ ...textArea, nameFiletxt: filePush.name });
+
+        // if (uploaded.length === MAX_COUNT) setFileLimit(true);
+        if (uploaded.length < 0) {
+          // alert(`You can only add a maximum of ${MAX_COUNT} files`);
+          // setFileLimit(false);
+          limitExceeded = false;
+          return false;
+        }
+      }
+      return setFiles(uploaded);
+    });
+    if (!limitExceeded) setFiles(uploaded);
+  };
+
+  const handleFileEvent = (e) => {
+    e.preventDefault();
+    const chosenFiles = Array.prototype.slice.call(e.target.files);
+    if (e.target.name === "recommandationFile") {
+      handleUploadFiles(chosenFiles);
+    } else {
+      handleUploadFilesMulti(chosenFiles);
+    }
+  };
+  const handleOnDragEnd = (res) => {
+    if (!res.destination) return;
+    // const filesCopy = [...files];
+    const filesCopy = Array.from(files);
+
+    const [reorderedItem] = filesCopy.splice(res.source.index, 1);
+
+    filesCopy.splice(res.destination.index, 0, reorderedItem);
+
+    setFiles(filesCopy);
+  };
   function handleChange(evt) {
     const { value } = evt.target;
 
-    setData({ ...data, [evt.target.name]: value });
+    if (evt.target.name === "stageId" || evt.target.name === "professionId") {
+      setData({ ...data, [evt.target.name]: value, tasks: [] });
+      settemptasks({});
+    } else {
+      setData({ ...data, [evt.target.name]: value });
+    }
   }
+
+  const handleCheckboxChange = (itemId) => {
+    // console.log(itemId);
+    // console.log(data.tasks.indexOf(itemId));
+    // console.log(data.tasks.indexOf(itemId));
+    // console.log(data.tasks.indexOf(itemId) != -1);
+    const updatedCheckedItems = { ...temptasks, [itemId]: !temptasks[itemId] };
+    settemptasks(updatedCheckedItems);
+    if (data.tasks.indexOf(itemId) != -1) {
+      data.tasks.splice(data.tasks.indexOf(itemId), 1);
+    } else {
+      data.tasks.push(itemId);
+    }
+  };
 
   const onSubmit = (event) => {
     event.preventDefault();
@@ -232,29 +454,72 @@ export default function RequestForm() {
     let flag = true;
     const ErrorReason = [];
 
-    // if (data.idNumber === "") {
-    //   flag = false;
-    //   ErrorReason.push("אנא הכנס מספר תעודת זהות");
-    // }
-
-    // if (data.firstName === "") {
-    //   flag = false;
-    //   ErrorReason.push("אנא הכנס שם פרטי");
-    // }
-
-    // if (data.lastName === "") {
-    //   flag = false;
-    //   ErrorReason.push("אנא הכנס שם משפחה");
-    // }
-
-    // if (data.phoneNumber === "") {
-    //   flag = false;
-    //   ErrorReason.push("אנא הכנס מספר טלפון");
-    // }
-
-    if (data.relationship === "") {
+    if (data.fullName == "") {
       flag = false;
-      ErrorReason.push("אנא הכנס פרטי שאר");
+      ErrorReason.push("אנא הכנס שם מלא");
+    }
+    const c = data.personalnumber.charAt(0);
+
+    if (
+      data.personalnumber == "" ||
+      data.personalnumber.length != 8 ||
+      !(
+        c.toLowerCase() === "s" ||
+        c.toLowerCase() === "c" ||
+        c.toLowerCase() === "o" ||
+        c.toLowerCase() === "m"
+      )
+    ) {
+      flag = false;
+      ErrorReason.push("אנא הכנס מספר אישי תקין");
+    }
+
+    if (!(data.medicalProfile >= 10 || data.medicalProfile <= 99)) {
+      flag = false;
+      ErrorReason.push("אנא הכנס פרופיל רפואי תקין");
+    }
+
+    if (data.gdodId == "") {
+      flag = false;
+      ErrorReason.push("אנא בחר גדוד");
+    }
+
+    if (data.professionId == "") {
+      flag = false;
+      ErrorReason.push("אנא בחר מקצוע מבוקש לקידום");
+    }
+
+    if (
+      data.professionId != "" &&
+      data.professionId.stagesData.length !== 0 &&
+      data.stageId == ""
+    ) {
+      flag = false;
+      ErrorReason.push("אנא בחר שלב מקצועי מבוקש לקידום ");
+    }
+
+    if (
+      data.professionId != "" &&
+      data.professionId.stagesData.length != 0 &&
+      data.stageId != "" &&
+      data.professionId?.stagesData.filter((obj) => obj._id == data.stageId)[0]?.tasks != 0 &&
+      data.tasks.length == 0
+    ) {
+      flag = false;
+      ErrorReason.push("אנא בחר מטלה אחת לפחות");
+    }
+
+    if (
+      !(
+        data.signatureName != "" &&
+        data.signatureRank != "" &&
+        data.signatureRank != "" &&
+        data.recommandation != ""
+      ) ||
+      data.recommandationFileId != null
+    ) {
+      flag = false;
+      ErrorReason.push("אנא השלם את פרטי החווד והמלצות");
     }
 
     if (flag !== true) {
@@ -269,74 +534,392 @@ export default function RequestForm() {
     }
   };
 
+  const dataFiles = files.map(
+    (el, i) => (
+      // {
+      //   return
+      <Draggable key={el.id} draggableId={el.name} index={i}>
+        {
+          (provided) => (
+            // {
+            //   return
+            <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps}>
+              <FormGroup>
+                <MDBox
+                  bgColor="light"
+                  borderRadius="lg"
+                  opacity={5}
+                  shadow="lg"
+                  variant="contained"
+                  p={1}
+                >
+                  <MDAlert color="mekatnar">
+                    <MDButton
+                      dir="ltr"
+                      iconOnly
+                      variant="text"
+                      // onClick={deleteFile1(el.id)}
+                      onClick={() => {
+                        if (i > -1) {
+                          setFiles((currentFile) =>
+                            files.filter((oneFile, oneIndex) => oneIndex !== i)
+                          );
+                        }
+                      }}
+                      // onClick={handleDelete}
+                      // onClick={handleRemove}
+
+                      // onClick={() => fileRemove(el)}
+                    >
+                      <Icon fontSize="small">delete</Icon>&nbsp;
+                    </MDButton>
+                    <MDBox>
+                      <MDTypography variant="h6" color="white">
+                        {el.name}
+                      </MDTypography>
+                      <MDTypography variant="body2" color="white">
+                        {el.size} MB
+                      </MDTypography>
+                    </MDBox>
+                  </MDAlert>
+                </MDBox>
+              </FormGroup>
+            </div>
+          )
+
+          // }
+        }
+      </Draggable>
+    )
+    // }
+  );
+
   const SendFormData = (event) => {
     event.preventDefault();
+    let msd = makemsd(9);
+    while (msdArray.includes(msd)) {
+      msd = makemsd(9);
+    }
+    console.log(msd);
     setData({
       ...data,
+      requestID: msd,
       loading: true,
       successmsg: false,
       error: false,
       NavigateToReferrer: false,
     });
+    const formRecommandationFilesData = new FormData();
+    Object.keys(recommandationFile).forEach((key) => {
+      formRecommandationFilesData.append("recommandationFile", recommandationFile[key]);
+    });
+    const formFilesData = new FormData();
+    Object.keys(files).forEach((key) => {
+      formFilesData.append("files", files[key]);
+    });
     // console.log(`params.id: ${params.id}`);
-    const requestData = {
-      fullName: data.fullName,
-      personalnumber: data.personalnumber,
-      medicalProfile: data.medicalProfile,
+    if (recommandationFile.length !== 0 && files.length !== 0) {
+      axios
+        .post(
+          "http://localhost:5000/authrityManagmentAPI/multipleFiles",
+          formRecommandationFilesData,
+          {}
+        )
+        .then((resRecommandationFiles) => {
+          axios
+            .post("http://localhost:5000/authrityManagmentAPI/multipleFiles", formFilesData, {})
+            .then((resFiles) => {
+              const requestData = {
+                fullName: data.fullName,
+                requestID: msd,
+                personalnumber: data.personalnumber,
+                medicalProfile: data.medicalProfile,
 
-      gdodId: data.gdodId,
-      professionId: data.professionId,
-      stageId: data.stageId,
+                gdodId: data.gdodId,
+                professionId: data.professionId.id,
+                stageId: data.stageId,
 
-      tasks: data.tasks,
-      requiredTasks: data.requiredTasks,
-      recommandation: data.recommandation,
-      recommandationFileId: data.recommandationFileId,
-      signatureName: data.signatureName,
-      signatureRank: data.signatureRank,
-      signaturePersonalnumber: data.signaturePersonalnumber,
+                tasks: data.tasks,
+                requiredTasks: data.requiredTasks,
+                recommandation: data.recommandation,
+                recommandationFileId: resRecommandationFiles.data,
+                signatureName: data.signatureName,
+                signatureRank: data.signatureRank,
+                signaturePersonalnumber: data.signaturePersonalnumber,
 
-      files: data.files,
+                files: resFiles.data,
 
-      standInCritia: data.standInCritia,
+                standInCritia: data.standInCritia,
 
-      appointmentDate: data.appointmentDate,
+                appointmentDate: data.appointmentDate,
 
-      donePracticalTest: data.donePracticalTest,
-      doneTheoreticTest: data.doneTheoreticTest,
+                donePracticalTest: data.donePracticalTest,
+                doneTheoreticTest: data.doneTheoreticTest,
 
-      status: data.status,
+                status: data.status,
 
-      note: data.note,
-    };
+                note: data.note,
+              };
 
-    console.log(requestData);
-    axios
-      .post(`http://localhost:5000/authrityManagmentAPI/Request/add`, requestData)
-      .then((response) => {
-        setData({
-          ...data,
-          loading: false,
-          error: false,
-          successmsg: true,
-          NavigateToReferrer: false,
+              setCurrentMSD(msd);
+              console.log(requestData);
+              axios
+                .post(`http://localhost:5000/authrityManagmentAPI/Request/add`, requestData)
+                .then((response) => {
+                  setData({
+                    ...data,
+                    loading: false,
+                    error: false,
+                    successmsg: true,
+                    NavigateToReferrer: false,
+                  });
+                  // toast.success(`הטופס נשלח בהצלחה`);
+                  // history.push(`/signin`);
+                  console.log(response.data);
+                })
+                .catch((error) => {
+                  console.log(error);
+                  setData({
+                    ...data,
+                    errortype: error.response,
+                    loading: false,
+                    error: true,
+                    NavigateToReferrer: false,
+                  });
+                });
+            })
+            .catch((error) => {
+              console.log(error);
+              setData({
+                ...data,
+                errortype: error.response,
+                loading: false,
+                error: true,
+                NavigateToReferrer: false,
+              });
+            });
+        })
+        .catch((error) => {
+          console.log(error);
+          setData({
+            ...data,
+            errortype: error.response,
+            loading: false,
+            error: true,
+            NavigateToReferrer: false,
+          });
         });
-        // toast.success(`הטופס נשלח בהצלחה`);
-        // history.push(`/signin`);
-        console.log(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-        setData({
-          ...data,
-          errortype: error.response,
-          loading: false,
-          error: true,
-          NavigateToReferrer: false,
+    } else if (recommandationFile.length !== 0 && files.length === 0) {
+      axios
+        .post(
+          "http://localhost:5000/authrityManagmentAPI/multipleFiles",
+          formRecommandationFilesData,
+          {}
+        )
+        .then((resRecommandationFiles) => {
+          const requestData = {
+            fullName: data.fullName,
+            requestID: msd,
+            personalnumber: data.personalnumber,
+            medicalProfile: data.medicalProfile,
+
+            gdodId: data.gdodId,
+            professionId: data.professionId.id,
+            stageId: data.stageId,
+
+            tasks: data.tasks,
+            requiredTasks: data.requiredTasks,
+            recommandation: data.recommandation,
+            recommandationFileId: resRecommandationFiles.data,
+            signatureName: data.signatureName,
+            signatureRank: data.signatureRank,
+            signaturePersonalnumber: data.signaturePersonalnumber,
+
+            files: data.files,
+
+            standInCritia: data.standInCritia,
+
+            appointmentDate: data.appointmentDate,
+
+            donePracticalTest: data.donePracticalTest,
+            doneTheoreticTest: data.doneTheoreticTest,
+
+            status: data.status,
+
+            note: data.note,
+          };
+
+          setCurrentMSD(msd);
+          console.log(requestData);
+          axios
+            .post(`http://localhost:5000/authrityManagmentAPI/Request/add`, requestData)
+            .then((response) => {
+              setData({
+                ...data,
+                loading: false,
+                error: false,
+                successmsg: true,
+                NavigateToReferrer: false,
+              });
+              // toast.success(`הטופס נשלח בהצלחה`);
+              // history.push(`/signin`);
+              console.log(response.data);
+            })
+            .catch((error) => {
+              console.log(error);
+              setData({
+                ...data,
+                errortype: error.response,
+                loading: false,
+                error: true,
+                NavigateToReferrer: false,
+              });
+            });
+        })
+        .catch((error) => {
+          console.log(error);
+          setData({
+            ...data,
+            errortype: error.response,
+            loading: false,
+            error: true,
+            NavigateToReferrer: false,
+          });
         });
-      });
+    } else if (files.length !== 0 && recommandationFile.length === 0) {
+      axios
+        .post("http://localhost:5000/authrityManagmentAPI/multipleFiles", formFilesData, {})
+        .then((resFiles) => {
+          const requestData = {
+            fullName: data.fullName,
+            requestID: msd,
+            personalnumber: data.personalnumber,
+            medicalProfile: data.medicalProfile,
+
+            gdodId: data.gdodId,
+            professionId: data.professionId.id,
+            stageId: data.stageId,
+
+            tasks: data.tasks,
+            requiredTasks: data.requiredTasks,
+            recommandation: data.recommandation,
+            recommandationFileId: "",
+            signatureName: data.signatureName,
+            signatureRank: data.signatureRank,
+            signaturePersonalnumber: data.signaturePersonalnumber,
+
+            files: resFiles.data,
+
+            standInCritia: data.standInCritia,
+
+            appointmentDate: data.appointmentDate,
+
+            donePracticalTest: data.donePracticalTest,
+            doneTheoreticTest: data.doneTheoreticTest,
+
+            status: data.status,
+
+            note: data.note,
+          };
+
+          setCurrentMSD(msd);
+          console.log(requestData);
+          axios
+            .post(`http://localhost:5000/authrityManagmentAPI/Request/add`, requestData)
+            .then((response) => {
+              setData({
+                ...data,
+                loading: false,
+                error: false,
+                successmsg: true,
+                NavigateToReferrer: false,
+              });
+              // toast.success(`הטופס נשלח בהצלחה`);
+              // history.push(`/signin`);
+              console.log(response.data);
+            })
+            .catch((error) => {
+              console.log(error);
+              setData({
+                ...data,
+                errortype: error.response,
+                loading: false,
+                error: true,
+                NavigateToReferrer: false,
+              });
+            });
+        })
+        .catch((error) => {
+          console.log(error);
+          setData({
+            ...data,
+            errortype: error.response,
+            loading: false,
+            error: true,
+            NavigateToReferrer: false,
+          });
+        });
+    } else {
+      const requestData = {
+        fullName: data.fullName,
+        requestID: msd,
+        personalnumber: data.personalnumber,
+        medicalProfile: data.medicalProfile,
+
+        gdodId: data.gdodId,
+        professionId: data.professionId.id,
+        stageId: data.stageId,
+
+        tasks: data.tasks,
+        requiredTasks: data.requiredTasks,
+        recommandation: data.recommandation,
+        recommandationFileId: "",
+        signatureName: data.signatureName,
+        signatureRank: data.signatureRank,
+        signaturePersonalnumber: data.signaturePersonalnumber,
+
+        files: [],
+
+        standInCritia: data.standInCritia,
+
+        appointmentDate: data.appointmentDate,
+
+        donePracticalTest: data.donePracticalTest,
+        doneTheoreticTest: data.doneTheoreticTest,
+
+        status: data.status,
+
+        note: data.note,
+      };
+      setCurrentMSD(msd);
+
+      console.log(requestData);
+      axios
+        .post(`http://localhost:5000/authrityManagmentAPI/Request/add`, requestData)
+        .then((response) => {
+          setData({
+            ...data,
+            loading: false,
+            error: false,
+            successmsg: true,
+            NavigateToReferrer: false,
+          });
+          // toast.success(`הטופס נשלח בהצלחה`);
+          // history.push(`/signin`);
+          console.log(response.data);
+        })
+        .catch((error) => {
+          console.log(error);
+          setData({
+            ...data,
+            errortype: error.response,
+            loading: false,
+            error: true,
+            NavigateToReferrer: false,
+          });
+        });
+    }
   };
-
   const handleCloseSuccsecModal = () => {
     setData({ ...data, loading: false, error: false, successmsg: false, NavigateToReferrer: true });
   };
@@ -380,6 +963,12 @@ export default function RequestForm() {
         <MDTypography variant="h1" fontWeight="medium" color="white" mt={1}>
           הוספת בקשה הסתיימה בהצלחה
         </MDTypography>
+
+        <DialogContent>
+          <MDTypography variant="h4" fontWeight="medium" color="white" mt={1}>
+            מספר אסמכתא: {currentMSD}
+          </MDTypography>
+        </DialogContent>
       </MDBox>
     </Dialog>
   );
@@ -472,22 +1061,38 @@ export default function RequestForm() {
               >
                 <FormGroup>
                   <Row>
-                    {/* <Col
+                    <Col
                       style={{
                         justifyContent: "right",
                         alignContent: "right",
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}></h6>
+                      <h6 style={{}}>שם מגיש בקשה</h6>
+                      <Input
+                        placeholder="שם מגיש בקשה"
+                        type="string"
+                        name="fullName"
+                        value={data.fullName}
+                        onChange={handleChange}
+                      />
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>מספר אישי</h6>
                       <Input
                         placeholder=""
                         type="string"
-                        name=""
-                        value={data.}
+                        name="personalnumber"
+                        value={data.personalnumber}
                         onChange={handleChange}
                       />
-                    </Col> */}
+                    </Col>
                     <Col
                       style={{
                         justifyContent: "right",
@@ -495,26 +1100,44 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>קירבה</h6>
+                      <h6 style={{}}>פרופיל רפואי</h6>
+                      <Input
+                        placeholder="פרופיל רפואי"
+                        type="number"
+                        name="medicalProfile"
+                        value={data.medicalProfile}
+                        onChange={handleChange}
+                        min={21}
+                        max={97}
+                      />
+                    </Col>
+                  </Row>
+                </FormGroup>
+                <FormGroup>
+                  <Row>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>פיקוד</h6>
                       <Input
                         // placeholder={textPlaceHolderInputs[5]}
-                        name="relationship"
+                        name="gdodId"
                         type="select"
-                        value={data.relationship}
+                        value={data.gdodId}
                         onChange={handleChange}
                       >
                         <option defult value="">
                           בחר
                         </option>
-                        {relationshipList.map((rl) => (
+                        {gdodList.map((rl) => (
                           <option value={rl._id}>{rl.name}</option>
-                        ))}{" "}
+                        ))}
                       </Input>
                     </Col>
-                  </Row>
-                </FormGroup>
-                <FormGroup>
-                  <Row>
                     <Col
                       style={{
                         justifyContent: "right",
@@ -522,128 +1145,20 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>שם פרטי</h6>
-                      <Input
-                        placeholder="שם פרטי"
-                        type="string"
-                        name="firstName"
-                        value={data.firstName}
-                        onChange={handleChange}
-                      />
-                    </Col>
-
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>שם משפחה</h6>
-                      <Input
-                        placeholder="שם משפחה"
-                        type="string"
-                        name="lastName"
-                        value={data.lastName}
-                        onChange={handleChange}
-                      />
-                    </Col>
-                  </Row>
-                </FormGroup>
-                <FormGroup>
-                  <Row>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>כתובת</h6>
-                      <Input
-                        placeholder="כתובת"
-                        type="string"
-                        name="address"
-                        value={data.address}
-                        onChange={handleChange}
-                      />
-                    </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>עיר</h6>
-                      <Input
-                        placeholder="עיר"
-                        type="string"
-                        name="city"
-                        value={data.city}
-                        onChange={handleChange}
-                      />
-                    </Col>
-                  </Row>
-                </FormGroup>
-                <FormGroup>
-                  <Row>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}> מספר טלפון</h6>
-                      <Input
-                        placeholder="מספר טלפון"
-                        type="string"
-                        name="phoneNumber"
-                        value={data.phoneNumber}
-                        onChange={handleChange}
-                      />
-                    </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>מספר טלפון נוסף</h6>
-                      <Input
-                        placeholder="מספר טלפון נוסף"
-                        type="string"
-                        name="phoneNumber2"
-                        value={data.phoneNumber2}
-                        onChange={handleChange}
-                      />
-                    </Col>
-                  </Row>
-                </FormGroup>
-                <FormGroup>
-                  <Row>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>מקבל מכתב</h6>
+                      <h6 style={{}}>אוגדה</h6>
                       <Input
                         // placeholder={textPlaceHolderInputs[5]}
-                        name="letterReciver"
+                        name="gdodId"
                         type="select"
-                        value={data.letterReciver}
+                        value={data.gdodId}
                         onChange={handleChange}
                       >
                         <option defult value="">
                           בחר
                         </option>
-                        <option value={true}>כן</option>
-                        <option value={false}>לא</option>
+                        {gdodList.map((rl) => (
+                          <option value={rl._id}>{rl.name}</option>
+                        ))}
                       </Input>
                     </Col>
                     <Col
@@ -653,19 +1168,20 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>זכאי לשי</h6>
+                      <h6 style={{}}>חטיבה</h6>
                       <Input
                         // placeholder={textPlaceHolderInputs[5]}
-                        name="giftReciver"
+                        name="gdodId"
                         type="select"
-                        value={data.giftReciver}
+                        value={data.gdodId}
                         onChange={handleChange}
                       >
                         <option defult value="">
                           בחר
                         </option>
-                        <option value={true}>כן</option>
-                        <option value={false}>לא</option>
+                        {gdodList.map((rl) => (
+                          <option value={rl._id}>{rl.name}</option>
+                        ))}
                       </Input>
                     </Col>
                     <Col
@@ -675,41 +1191,20 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>מעוניין בביקור</h6>
+                      <h6 style={{}}>גדוד</h6>
                       <Input
                         // placeholder={textPlaceHolderInputs[5]}
-                        name="visitWanted"
+                        name="gdodId"
                         type="select"
-                        value={data.visitWanted}
+                        value={data.gdodId}
                         onChange={handleChange}
                       >
                         <option defult value="">
                           בחר
                         </option>
-                        <option value={true}>כן</option>
-                        <option value={false}>לא</option>
-                      </Input>
-                    </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>נפטר</h6>
-                      <Input
-                        // placeholder={textPlaceHolderInputs[5]}
-                        name="dead"
-                        type="select"
-                        value={data.dead}
-                        onChange={handleChange}
-                      >
-                        <option defult value="">
-                          בחר
-                        </option>
-                        <option value={true}>כן</option>
-                        <option value={false}>לא</option>
+                        {gdodList.map((rl) => (
+                          <option value={rl._id}>{rl.name}</option>
+                        ))}
                       </Input>
                     </Col>
                   </Row>
@@ -723,41 +1218,213 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>קשר קבע</h6>
+                      <h6 style={{}}>מקצוע מבוקש לקידום</h6>
                       <Autocomplete
                         disablePortal
-                        id="soldiersKeva"
-                        name="soldiersKeva"
-                        options={soldiersKevaList}
-                        value={data.soldiersKeva}
+                        id="professionId"
+                        name="professionId"
+                        options={professionIdList}
+                        value={data.professionId}
                         selectOnFocus
                         onChange={(event, newValue) => {
                           console.log(newValue);
-                          setData({ ...data, soldiersKeva: newValue });
+                          setData({ ...data, professionId: newValue, stageId: "", tasks: [] });
+                          settemptasks({});
                         }} // sx={{ width: 300 }}
                         renderInput={(params) => <TextField {...params} label="בחר" />}
                       />
                     </Col>
+                    {data.professionId != "" && data.professionId.stagesData.length !== 0 && (
+                      <Col
+                        style={{
+                          justifyContent: "right",
+                          alignContent: "right",
+                          textAlign: "right",
+                        }}
+                      >
+                        <h6 style={{}}>שלב מקצועי מבוקש לקידום</h6>
+                        <Input
+                          // placeholder={textPlaceHolderInputs[5]}
+                          name="stageId"
+                          type="select"
+                          value={data.stageId}
+                          onChange={handleChange}
+                        >
+                          <option defult value="">
+                            בחר
+                          </option>
+                          {data.professionId.stagesData.map((rl) => (
+                            <option value={rl._id}>{rl.name}</option>
+                          ))}
+                        </Input>
+                      </Col>
+                    )}
                   </Row>
                 </FormGroup>
+                {data.professionId != "" &&
+                  data.professionId.stagesData.length !== 0 &&
+                  data.professionId.stagesData.tasks?.length !== 0 && (
+                    <FormGroup>
+                      <Row>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            marginTop: "1rem",
+                            textAlign: "right",
+                          }}
+                        >
+                          {/* TODO-add by array from aggregation */}
+                          <h6 style={{}}>ביצוע מטלות</h6>
+                          {data.professionId?.stagesData
+                            .filter((obj) => obj._id == data.stageId)[0]
+                            ?.tasks?.map((rl) => (
+                              <h6 style={{}}>
+                                <Input
+                                  type="checkbox"
+                                  name="tasks"
+                                  value={rl}
+                                  checked={temptasks[rl] || false}
+                                  onChange={() => handleCheckboxChange(rl)}
+                                />
+                                {rl}
+                              </h6>
+                            ))}
+                        </Col>
+                        {console.log(data.tasks)}
+                      </Row>
+                    </FormGroup>
+                  )}
                 <FormGroup>
+                  <h5 style={{}}>חווד והמלצות</h5>
+                  <MDTypography variant="caption" fontWeight="medium" color="error" mt={1}>
+                    אנא מלא את שדות המלצת בוחן האוגדה או הכנס את קובץ המלצת הבוחן למערכת{" "}
+                  </MDTypography>
                   <Row>
                     <Col
                       style={{
                         justifyContent: "right",
                         alignContent: "right",
-                        marginTop: "1rem",
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>הערות</h6>
+                      <h6 style={{}}>המלצת בוחן האוגדה - העלאת קובץ</h6>
                       <Input
-                        placeholder="הערות"
+                        type="file"
+                        name="recommandationFile"
+                        // multiple
+                        accept="application/pdf,
+                        image/png,
+                        image/jpeg,
+                        application/vnd.ms-powerpoint, 
+                        application/vnd.openxmlformats-officedocument.presentationml.presentation,
+                        application/msword,
+                        application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        onChange={handleFileEvent}
+                        // disabled={fileLimit}
+                      />
+
+                      <FormText color="muted">
+                        ניתן להעלאות קבצי .doc .docx .jpeg .jpg .png .pdf.
+                      </FormText>
+                    </Col>
+                  </Row>
+
+                  <Row>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>המלצת בוחן אוגדה </h6>
+                      <Input
+                        placeholder="המלצת בוחן אוגדה"
                         type="textarea"
-                        name="note"
-                        value={data.note}
+                        name="recommandation"
+                        value={data.recommandation}
                         onChange={handleChange}
                       />
+                    </Col>
+                  </Row>
+                  <Row>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>מספר אישי</h6>
+                      <Input
+                        placeholder=">מספר אישי"
+                        type="string"
+                        name="signaturePersonalnumber"
+                        value={data.signaturePersonalnumber}
+                        onChange={handleChange}
+                      />
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>דרגה</h6>
+                      <Input
+                        placeholder="דרגה"
+                        type="string"
+                        name="signatureRank"
+                        value={data.signatureRank}
+                        onChange={handleChange}
+                      />
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>שם מלא</h6>
+                      <Input
+                        placeholder="שם מלא "
+                        type="string"
+                        name="signatureName"
+                        value={data.signatureName}
+                        onChange={handleChange}
+                      />
+                    </Col>
+                  </Row>
+                  <Row>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>מסמכים נוספים</h6>
+                      <Input
+                        type="file"
+                        name="filesExtra"
+                        multiple
+                        accept="application/pdf,
+                        image/png,
+                        image/jpeg,
+                        application/vnd.ms-powerpoint, 
+                        application/vnd.openxmlformats-officedocument.presentationml.presentation,
+                        application/msword,
+                        application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        onChange={handleFileEvent}
+                        // disabled={fileLimit}
+                      />
+
+                      <FormText color="muted">
+                        ניתן להעלאות קבצי .doc .docx .jpeg .jpg .png .pdf.
+                      </FormText>
                     </Col>
                   </Row>
                 </FormGroup>

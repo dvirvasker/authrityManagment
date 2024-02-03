@@ -771,9 +771,9 @@ function Overview(props) {
           </Grid>
         </MDBox> */}
       </Header>
-      <MDBox pt={1} pb={3}>
-        <CasualtiesFamilyTable halalID={params.id} viewType="Halal" />
-      </MDBox>
+      {/* <MDBox pt={1} pb={3}> */}
+      {/* <CasualtiesFamilyTable halalID={params.id} viewType="Halal" /> */}
+      {/* </MDBox> */}
       {showError()}
       {showLoading()}
       {/* {NavigateUser()} */}

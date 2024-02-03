@@ -3,32 +3,24 @@ const { ObjectId } = mongoose.Schema;
 
 const requestSchema = new mongoose.Schema(
   {
+    requestID: { type: String, required: true },
     fullName: { type: String, required: true },
     personalnumber: { type: String, required: true },
     medicalProfile: { type: String, required: true },
 
     gdodId: { type: String, require: true, default: "" },
-    professionId: { type: mongoose.Schema.Types.ObjectId, require: true },
-    stageId: { type: mongoose.Schema.Types.ObjectId, require: true },
+    professionId: { type: String, require: true },
+    stageId: { type: String, require: true },
 
     tasks: { type: [String], require: true },
 
-    recommandationFileId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "SingleFile",
-      default: null,
-    },
+    recommandationFileId: { type: String, default: "" },
     recommandation: { type: String, default: "" },
     signatureName: { type: String, default: "" },
     signatureRank: { type: String, default: "" },
     signaturePersonalnumber: { type: String, default: "" },
 
-    files: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "MultipleFile", // Reference to another Mongoose model (optional)
-      },
-    ],
+    files: { type: [String] },
 
     standInCritia: { type: Boolean, default: false },
 

@@ -20,7 +20,7 @@ const UserSchema = new mongoose.Schema(
      */
 
     approved: { type: Boolean, default: false },
-    frame: { type: mongoose.Schema.Types.ObjectId, default: null },
+    frame: { type: String, default: null },
   },
   { timestamps: true }
 );

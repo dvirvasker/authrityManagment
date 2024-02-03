@@ -51,7 +51,7 @@ import axios from "axios";
 import MDButton from "components/MDButton";
 import HoliyaRequestForm from "layouts/Forms/HoliyaRequestForms/HoliyaRequestForm";
 import SoldierKevaForm from "layouts/Forms/SoldierKevaForms/SoldierKevaForm";
-import SoldierHalalFrom from "layouts/Forms/SoliderHalalForms/SoliderHalalForm";
+import RequestForm from "layouts/Forms/requestForm/requestForm";
 import EditUser from "layouts/authentication/editUser/editUser";
 import { Outlet } from "react-router-dom";
 import { CardBody, Col, Container, Form, FormGroup, FormText, Input, Label, Row } from "reactstrap";
@@ -145,7 +145,7 @@ const requestTable = () => {
     >
       <MDBox variant="gradient" bgColor="mekatnar" coloredShadow="mekatnar" borderRadius="l">
         <DialogContent>
-          <SoldierHalalFrom />
+          <RequestForm />
         </DialogContent>
       </MDBox>
     </Dialog>

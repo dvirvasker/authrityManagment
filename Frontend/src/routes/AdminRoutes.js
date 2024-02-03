@@ -77,9 +77,9 @@ const AdminRoutes = [
   {
     type: "collapse",
     name: "בקשות המערכת",
-    key: "casualtiesTable",
+    key: "RequestTable",
     icon: <Icon fontSize="small">topic</Icon>,
-    route: "/casualtiesTable",
+    route: "/RequestTable",
     component: <RequestTable />,
   },
   {

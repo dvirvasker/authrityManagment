@@ -15,6 +15,57 @@ exports.findById = async (req, res) => {
     .catch((err) => res.status(400).json("Error: " + err));
 };
 
+exports.getProfecionsFullData = (req, res) => {
+  const piple = [
+    {
+      $addFields: {
+        stagesid: {
+          $map: {
+            input: "$stages",
+            as: "item",
+            in: {
+              idV: "$$item",
+              value: {
+                $cond: [
+                  {
+                    $ne: ["$$item", ""],
+                  },
+                  {
+                    $toObjectId: "$$item",
+                  },
+                  "",
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "stages",
+        localField: "stagesid.value",
+        foreignField: "_id",
+        as: "stagesData",
+      },
+    },
+  ];
+  Profession.aggregate(piple)
+    .then((cf) => {
+      // // console.log(chart);
+      // const final = chart.map((val) =>
+      // 	val.items.map((item) => {
+      // 		// console.log(item);
+      // 		return item;
+      // 	})
+      // ); //? disconcerting the item we grouped so we only get it as an a pure array
+      // console.log(final);
+      // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
+      res.json(cf); //? removing all unnecessary arrays from the original array
+    })
+    .catch((err) => res.status(400).json("Error: " + err));
+};
+
 exports.create = (req, res) => {
   const name = req.body.name;
   const number = req.body.number;

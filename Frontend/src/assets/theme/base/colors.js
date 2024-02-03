@@ -47,10 +47,10 @@ const colors = {
   },
 
   primary: {
-    // main: "#e91e63",
-    // focus: "#e91e63",
-    main: "#1e2f97",
-    focus: "#1e2f97",
+    main: "#e91e63",
+    focus: "#e91e63",
+    // main: "#1e2f97",
+    // focus: "#1e2f97",
   },
 
   secondary: {
@@ -107,10 +107,10 @@ const colors = {
 
   gradients: {
     primary: {
-      // main: "#EC407A",
-      // state: "#D81B60",
-      main: "#1991DC",
-      state: "#1e2f97",
+      main: "#EC407A",
+      state: "#D81B60",
+      // main: "#1991DC",
+      // state: "#1e2f97",
     },
 
     secondary: {
@@ -216,10 +216,10 @@ const colors = {
 
   badgeColors: {
     primary: {
-      // background: "#f8b3ca",
-      // text: "#cc084b",
-      background: "#82CDF2",
-      text: "#1e2f97",
+      background: "#f8b3ca",
+      text: "#cc084b",
+      // background: "#82CDF2",
+      // text: "#1e2f97",
     },
 
     secondary: {
@@ -295,8 +295,8 @@ const colors = {
   },
 
   coloredShadows: {
-    // primary: "#e91e62",
-    primary: "#1991DC",
+    primary: "#e91e62",
+    // primary: "#1991DC",
     secondary: "#110e0e",
     info: "#00bbd4",
     mekatnar: "#f44336",

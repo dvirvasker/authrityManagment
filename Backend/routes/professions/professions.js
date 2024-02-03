@@ -7,6 +7,7 @@ const {
   create,
   update,
   remove,
+  getProfecionsFullData,
 } = require("../../controllers/professions/professions");
 
 //add pikod
@@ -18,5 +19,6 @@ router.delete("/remove/:id", remove);
 
 router.get("/find", find);
 router.get("/find/:id", findById);
+router.get("/fullData", getProfecionsFullData);
 
 module.exports = router;

@@ -49,7 +49,7 @@ import Footer from "examples/Footer";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 
-import CasualtiesFamilyTable from "layouts/tables/casualtiesFamilyTable";
+// import CasualtiesFamilyTable from "layouts/tables/casualtiesFamilyTable";
 
 import axios from "axios";
 import React, { useEffect, useState } from "react";
@@ -113,7 +113,7 @@ const { user } = isAuthenticated();
 
 // FIXME_ARMY - all the alam wans need to be fixed
 
-export default function CasualtiesFamilyFormDB() {
+export default function RequestFormDB() {
   const params = useParams();
   const navigate = useNavigate();
 
@@ -446,7 +446,7 @@ export default function CasualtiesFamilyFormDB() {
     return "";
   };
 
-  const casualtiesFamilyDB = () => (
+  const requestFormDB = () => (
     <Container className="" dir="rtl">
       <Row className="justify-content-center">
         <Col lg="8" md="8">
@@ -825,7 +825,7 @@ export default function CasualtiesFamilyFormDB() {
         {showLoading()}
         {NavigateUser()}
 
-        {casualtiesFamilyDB()}
+        {requestFormDB()}
       </MDBox>
       <Footer />
       <Outlet />
