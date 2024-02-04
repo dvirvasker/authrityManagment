@@ -172,7 +172,7 @@ export default function RequestForm() {
   const [currentMSD, setCurrentMSD] = useState("");
 
   const [data, setData] = useState({
-    msd: "",
+    requestID: "",
     fullName: `${user.firstName} ${user.lastName}`,
 
     personalnumber: user.personalnumber,
@@ -193,7 +193,7 @@ export default function RequestForm() {
 
     files: [],
 
-    standInCritia: false,
+    standInCritia: "",
 
     appointmentDate: null,
 
@@ -201,7 +201,7 @@ export default function RequestForm() {
     doneTheoreticTest: "",
 
     status: "25",
-
+    isQualified: "",
     note: "",
 
     error: false,
@@ -512,12 +512,31 @@ export default function RequestForm() {
     if (
       !(
         data.signatureName != "" &&
-        data.signatureRank != "" &&
+        data.signaturePersonalnumber != "" &&
         data.signatureRank != "" &&
         data.recommandation != ""
       ) ||
       data.recommandationFileId != null
     ) {
+      if (
+        !(
+          data.signatureName != "" &&
+          data.signaturePersonalnumber != "" &&
+          data.signatureRank != "" &&
+          data.recommandation != ""
+        ) &&
+        (data.signaturePersonalnumber == "" ||
+          data.signaturePersonalnumber.length != 8 ||
+          !(
+            c.toLowerCase() === "s" ||
+            c.toLowerCase() === "c" ||
+            c.toLowerCase() === "o" ||
+            c.toLowerCase() === "m"
+          ))
+      ) {
+        flag = false;
+        ErrorReason.push("אנא הכנס מספר אישי תקין");
+      }
       flag = false;
       ErrorReason.push("אנא השלם את פרטי החווד והמלצות");
     }
@@ -657,6 +676,7 @@ export default function RequestForm() {
                 doneTheoreticTest: data.doneTheoreticTest,
 
                 status: data.status,
+                isQualified: data.isQualified,
 
                 note: data.note,
               };
@@ -745,6 +765,7 @@ export default function RequestForm() {
             doneTheoreticTest: data.doneTheoreticTest,
 
             status: data.status,
+            isQualified: data.isQualified,
 
             note: data.note,
           };
@@ -818,6 +839,7 @@ export default function RequestForm() {
             doneTheoreticTest: data.doneTheoreticTest,
 
             status: data.status,
+            isQualified: data.isQualified,
 
             note: data.note,
           };
@@ -888,6 +910,7 @@ export default function RequestForm() {
         doneTheoreticTest: data.doneTheoreticTest,
 
         status: data.status,
+        isQualified: data.isQualified,
 
         note: data.note,
       };

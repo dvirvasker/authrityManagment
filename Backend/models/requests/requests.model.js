@@ -22,7 +22,7 @@ const requestSchema = new mongoose.Schema(
 
     files: { type: [String] },
 
-    standInCritia: { type: Boolean, default: false },
+    standInCritia: { type: String, default: "" },
 
     requiredTasks: { type: [String] },
 
@@ -32,6 +32,7 @@ const requestSchema = new mongoose.Schema(
 
     donePracticalTest: { type: String, default: "" },
     doneTheoreticTest: { type: String, default: "" },
+    isQualified: { type: String, default: "" },
 
     status: { type: String, default: "" },
     //! status options:

@@ -1,3 +1,5 @@
+/* eslint-disable prefer-const */
+/* eslint-disable no-nested-ternary */
 /* eslint-disable no-shadow */
 /* eslint-disable eqeqeq */
 /* eslint-disable react/prop-types */
@@ -132,7 +134,9 @@ export default function RequestFormDB() {
     stagesData: [],
   });
   const [gdodList, setGdodList] = useState([]);
+  const [requiredTasksArray, setRequiredTasksArray] = useState(["מבחן מעשי", "מבחן עיוני"]);
   const [temptasks, settemptasks] = useState({});
+  const [tempRequiredTasks, settempRequiredTasks] = useState({});
   const inputRef = React.useRef(null);
 
   useEffect(() => {
@@ -194,8 +198,18 @@ export default function RequestFormDB() {
 
   function handleChange(evt) {
     const { value } = evt.target;
-
-    setReportData({ ...reportData, [evt.target.name]: value });
+    if (evt.target.name === "standInCritia") {
+      setReportData({
+        ...reportData,
+        [evt.target.name]: value,
+        appointmentDate: null,
+        donePracticalTest: "",
+        doneTheoreticTest: "",
+        isQualified: "",
+      });
+    } else {
+      setReportData({ ...reportData, [evt.target.name]: value });
+    }
   }
 
   const onSubmit = (event) => {
@@ -208,10 +222,10 @@ export default function RequestFormDB() {
     let flag = true;
     const ErrorReason = [];
 
-    if (data.fullName == "") {
-      flag = false;
-      ErrorReason.push("אנא הכנס שם מלא");
-    }
+    // if (data.fullName == "") {
+    //   flag = false;
+    //   ErrorReason.push("אנא הכנס שם מלא");
+    // }
     // const c = data.personalnumber.charAt(0);
 
     // if (
@@ -289,6 +303,112 @@ export default function RequestFormDB() {
     }
   };
 
+  const handleCheckboxChange = (itemId) => {
+    // console.log(itemId);
+    // console.log(data.tasks.indexOf(itemId));
+    // console.log(data.tasks.indexOf(itemId));
+    // console.log(data.tasks.indexOf(itemId) != -1);
+    const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !tempRequiredTasks[itemId] };
+    console.log(updatedCheckedItems);
+    console.log(reportData.requiredTasks);
+    settempRequiredTasks(updatedCheckedItems);
+    if (reportData.requiredTasks.indexOf(itemId) != -1) {
+      reportData.requiredTasks.splice(reportData.requiredTasks.indexOf(itemId), 1);
+    } else {
+      reportData.requiredTasks.push(itemId);
+    }
+  };
+
+  function getNewStatus() {
+    /* //? status options:
+    ? 25 - 20 ממתין להתייחסות בה"ד
+    ? 50 - ממתין לזימון
+    ? 75 - ביצע מבחן
+    ? 100 - הוסמך
+    ? 888 - לא עומד בקריטריונים
+    ? 999 - לא הוסמך
+    */
+    let status = 25;
+
+    if (reportData.status == 25) {
+      if (
+        // document.getElementById("selalm").options[document.getElementById("selalm").selectedIndex]
+        //   .value == "true" &&
+        document.getElementById("standInCritia").options[
+          document.getElementById("standInCritia").selectedIndex
+        ].value == "true"
+      ) {
+        status = 50;
+      } else {
+        status = 888;
+      }
+    } else if (reportData.status == 50) {
+      if (
+        // document.getElementById("selalm").options[document.getElementById("selalm").selectedIndex]
+        //   .value == "true" &&
+        document.getElementById("donePracticalTest").options[
+          document.getElementById("donePracticalTest").selectedIndex
+        ].value == "done" ||
+        document.getElementById("doneTheoreticTest").options[
+          document.getElementById("doneTheoreticTest").selectedIndex
+        ].value == "done"
+        //  &&
+        // document.getElementById("selroad").options[document.getElementById("selroad").selectedIndex]
+        //   .value == "true"
+      ) {
+        if (
+          document.getElementById("isQualified").options[
+            document.getElementById("isQualified").selectedIndex
+          ].value == "true"
+        ) {
+          status = 100;
+        } else if (
+          document.getElementById("isQualified").options[
+            document.getElementById("isQualified").selectedIndex
+          ].value == "false"
+        ) {
+          status = 999;
+        } else {
+          status = 75;
+        }
+      } else {
+        status = 50;
+      }
+    } else if (reportData.status == 75) {
+      if (
+        document.getElementById("isQualified").options[
+          document.getElementById("isQualified").selectedIndex
+        ].value == "true"
+      ) {
+        status = 100;
+      } else if (
+        document.getElementById("isQualified").options[
+          document.getElementById("isQualified").selectedIndex
+        ].value == "false"
+      ) {
+        status = 999;
+      }
+    } else if (reportData.status == 100 || reportData.status == 999) {
+      if (
+        document.getElementById("isQualified").options[
+          document.getElementById("isQualified").selectedIndex
+        ].value == "true"
+      ) {
+        status = 100;
+      } else if (
+        document.getElementById("isQualified").options[
+          document.getElementById("isQualified").selectedIndex
+        ].value == "false"
+      ) {
+        status = 999;
+      }
+    } else {
+      status = reportData.status;
+    }
+    console.log(`getNewStatus - status: ${status}`);
+    return status;
+  }
+
   const SendFormData = async (event) => {
     event.preventDefault();
 
@@ -306,7 +426,7 @@ export default function RequestFormDB() {
       medicalProfile: reportData.medicalProfile,
 
       gdodId: reportData.gdodId,
-      professionId: reportData.professionId.id,
+      professionId: reportData.professionId,
       stageId: reportData.stageId,
 
       tasks: reportData.tasks,
@@ -326,16 +446,14 @@ export default function RequestFormDB() {
       donePracticalTest: reportData.donePracticalTest,
       doneTheoreticTest: reportData.doneTheoreticTest,
 
-      status: reportData.status,
+      status: await getNewStatus(),
+      isQualified: reportData.isQualified,
 
       note: reportData.note,
     };
     console.log(requestData);
     axios
-      .put(
-        `http://localhost:5000/authrityManagmentAPI/CasualtiesFamily/update/${params.id}`,
-        requestData
-      )
+      .put(`http://localhost:5000/authrityManagmentAPI/Request/update/${params.id}`, requestData)
       .then((response) => {
         // axios
         //   .post(`http://localhost:5000/authrityManagmentAPI/sendemail`, {
@@ -1000,11 +1118,15 @@ export default function RequestFormDB() {
                       <h6 style={{}}>עמידה בקריטריונים</h6>
                       <Input
                         // placeholder={textPlaceHolderInputs[5]}
+                        id="standInCritia"
                         name="standInCritia"
                         type="select"
                         value={reportData.standInCritia}
                         onChange={handleChange}
-                        disabled={!(user.admin == 0 || user.admin == 1 || user.admin == 2)}
+                        disabled={
+                          !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                          reportData.status != 25
+                        }
                       >
                         <option defult value="">
                           בחר
@@ -1017,33 +1139,39 @@ export default function RequestFormDB() {
                         </option>
                       </Input>
                     </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>משימות נדרשות לקידום</h6>
-                      <Input
-                        // placeholder={textPlaceHolderInputs[5]}
-                        name="standInCritia"
-                        type="select"
-                        value={reportData.standInCritia}
-                        onChange={handleChange}
-                        disabled={!(user.admin == 0 || user.admin == 1 || user.admin == 2)}
+                    <Row>
+                      <Col
+                        style={{
+                          justifyContent: "right",
+                          alignContent: "right",
+                          marginTop: "1rem",
+                          textAlign: "right",
+                        }}
                       >
-                        <option defult value="">
-                          בחר
-                        </option>
-                        <option defult value="true">
-                          עומד בקריטריונים{" "}
-                        </option>
-                        <option defult value="false">
-                          לא עומד בקריטריונים
-                        </option>
-                      </Input>
-                    </Col>
+                        {/* TODO-add by array from aggregation */}
+                        <h6 style={{}}>ביצוע מטלות</h6>
+                        {requiredTasksArray?.map((rl) => (
+                          <h6 style={{}}>
+                            <Input
+                              type="checkbox"
+                              name="requiredTasks"
+                              value={rl}
+                              checked={
+                                tempRequiredTasks[rl] ||
+                                reportData.requiredTasks?.includes(rl) ||
+                                false
+                              }
+                              onChange={() => handleCheckboxChange(rl)}
+                              disabled={
+                                !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                                reportData.status != 25
+                              }
+                            />
+                            {rl}
+                          </h6>
+                        ))}
+                      </Col>
+                    </Row>
                   </Row>
                   <Row>
                     <Col
@@ -1056,33 +1184,172 @@ export default function RequestFormDB() {
                       <h6 style={{}}>הערות</h6>
                       <Input
                         // placeholder={textPlaceHolderInputs[5]}
-                        name="standInCritia"
+                        name="note"
                         type="textarea"
                         value={reportData.note}
                         onChange={handleChange}
-                        disabled={!(user.admin == 0 || user.admin == 1 || user.admin == 2)}
+                        disabled={
+                          !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                          reportData.status != 25
+                        }
                       />
                     </Col>
                   </Row>
                 </FormGroup>
-                <MDBox
-                  sx={{
-                    justifyContent: "center",
-                    alignContent: "center",
-                    textAlign: "center",
-                  }}
-                  my={2}
-                >
-                  <MDTypography
-                    alignItems="center"
-                    component="h1"
-                    color="mekatnar"
-                    fontWeight="medium"
-                  >
-                    ביצוע השלמה{" "}
-                  </MDTypography>
-                </MDBox>
-
+                {(reportData.status == 50 ||
+                  reportData.status == 75 ||
+                  reportData.status == 100 ||
+                  reportData.status == 999) && (
+                  <>
+                    <MDBox
+                      sx={{
+                        justifyContent: "center",
+                        alignContent: "center",
+                        textAlign: "center",
+                      }}
+                      my={2}
+                    >
+                      <MDTypography
+                        alignItems="center"
+                        component="h1"
+                        color="mekatnar"
+                        fontWeight="medium"
+                      >
+                        ביצוע השלמה{" "}
+                      </MDTypography>
+                    </MDBox>
+                    <FormGroup>
+                      <Row>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>תאריך זימון</h6>
+                          <Input
+                            // placeholder={textPlaceHolderInputs[5]}
+                            name="appointmentDate"
+                            type="date"
+                            min={new Date().toISOString().split("T")[0]}
+                            value={
+                              reportData.appointmentDate != null
+                                ? reportData.appointmentDate?.split("T")[0]
+                                : reportData.appointmentDate
+                            }
+                            onChange={handleChange}
+                            disabled={!(user.admin == 0 || user.admin == 1 || user.admin == 2)}
+                          />
+                        </Col>
+                        <MDBox
+                          sx={{
+                            justifyContent: "center",
+                            alignContent: "center",
+                            textAlign: "center",
+                          }}
+                          my={2}
+                        >
+                          <h6>השלמת מטלות נדרשות </h6>{" "}
+                        </MDBox>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>מבחן מעשי</h6>
+                          <Input
+                            // placeholder={textPlaceHolderInputs[5]}
+                            name="donePracticalTest"
+                            id="donePracticalTest"
+                            type="select"
+                            value={reportData.donePracticalTest}
+                            onChange={handleChange}
+                            disabled={!(user.admin == 0 || user.admin == 1)}
+                          >
+                            <option defult value="">
+                              בחר
+                            </option>
+                            <option defult value="done">
+                              ביצע
+                            </option>
+                            <option defult value="notDone">
+                              לא ביצע
+                            </option>
+                            <option defult value="irrelevant">
+                              לא רלוונטי
+                            </option>
+                          </Input>
+                        </Col>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>מבחן עיוני</h6>
+                          <Input
+                            // placeholder={textPlaceHolderInputs[5]}
+                            name="doneTheoreticTest"
+                            id="doneTheoreticTest"
+                            type="select"
+                            value={reportData.doneTheoreticTest}
+                            onChange={handleChange}
+                            disabled={!(user.admin == 0 || user.admin == 1)}
+                          >
+                            <option defult value="">
+                              בחר
+                            </option>
+                            <option defult value="done">
+                              ביצע
+                            </option>
+                            <option defult value="notDone">
+                              לא ביצע
+                            </option>
+                            <option defult value="irrelevant">
+                              לא רלוונטי
+                            </option>
+                          </Input>
+                        </Col>
+                      </Row>
+                    </FormGroup>
+                    <FormGroup>
+                      <Row>
+                        <Col
+                          style={{
+                            justifyContent: "center",
+                            alignContent: "center",
+                            textAlign: "center",
+                          }}
+                        >
+                          <h6 style={{}}>משימות נדרשות לקידום</h6>
+                          <Input
+                            // placeholder={textPlaceHolderInputs[5]}
+                            name="isQualified"
+                            id="isQualified"
+                            type="select"
+                            value={reportData.isQualified}
+                            onChange={handleChange}
+                            disabled={!(user.admin == 0 || user.admin == 1)}
+                          >
+                            <option defult value="">
+                              בחר
+                            </option>
+                            <option defult value="true">
+                              הוסמך{" "}
+                            </option>
+                            <option defult value="false">
+                              לא הוסמך{" "}
+                            </option>
+                          </Input>
+                        </Col>
+                      </Row>
+                    </FormGroup>
+                  </>
+                )}
                 <FormGroup>
                   <Row>
                     <Col>

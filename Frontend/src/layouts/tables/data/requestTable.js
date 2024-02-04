@@ -52,7 +52,7 @@ const { user } = isAuthenticated();
 // import logoInvesion from "assets/images/small-logos/logo-invision.svg";
 
 // export default function data(merhavAmlah, typetakala, sourceHoliya, urgents, statusre, typeclass) {
-export default function data(letterReciver, giftReciver, visitWanted, dead, viewType, halalID) {
+export default function data(pikods, ogda, hativa, gdod, professions, statusre) {
   // const Project = ({ image, name }) => (
   //   <MDBox display="flex" alignItems="center" lineHeight={1}>
   //     <MDAvatar src={image} name={name} size="sm" variant="rounded" />
@@ -89,80 +89,78 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
     // console.log(beforfilter);
     let filter1 = [];
 
-    if (letterReciver === "בחר" || letterReciver === undefined) {
+    if (pikods == "בחר" || pikods == undefined || pikods.pikod == "") {
       filter1 = beforfilter;
-    } else if (letterReciver === "true") {
-      filter1 = beforfilter.filter((el) => el.letterReciver === true);
-    } else if (letterReciver === "false") {
-      filter1 = beforfilter.filter((el) => el.letterReciver === false);
+    } else {
+      filter1 = beforfilter.filter((el) => el.gdodId == pikods.pikod);
     }
 
     let filter2 = [];
 
-    if (giftReciver === "בחר" || giftReciver === undefined) {
+    if (ogda == "בחר" || ogda == undefined || ogda.ogda == "") {
       filter2 = filter1;
-    } else if (giftReciver === "true") {
-      filter2 = filter1.filter((el) => el.giftReciver === true);
-    } else if (giftReciver === "false") {
-      filter2 = filter1.filter((el) => el.giftReciver === false);
+    } else {
+      filter2 = beforfilter.filter((el) => el.gdodId == ogda.ogda);
     }
 
     let filter3 = [];
 
-    if (visitWanted === "בחר" || visitWanted === undefined) {
+    if (hativa == "בחר" || hativa == undefined || hativa.hativa == "") {
       filter3 = filter2;
-    } else if (visitWanted === "true") {
-      filter3 = filter2.filter((el) => el.visitWanted === true);
-    } else if (visitWanted === "false") {
-      filter3 = filter2.filter((el) => el.visitWanted === false);
+    } else {
+      filter3 = filter2.filter((el) => el.gdodId == hativa.hativa);
     }
 
     let filter4 = [];
 
-    if (dead === "בחר" || dead === undefined) {
+    if (gdod == "בחר" || gdod == undefined || gdod.gdod == "") {
       filter4 = filter3;
-    } else if (dead === "true") {
-      filter4 = filter3.filter((el) => el.dead === true);
-    } else if (dead === "false") {
-      filter4 = filter3.filter((el) => el.dead === false);
+    } else {
+      filter4 = filter3.filter((el) => el.gdodId == gdod.gdod);
     }
 
-    // let filter5 = [];
+    let filter5 = [];
 
-    // if (statusre.status === "בחר" || statusre.status === undefined) {
-    //   filter5 = filter4;
-    // } else if (statusre.status === "5") {
-    //   filter5 = filter4.filter((el) => el.status === 5);
-    // } else if (statusre.status === "15") {
-    //   filter5 = filter4.filter((el) => el.status === 15);
-    // } else if (statusre.status === "25") {
-    //   filter5 = filter4.filter((el) => el.status === 25);
-    // } else if (statusre.status === "50") {
-    //   filter5 = filter4.filter((el) => el.status === 50);
-    // } else if (statusre.status === "75") {
-    //   filter5 = filter4.filter((el) => el.status === 75);
-    // } else if (statusre.status === "100") {
-    //   filter5 = filter4.filter((el) => el.status === 100);
-    // } else if (statusre.status === "888") {
-    //   filter5 = filter4.filter((el) => el.status === 888);
-    // } else if (statusre.status === "999") {
-    //   filter5 = filter4.filter((el) => el.status === 999);
-    // }
+    if (statusre == "בחר" || statusre.status == "בחר" || statusre.status == undefined) {
+      filter5 = filter4;
+    } else if (statusre.status == "25") {
+      filter5 = filter4.filter((el) => el.status == 25);
+    } else if (statusre.status == "50") {
+      filter5 = filter4.filter((el) => el.status == 50);
+    } else if (statusre.status == "75") {
+      filter5 = filter4.filter((el) => el.status == 75);
+    } else if (statusre.status == "100") {
+      filter5 = filter4.filter((el) => el.status == 100);
+    } else if (statusre.status == "888") {
+      filter5 = filter4.filter((el) => el.status == 888);
+    } else if (statusre.status == "999") {
+      filter5 = filter4.filter((el) => el.status == 999);
+    }
 
-    // let filter6 = [];
+    let filter6 = [];
 
-    // if (typeclass.classReport === "בחר" || typeclass.classReport === undefined) {
-    //   filter6 = filter5;
-    // } else {
-    //   filter6 = filter5.filter((el) => el.classReport === typeclass.classReport.id);
-    // }
-
-    setRequestDB(filter4);
+    console.log(professions);
+    console.log(
+      professions.professions == "בחר" ||
+        professions.professions == undefined ||
+        professions.professions == null
+    );
+    if (
+      professions.professions == "בחר" ||
+      professions.professions == undefined ||
+      professions.professions == null
+    ) {
+      filter6 = filter5;
+    } else {
+      filter6 = filter5.filter((el) => el.professionId == professions.professions.id);
+    }
+    console.log(filter6);
+    setRequestDB(filter6);
   };
 
-  // useEffect(async () => {
-  //   filteruse();
-  // }, [letterReciver, giftReciver, visitWanted, dead]);
+  useEffect(async () => {
+    filteruse();
+  }, [pikods, ogda, hativa, gdod, professions, statusre]);
 
   const getWorkStuts = (value) => {
     let stutus = '20 ממתין להתייחסות בה"ד';
@@ -192,18 +190,16 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
   useEffect(async () => {
     const familysIDarray = [];
     // console.log(`params.id ${params.id}`);
-    let axiosStr = "http://localhost:5000/authrityManagmentAPI/Request/find";
+    let axiosStr = "http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData";
     if (user.admin === "4") {
-      axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/find/${params.id}`;
-    } else if (viewType === "SoldiersKeva") {
-      axiosStr = "http://localhost:5000/authrityManagmentAPI/Request/find";
+      axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${params.id}`;
     }
     // console.log(`axiosStr ${axiosStr}`);
     axios
       .get(axiosStr)
       .then((response) => {
         setRequestDB(response.data);
-        // setOriginaldata(response.data);
+        setOriginaldata(response.data);
       })
       .catch((error) => {
         console.log(error);
@@ -297,9 +293,9 @@ export default function data(letterReciver, giftReciver, visitWanted, dead, view
       fullName: cf.fullName,
       personalnumber: cf.personalnumber,
       gdod: cf.gdodId,
-      professionId: cf.professionId,
-      stageId: cf.stageId,
-      appointmentDate: cf.appointmentDate,
+      professionId: cf.professionId_n.length > 0 ? cf.professionId_n[0].name : "",
+      stageId: cf.stageId_n.length > 0 ? cf.stageId_n[0].name : "",
+      appointmentDate: cf.appointmentDate != null ? cf.appointmentDate.split("T")[0] : "",
       status: (
         <>
           <MDTypography component="p" variant="caption" color="text" fontWeight="medium">

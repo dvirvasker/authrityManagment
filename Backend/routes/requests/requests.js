@@ -8,6 +8,8 @@ const {
   update,
   remove,
   getAllRequestID,
+  getRequestFullData,
+  getRequestFullDataID,
 } = require("../../controllers/requests/requests");
 
 //add pikod
@@ -18,6 +20,8 @@ router.put("/update/:id", update);
 router.delete("/remove/:id", remove);
 
 router.get("/getAllRequestID", getAllRequestID);
+router.get("/getRequestFullData", getRequestFullData);
+router.get("/getRequestFullDataID/:id", getRequestFullDataID);
 router.get("/find", find);
 router.get("/find/:id", findById);
 

@@ -26,6 +26,144 @@ exports.findById = async (req, res) => {
     .catch((err) => res.status(400).json("Error: " + err));
 };
 
+exports.getRequestFullData = (req, res) => {
+  const piple = [
+    {
+      $addFields: {
+        stageId_id: {
+          $cond: {
+            if: {
+              $eq: ["$stageId", ""],
+            },
+            then: "",
+            else: {
+              $toObjectId: "$stageId",
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "stages",
+        localField: "stageId_id",
+        foreignField: "_id",
+        as: "stageId_n",
+      },
+    },
+    {
+      $addFields: {
+        professionId_id: {
+          $cond: {
+            if: {
+              $eq: ["$professionId", ""],
+            },
+            then: "",
+            else: {
+              $toObjectId: "$professionId",
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "professions",
+        localField: "professionId_id",
+        foreignField: "_id",
+        as: "professionId_n",
+      },
+    },
+  ];
+  Request.aggregate(piple)
+    .then((cf) => {
+      // // console.log(chart);
+      // const final = chart.map((val) =>
+      // 	val.items.map((item) => {
+      // 		// console.log(item);
+      // 		return item;
+      // 	})
+      // ); //? disconcerting the item we grouped so we only get it as an a pure array
+      // console.log(final);
+      // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
+      res.json(cf); //? removing all unnecessary arrays from the original array
+    })
+    .catch((err) => res.status(400).json("Error: " + err));
+};
+
+exports.getRequestFullDataID = (req, res) => {
+  const array = [mongoose.Types.ObjectId(req.params.id)];
+
+  const piple = [
+    {
+      $match: {
+        //? match is find
+        _id: { $in: array },
+      },
+    },
+    {
+      $addFields: {
+        stageId_id: {
+          $cond: {
+            if: {
+              $eq: ["$stageId", ""],
+            },
+            then: "",
+            else: {
+              $toObjectId: "$stageId",
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "stages",
+        localField: "stageId_id",
+        foreignField: "_id",
+        as: "stageId_n",
+      },
+    },
+    {
+      $addFields: {
+        professionId_id: {
+          $cond: {
+            if: {
+              $eq: ["$professionId", ""],
+            },
+            then: "",
+            else: {
+              $toObjectId: "$professionId",
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "professions",
+        localField: "professionId_id",
+        foreignField: "_id",
+        as: "professionId_n",
+      },
+    },
+  ];
+  Request.aggregate(piple)
+    .then((cf) => {
+      // // console.log(chart);
+      // const final = chart.map((val) =>
+      // 	val.items.map((item) => {
+      // 		// console.log(item);
+      // 		return item;
+      // 	})
+      // ); //? disconcerting the item we grouped so we only get it as an a pure array
+      // console.log(final);
+      // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
+      res.json(cf); //? removing all unnecessary arrays from the original array
+    })
+    .catch((err) => res.status(400).json("Error: " + err));
+};
+
 exports.create = (req, res) => {
   const requestID = req.body.requestID;
   const fullName = req.body.fullName;
@@ -57,6 +195,7 @@ exports.create = (req, res) => {
   const doneTheoreticTest = req.body.doneTheoreticTest;
 
   const status = req.body.status;
+  const isQualified = req.body.isQualified;
 
   const request = new Request({
     requestID,
@@ -90,6 +229,7 @@ exports.create = (req, res) => {
     doneTheoreticTest,
 
     status,
+    isQualified,
   });
   request.save((err, data) => {
     if (err) {
@@ -136,6 +276,7 @@ exports.update = (req, res) => {
     request.doneTheoreticTest = req.body.doneTheoreticTest;
 
     request.status = req.body.status;
+    request.isQualified = req.body.isQualified;
 
     request.save((err, data) => {
       if (err) {

@@ -42,7 +42,7 @@ import DataTable from "examples/Tables/DataTable";
 // Data
 
 import { Autocomplete, Dialog, DialogContent, Icon, TextField } from "@mui/material";
-import soldierHalalTableData from "layouts/tables/data/requestTable";
+import requestTableData from "layouts/tables/data/requestTable";
 import soldierKevaTableData from "layouts/tables/data/soldierKevaTable";
 import { useEffect, useState } from "react";
 
@@ -64,32 +64,44 @@ const requestTable = () => {
   const [dbError, setDbError] = useState(false);
   const [toAddFile, setToAddFile] = useState(false);
 
-  const [urgents, seturgents] = useState([]);
-  const [merhavAmlah, setmerhavAmlah] = useState([]);
-  const [typetakala, settypetakala] = useState([]);
-  const [sourceHoliya, setsourceHoliya] = useState([]);
-  const [typeclass, settypeclass] = useState([]);
-  const [statusre, setstatusre] = useState([]);
+  const [pikods, setpikods] = useState("בחר");
+  const [ogda, setogda] = useState("בחר");
+  const [hativa, sethativa] = useState("בחר");
+  const [gdod, setgdod] = useState("בחר");
+  const [professions, settyprofessions] = useState("בחר");
+  const [statusre, setstatusre] = useState("בחר");
 
-  const [classReportForSelect, setClassReportForSelect] = useState([]);
+  const [professionsForSelect, setProfessionsForSelect] = useState([]);
+  const [gdodList, setGdodList] = useState([{}]);
 
   // eslint-disable-next-line global-require
   const XLSX = require("xlsx");
 
-  // useEffect(() => {
-  //   axios
-  //     .get(`http://localhost:5000/authrityManagmentAPI/SourceHoliClassType/`)
-  //     .then((response) => {
-  //       const temp1 = response.data.map((item) => ({ label: item.name, id: item._id }));
-  //       // const temp = [{ label: "בחר", id: "בחר" }];
-  //       // temp.push(...temp1);
-  //       setClassReportForSelect(temp1);
-  //       // console.log(response.data);
-  //     })
-  //     .catch((error) => {
-  //       console.log(error);
-  //     });
-  // }, []);
+  useEffect(() => {
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/Profession/fullData`)
+      .then((response) => {
+        const temp = response.data.map((item) => ({
+          label: `${item.name} - ${item.number}`,
+          id: item._id,
+        }));
+        setProfessionsForSelect(temp);
+        // console.log(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod`)
+      .then((response) => {
+        setGdodList(response.data);
+        // console.log(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  }, []);
 
   //   const { columns, rows } = authorsTableData();
   const {
@@ -97,7 +109,7 @@ const requestTable = () => {
     rows: pRows,
     dbError: dbe,
     setDBerror: setDbe,
-  } = soldierHalalTableData();
+  } = requestTableData(pikods, ogda, hativa, gdod, professions, statusre);
   const handleErrorClose = () => {
     setDbError(true);
     setDbe(false);
@@ -260,28 +272,34 @@ const requestTable = () => {
   function handleChange(evt) {
     const { value } = evt.target;
     console.log(evt.target.value);
-    setmerhavAmlah({ ...merhavAmlah, [evt.target.name]: evt.target.value });
+    setpikods({ ...pikods, [evt.target.name]: evt.target.value });
   }
 
   function handleChange2(evt) {
     const { value } = evt.target;
     console.log(evt.target.value);
-    settypetakala({ ...typetakala, [evt.target.name]: evt.target.value });
+    setogda({ ...ogda, [evt.target.name]: evt.target.value });
   }
 
   function handleChange3(evt) {
     const { value } = evt.target;
     console.log(evt.target.value);
-    setsourceHoliya({ ...sourceHoliya, [evt.target.name]: evt.target.value });
+    sethativa({ ...hativa, [evt.target.name]: evt.target.value });
   }
 
   function handleChange4(evt) {
     const { value } = evt.target;
     console.log(evt.target.value);
-    seturgents({ ...urgents, [evt.target.name]: evt.target.value });
+    setgdod({ ...gdod, [evt.target.name]: evt.target.value });
   }
 
   function handleChange5(evt) {
+    const { value } = evt.target;
+    console.log(evt.target.value);
+    settyprofessions({ ...professions, [evt.target.name]: evt.target.value });
+  }
+
+  function handleChange6(evt) {
     const { value } = evt.target;
     console.log(evt.target.value);
     setstatusre({ ...statusre, [evt.target.name]: evt.target.value });
@@ -335,7 +353,7 @@ const requestTable = () => {
                 {/* </Link> */}
               </Grid>
             </MDBox>
-            {/* <MDBox mx={2} mt={1} px={2}>
+            <MDBox mx={2} mt={1} px={2}>
               <Row>
                 <Col
                   style={{
@@ -344,84 +362,89 @@ const requestTable = () => {
                     textAlign: "right",
                   }}
                 >
-                  <h6 style={{}}>מרחב אמל&quot;ח</h6>
-                  <Input
-                    placeholder='מרחב האמל"ח'
-                    type="select"
-                    name="merhav_amlah"
-                    value={merhavAmlah.merhav_amlah}
-                    onChange={handleChange}
-                  >
-                    <option value="בחר">בחר</option>
-                    <option value="צפון">צפון</option>
-                    <option value="דרום">דרום</option>
-                    <option value="מרכז">מרכז</option>
-                  </Input>
-                </Col>
-                <Col
-                  style={{
-                    justifyContent: "right",
-                    alignContent: "right",
-                    textAlign: "right",
-                  }}
-                >
-                  <h6 style={{}}>סוג התקלה</h6>
-                  <Input
-                    placeholder="סוג התקלה"
-                    type="select"
-                    name="type_happend"
-                    value={typetakala.type_happend}
-                    onChange={handleChange2}
-                  >
-                    <option value="בחר">בחר</option>
-                    <option value={true}>משבית</option>
-                    <option value={false}>לא משבית</option>
-                  </Input>
-                </Col>
-                <Col
-                  style={{
-                    justifyContent: "right",
-                    alignContent: "right",
-                    textAlign: "right",
-                  }}
-                >
-                  <h6 style={{}}>מקור החוליה</h6>
-                  <Input
-                    placeholder="מקור החוליה"
-                    type="select"
-                    name="source_holi"
-                    value={sourceHoliya.source_holi}
-                    onChange={handleChange3}
-                  >
-                    <option value="בחר">בחר</option>
-                    <option value="1">אגד טנ&quot;א ארצי</option>
-                    <option value="2">חט&quot;ל</option>
-                    <option value="3">רפ&quot;ט</option>
-                    <option value="4">מש&quot;א</option>
-                    <option value="5">תעשייה</option>
-                    <option value="6">מקטנא"ר</option>
-                    <option value="7">בה"ד 20</option>
-                  </Input>
-                </Col>
-                <Col
-                  style={{
-                    justifyContent: "right",
-                    alignContent: "right",
-                    textAlign: "right",
-                  }}
-                >
-                  <h6 style={{}}>דחיפות</h6>
+                  <h6 style={{}}>פיקוד</h6>
                   <Input
                     // placeholder={textPlaceHolderInputs[5]}
-                    name="urgent"
+                    name="pikod"
                     type="select"
-                    value={urgents.urgent}
-                    onChange={handleChange4}
-                    // disabled={user.admin === "1"}
+                    value={pikods.pikods}
+                    onChange={handleChange}
                   >
-                    <option value="בחר">בחר</option>
-                    <option value={false}>לא דחוף</option>
-                    <option value={true}>דחוף - מבצעי מאוד</option>
+                    <option defult value="">
+                      בחר
+                    </option>
+                    {gdodList.map((rl) => (
+                      <option value={rl._id}>{rl.name}</option>
+                    ))}
+                  </Input>
+                </Col>
+                <Col
+                  style={{
+                    justifyContent: "right",
+                    alignContent: "right",
+                    textAlign: "right",
+                  }}
+                >
+                  <h6 style={{}}>אוגדה</h6>
+                  <Input
+                    // placeholder={textPlaceHolderInputs[5]}
+                    name="ogda"
+                    type="select"
+                    value={ogda.ogda}
+                    onChange={handleChange2}
+                  >
+                    <option defult value="">
+                      בחר
+                    </option>
+                    {gdodList.map((rl) => (
+                      <option value={rl._id}>{rl.name}</option>
+                    ))}
+                  </Input>
+                </Col>
+                <Col
+                  style={{
+                    justifyContent: "right",
+                    alignContent: "right",
+                    textAlign: "right",
+                  }}
+                >
+                  <h6 style={{}}>חטיבה</h6>
+                  <Input
+                    // placeholder={textPlaceHolderInputs[5]}
+                    name="hativa"
+                    type="select"
+                    value={hativa.hativa}
+                    onChange={handleChange3}
+                  >
+                    <option defult value="">
+                      בחר
+                    </option>
+                    {gdodList.map((rl) => (
+                      <option value={rl._id}>{rl.name}</option>
+                    ))}
+                  </Input>
+                </Col>
+                <Col
+                  style={{
+                    justifyContent: "right",
+                    alignContent: "right",
+                    textAlign: "right",
+                  }}
+                >
+                  <h6 style={{}}>גדוד</h6>
+                  <Input
+                    // placeholder={textPlaceHolderInputs[5]}
+                    name="gdod"
+                    type="select"
+                    value={gdod.gdod}
+                    onChange={handleChange4}
+                  >
+                    <option defult value="">
+                      בחר
+                    </option>
+                    {gdodList.map((rl) => (
+                      <option value={rl._id}>{rl.name}</option>
+                    ))}
                   </Input>
                 </Col>
                 <Col
@@ -437,18 +460,16 @@ const requestTable = () => {
                     type="select"
                     name="status"
                     value={statusre.status}
-                    onChange={handleChange5}
+                    onChange={handleChange6}
                     // id="selamlah"
                   >
                     <option value="בחר">בחר</option>
-                    <option value="5">ממתין להשלמת נתונים</option>
-                    <option value="15">חדש</option>
-                    <option value="25">ממתין לאישור מכלול טנ&quot;א </option>
-                    <option value="50">אושר</option>
-                    <option value="75">בתהליך</option>
-                    <option value="100">הסתיים</option>
-                    <option value="999">הסתיים - עקב ביטול</option>
-                    <option value="888">נדחה</option>
+                    <option value="25">ממתין להתייחסות בה"ד 20</option>
+                    <option value="50">ממתין לזימון</option>
+                    <option value="75">ביצע מבחן</option>
+                    <option value="100">הוסמך</option>
+                    <option value="888">לא עומד בקריטריונים</option>
+                    <option value="999">לא הוסמך</option>
                   </Input>
                 </Col>
                 <Col
@@ -458,23 +479,23 @@ const requestTable = () => {
                     textAlign: "right",
                   }}
                 >
-                  <h6 style={{}}>סוג כיתה</h6>
+                  <h6 style={{}}>מקצוע</h6>
                   <Autocomplete
                     disablePortal
-                    id="classReport"
-                    name="classReport"
-                    options={classReportForSelect}
-                    value={typeclass.classReport}
+                    id="professions"
+                    name="professions"
+                    options={professionsForSelect}
+                    value={professions.id}
                     selectOnFocus
                     onChange={(event, newValue) => {
                       console.log(newValue);
-                      settypeclass({ ...typeclass, classReport: newValue });
+                      settyprofessions({ ...professions, professions: newValue });
                     }} // sx={{ width: 300 }}
                     renderInput={(params) => <TextField {...params} label="בחר" />}
                   />
                 </Col>
               </Row>
-            </MDBox> */}
+            </MDBox>
 
             <MDBox>
               {pRows.length !== 0 ? (
