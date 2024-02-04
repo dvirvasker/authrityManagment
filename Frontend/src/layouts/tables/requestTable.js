@@ -64,15 +64,21 @@ const requestTable = () => {
   const [dbError, setDbError] = useState(false);
   const [toAddFile, setToAddFile] = useState(false);
 
-  const [pikods, setpikods] = useState("בחר");
-  const [ogda, setogda] = useState("בחר");
-  const [hativa, sethativa] = useState("בחר");
-  const [gdod, setgdod] = useState("בחר");
   const [professions, settyprofessions] = useState("בחר");
   const [statusre, setstatusre] = useState("בחר");
 
   const [professionsForSelect, setProfessionsForSelect] = useState([]);
-  const [gdodList, setGdodList] = useState([{}]);
+
+  const [bankData, setBankData] = useState({});
+  const [pikods, setPikods] = useState([]);
+  const [ogdas, setOgdas] = useState([]);
+  const [hativas, setHativas] = useState([]);
+  const [gdods, setGdods] = useState([]);
+
+  const [chosenPikod, setChosenPikod] = useState("בחר");
+  const [chosenOgda, setChosenOgda] = useState("בחר");
+  const [chosenHativa, setChosenHativa] = useState("בחר");
+  const [chosenGdod, setChosenGdod] = useState("בחר");
 
   // eslint-disable-next-line global-require
   const XLSX = require("xlsx");
@@ -93,14 +99,37 @@ const requestTable = () => {
       });
 
     axios
-      .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod`)
+      .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
       .then((response) => {
-        setGdodList(response.data);
-        // console.log(response.data);
+        // console.log("מדפיס מערך פיקודים");
+        console.log(response.data.data);
+        setBankData(response.data.data);
+        setPikods(
+          Object.entries(response.data.data.Unit_bank.pikods).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
+        setOgdas(
+          Object.entries(response.data.data.Unit_bank.ogdas).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
+        setHativas(
+          Object.entries(response.data.data.Unit_bank.hativas).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
+        setGdods(
+          Object.entries(response.data.data.Unit_bank.gdods).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
       })
-      .catch((error) => {
-        console.log(error);
-      });
+      .catch((error) => {});
   }, []);
 
   //   const { columns, rows } = authorsTableData();
@@ -109,7 +138,7 @@ const requestTable = () => {
     rows: pRows,
     dbError: dbe,
     setDBerror: setDbe,
-  } = requestTableData(pikods, ogda, hativa, gdod, professions, statusre);
+  } = requestTableData(chosenPikod, chosenOgda, chosenHativa, chosenGdod, professions, statusre);
   const handleErrorClose = () => {
     setDbError(true);
     setDbe(false);
@@ -304,6 +333,9 @@ const requestTable = () => {
     console.log(evt.target.value);
     setstatusre({ ...statusre, [evt.target.name]: evt.target.value });
   }
+  const filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
+  const filteredHativas = hativas.filter((hativa) => hativa.ogdaId === chosenOgda);
+  const filteredGdods = gdods.filter((gdod) => gdod.hativaId === chosenHativa);
 
   const table = () => (
     <MDBox pt={6} pb={3}>
@@ -355,95 +387,79 @@ const requestTable = () => {
             </MDBox>
             <MDBox mx={2} mt={1} px={2}>
               <Row>
-                <Col
-                  style={{
-                    justifyContent: "right",
-                    alignContent: "right",
-                    textAlign: "right",
-                  }}
-                >
-                  <h6 style={{}}>פיקוד</h6>
+                <Col>
+                  <h6>פיקוד</h6>
                   <Input
-                    // placeholder={textPlaceHolderInputs[5]}
+                    placeholder="פיקוד"
+                    type="select"
                     name="pikod"
-                    type="select"
-                    value={pikods.pikods}
-                    onChange={handleChange}
+                    value={chosenPikod}
+                    onChange={(evt) => {
+                      console.log(evt.target.value);
+                      setChosenPikod(evt.target.value);
+                    }}
+                    disabled={chosenOgda !== "בחר"}
                   >
-                    <option defult value="">
-                      בחר
-                    </option>
-                    {gdodList.map((rl) => (
-                      <option value={rl._id}>{rl.name}</option>
+                    <option value="בחר">בחר</option>
+                    {pikods.map((pikod) => (
+                      <option value={pikod.id}>{pikod.name}</option>
                     ))}
                   </Input>
                 </Col>
-                <Col
-                  style={{
-                    justifyContent: "right",
-                    alignContent: "right",
-                    textAlign: "right",
-                  }}
-                >
-                  <h6 style={{}}>אוגדה</h6>
+
+                <Col>
+                  <h6>אוגדה</h6>
                   <Input
-                    // placeholder={textPlaceHolderInputs[5]}
+                    placeholder="אוגדה"
+                    type="select"
                     name="ogda"
-                    type="select"
-                    value={ogda.ogda}
-                    onChange={handleChange2}
+                    value={chosenOgda}
+                    onChange={(evt) => {
+                      setChosenOgda(evt.target.value);
+                    }}
+                    disabled={chosenHativa !== "בחר" || chosenPikod === "בחר"}
                   >
-                    <option defult value="">
-                      בחר
-                    </option>
-                    {gdodList.map((rl) => (
-                      <option value={rl._id}>{rl.name}</option>
+                    <option value="בחר">בחר</option>
+                    {filteredOgdas.map((ogda) => (
+                      <option value={ogda.id}>{ogda.name}</option>
                     ))}
                   </Input>
                 </Col>
-                <Col
-                  style={{
-                    justifyContent: "right",
-                    alignContent: "right",
-                    textAlign: "right",
-                  }}
-                >
-                  <h6 style={{}}>חטיבה</h6>
+
+                <Col>
+                  <h6>חטיבה</h6>
                   <Input
-                    // placeholder={textPlaceHolderInputs[5]}
+                    placeholder="חטיבה"
+                    type="select"
                     name="hativa"
-                    type="select"
-                    value={hativa.hativa}
-                    onChange={handleChange3}
+                    value={chosenHativa}
+                    onChange={(evt) => {
+                      setChosenHativa(evt.target.value);
+                    }}
+                    disabled={chosenGdod !== "בחר" || chosenOgda === "בחר"}
                   >
-                    <option defult value="">
-                      בחר
-                    </option>
-                    {gdodList.map((rl) => (
-                      <option value={rl._id}>{rl.name}</option>
+                    <option value="בחר">בחר</option>
+                    {filteredHativas.map((hativa) => (
+                      <option value={hativa.id}>{hativa.name}</option>
                     ))}
                   </Input>
                 </Col>
-                <Col
-                  style={{
-                    justifyContent: "right",
-                    alignContent: "right",
-                    textAlign: "right",
-                  }}
-                >
-                  <h6 style={{}}>גדוד</h6>
+
+                <Col>
+                  <h6>גדוד</h6>
                   <Input
-                    // placeholder={textPlaceHolderInputs[5]}
-                    name="gdod"
+                    placeholder="גדוד"
                     type="select"
-                    value={gdod.gdod}
-                    onChange={handleChange4}
+                    name="gdod"
+                    value={chosenGdod}
+                    onChange={(evt) => {
+                      setChosenGdod(evt.target.value);
+                    }}
+                    disabled={chosenHativa === "בחר"}
                   >
-                    <option defult value="">
-                      בחר
-                    </option>
-                    {gdodList.map((rl) => (
-                      <option value={rl._id}>{rl.name}</option>
+                    <option value="בחר">בחר</option>
+                    {filteredGdods.map((gdod) => (
+                      <option value={gdod.id}>{gdod.name}</option>
                     ))}
                   </Input>
                 </Col>

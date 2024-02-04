@@ -201,8 +201,8 @@ export default function RequestFormDB() {
         ) {
           console.log(response2.data.gdodId);
           const gdod = bankData.Unit_bank.gdods[response2.data.gdodId];
-          console.log(gdod);
-          console.log(gdod);
+          // console.log(gdod);
+          // console.log(gdod);
           if (gdod) {
             const hativa = bankData.Unit_bank.hativas[gdod.hativaId];
             const ogda = bankData.Unit_bank.ogdas[hativa.ogdaId];
@@ -212,10 +212,10 @@ export default function RequestFormDB() {
             setChosenOgda(hativa.ogdaId);
             setChosenPikod(ogda.pikodId);
 
-            console.log(pikod);
-            console.log(ogda);
-            console.log(hativa);
-            console.log(gdod);
+            // console.log(pikod);
+            // console.log(ogda);
+            // console.log(hativa);
+            // console.log(gdod);
           }
         }
       })

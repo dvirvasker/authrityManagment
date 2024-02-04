@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable eqeqeq */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable camelcase */
@@ -67,6 +68,12 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
   const [requestDB, setRequestDB] = useState([]);
   const [originaldata, setOriginaldata] = useState([]);
 
+  const [bankData, setBankData] = useState({});
+  const [pikodss, setPikods] = useState([]);
+  const [ogdas, setOgdas] = useState([]);
+  const [hativas, setHativas] = useState([]);
+  const [gdods, setGdods] = useState([]);
+
   // const [relationshipsDB, setRelationshipsDB] = useState([]);
   // const [ranks, setRanks] = useState([]);
   // const [familyStatus, setFamilyStatus] = useState([]);
@@ -88,35 +95,38 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
     const beforfilter = originaldata;
     // console.log(beforfilter);
     let filter1 = [];
-
-    if (pikods == "בחר" || pikods == undefined || pikods.pikod == "") {
+    console.log(pikods);
+    if (pikods == "בחר" || pikods == undefined || pikods == "") {
       filter1 = beforfilter;
     } else {
-      filter1 = beforfilter.filter((el) => el.gdodId == pikods.pikod);
+      filter1 = beforfilter.filter((el) => el.pikodId == pikods);
     }
 
     let filter2 = [];
+    console.log(ogda);
 
-    if (ogda == "בחר" || ogda == undefined || ogda.ogda == "") {
+    if (ogda == "בחר" || ogda == undefined || ogda == "") {
       filter2 = filter1;
     } else {
-      filter2 = beforfilter.filter((el) => el.gdodId == ogda.ogda);
+      filter2 = beforfilter.filter((el) => el.ogdaId == ogda);
     }
 
     let filter3 = [];
+    console.log(hativa);
 
-    if (hativa == "בחר" || hativa == undefined || hativa.hativa == "") {
+    if (hativa == "בחר" || hativa == undefined || hativa == "") {
       filter3 = filter2;
     } else {
-      filter3 = filter2.filter((el) => el.gdodId == hativa.hativa);
+      filter3 = filter2.filter((el) => el.hativaId == hativa);
     }
 
     let filter4 = [];
+    console.log(gdod);
 
-    if (gdod == "בחר" || gdod == undefined || gdod.gdod == "") {
+    if (gdod == "בחר" || gdod == undefined || gdod == "") {
       filter4 = filter3;
     } else {
-      filter4 = filter3.filter((el) => el.gdodId == gdod.gdod);
+      filter4 = filter3.filter((el) => el.gdodId == gdod);
     }
 
     let filter5 = [];
@@ -162,6 +172,39 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
     filteruse();
   }, [pikods, ogda, hativa, gdod, professions, statusre]);
 
+  useEffect(() => {
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
+      .then((response) => {
+        setBankData(response.data.data);
+        setPikods(
+          Object.entries(response.data.data.Unit_bank.pikods).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
+        setOgdas(
+          Object.entries(response.data.data.Unit_bank.ogdas).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
+        setHativas(
+          Object.entries(response.data.data.Unit_bank.hativas).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
+        setGdods(
+          Object.entries(response.data.data.Unit_bank.gdods).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
+      })
+      .catch((error) => {});
+  }, []);
+
   const getWorkStuts = (value) => {
     let stutus = '20 ממתין להתייחסות בה"ד';
     let color = "info";
@@ -198,8 +241,24 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
     axios
       .get(axiosStr)
       .then((response) => {
-        setRequestDB(response.data);
-        setOriginaldata(response.data);
+        if (Object.keys(bankData).length !== 0) {
+          response.data.forEach((r) => {
+            const gdodT = bankData.Unit_bank.gdods[r.gdodId];
+            r.gdodName = gdodT.name;
+            r.hativaId = gdodT.hativaId;
+            const hativaT = bankData.Unit_bank.hativas[r.hativaId];
+            r.hativaName = hativaT.name;
+            r.ogdaId = hativaT.ogdaId;
+            const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
+            r.ogdaName = ogdaT.name;
+            r.pikodId = ogdaT.pikodId;
+            const pikodT = bankData.Unit_bank.pikods[r.pikodId];
+            r.pikodName = pikodT.name;
+            console.log(r);
+          });
+          setRequestDB(response.data);
+          setOriginaldata(response.data);
+        }
       })
       .catch((error) => {
         console.log(error);
@@ -255,7 +314,7 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
     //   .catch((error) => {
     //     console.log(error);
     //   });
-  }, []);
+  }, [bankData]);
 
   const getname = (idnum, arr) => {
     for (let i = 0; i < arr.length; i++) {
@@ -292,7 +351,14 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
       requestID: cf.requestID,
       fullName: cf.fullName,
       personalnumber: cf.personalnumber,
-      gdod: cf.gdodId,
+      gdod: cf.gdodName,
+      ogda: cf.ogdaName,
+      hativa: cf.hativaName,
+      pikod: cf.pikodName,
+      gdodid: cf.gdodId,
+      ogdaid: cf.ogdaId,
+      hativaid: cf.hativaId,
+      pikodid: cf.pikodId,
       professionId: cf.professionId_n.length > 0 ? cf.professionId_n[0].name : "",
       stageId: cf.stageId_n.length > 0 ? cf.stageId_n[0].name : "",
       appointmentDate: cf.appointmentDate != null ? cf.appointmentDate.split("T")[0] : "",
