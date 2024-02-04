@@ -1291,7 +1291,6 @@ export default function RequestForm() {
                               </h6>
                             ))}
                         </Col>
-                        {console.log(data.tasks)}
                       </Row>
                     </FormGroup>
                   )}

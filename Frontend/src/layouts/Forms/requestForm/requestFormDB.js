@@ -117,9 +117,6 @@ export default function RequestFormDB() {
   const params = useParams();
   const navigate = useNavigate();
 
-  const [soldiersKevaList, setSoldiersKevaList] = useState([]);
-  const [relationshipList, setRelationshipList] = useState([]);
-
   const [data, setData] = useState({
     error: false,
     successmsg: false,
@@ -128,17 +125,23 @@ export default function RequestFormDB() {
   });
 
   const [reportData, setReportData] = useState({});
-  const [currentSoldiersKeva, setCurrentSoldiersKeva] = useState({ label: "", id: "" });
-
+  const [professionIdList, setProfessionIdList] = useState([]);
+  const [currentProfessionId, setCurrentProfessionId] = useState({
+    label: "",
+    id: "",
+    stagesData: [],
+  });
+  const [gdodList, setGdodList] = useState([]);
+  const [temptasks, settemptasks] = useState({});
   const inputRef = React.useRef(null);
 
   useEffect(() => {
-    let soldiersKevaTemp = "";
+    let professionIdTemp = "";
     axios
-      .get(`http://localhost:5000/authrityManagmentAPI/CasualtiesFamily/${params.id}`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Request/find/${params.id}`)
       .then((response) => {
         setReportData(response.data);
-        soldiersKevaTemp = response.data.soldiersKeva;
+        professionIdTemp = response.data.professionId;
       })
       .catch((error) => {
         setData({
@@ -149,28 +152,27 @@ export default function RequestFormDB() {
           NavigateToReferrer: false,
         });
       });
-
     axios
-      .get(`http://localhost:5000/authrityManagmentAPI/SoldiersKeva/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Profession/fullData`)
       .then((response) => {
         const temp = response.data.map((item) => ({
-          label: `${item.firstName} ${item.lastName} - ${item.personalnumber}`,
+          label: `${item.name} - ${item.number}`,
           id: item._id,
+          stagesData: item.stagesData,
         }));
-        setSoldiersKevaList(temp);
+        setProfessionIdList(temp);
         // console.log(response.data);
-        console.log(`soldiersKevaTemp ${soldiersKevaTemp}`);
-        if (soldiersKevaTemp !== "") {
+        if (professionIdTemp !== "") {
           temp.forEach((item) => {
             // console.log(item);
             // console.log("&&&&&&&&&&&&&&&&&&&&&");
             // console.log(item.id === classReportTemp);
             // console.log("fsdfsasdfsadfsadfdsf");
             // console.log(reportData);
-            if (item.id === soldiersKevaTemp) {
+            if (item.id === professionIdTemp) {
               console.log(` found`);
               console.log(item);
-              setCurrentSoldiersKeva(item);
+              setCurrentProfessionId(item);
             }
           });
         }
@@ -180,9 +182,9 @@ export default function RequestFormDB() {
       });
 
     axios
-      .get(`http://localhost:5000/authrityManagmentAPI/relationship/`)
+      .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod`)
       .then((response) => {
-        setRelationshipList(response.data);
+        setGdodList(response.data);
         // console.log(response.data);
       })
       .catch((error) => {
@@ -206,15 +208,74 @@ export default function RequestFormDB() {
     let flag = true;
     const ErrorReason = [];
 
-    if (data.idNumber === "") {
+    if (data.fullName == "") {
       flag = false;
-      ErrorReason.push("אנא הכנס מספר תעודת זהות");
+      ErrorReason.push("אנא הכנס שם מלא");
     }
+    // const c = data.personalnumber.charAt(0);
 
-    if (data.relationship === "") {
-      flag = false;
-      ErrorReason.push("אנא הכנס פרטי שאר");
-    }
+    // if (
+    //   reportData.personalnumber == "" ||
+    //   reportData.personalnumber.length != 8 ||
+    //   !(
+    //     c.toLowerCase() === "s" ||
+    //     c.toLowerCase() === "c" ||
+    //     c.toLowerCase() === "o" ||
+    //     c.toLowerCase() === "m"
+    //   )
+    // ) {
+    //   flag = false;
+    //   ErrorReason.push("אנא הכנס מספר אישי תקין");
+    // }
+
+    // if (!(reportData.medicalProfile >= 10 || reportData.medicalProfile <= 99)) {
+    //   flag = false;
+    //   ErrorReason.push("אנא הכנס פרופיל רפואי תקין");
+    // }
+
+    // if (reportData.gdodId == "") {
+    //   flag = false;
+    //   ErrorReason.push("אנא בחר גדוד");
+    // }
+
+    // if (reportData.professionId == "") {
+    //   flag = false;
+    //   ErrorReason.push("אנא בחר מקצוע מבוקש לקידום");
+    // }
+
+    // if (
+    //   reportData.professionId != "" &&
+    //   reportData.professionId.stagesData.length !== 0 &&
+    //   reportData.stageId == ""
+    // ) {
+    //   flag = false;
+    //   ErrorReason.push("אנא בחר שלב מקצועי מבוקש לקידום ");
+    // }
+
+    // if (
+    //   reportData.professionId != "" &&
+    //   reportData.professionId.stagesData.length != 0 &&
+    //   reportData.stageId != "" &&
+    //   reportData.professionId?.stagesData.filter((obj) => obj._id == reportData.stageId)[0]
+    //     ?.tasks != 0 &&
+    //   reportData.tasks.length == 0
+    // ) {
+    //   flag = false;
+    //   ErrorReason.push("אנא בחר מטלה אחת לפחות");
+    // }
+
+    // if (
+    //   !(
+    //     reportData.signatureName != "" &&
+    //     reportData.signatureRank != "" &&
+    //     reportData.signatureRank != "" &&
+    //     reportData.recommandation != ""
+    //   ) ||
+    //   reportData.recommandationFileId != null
+    // ) {
+    //   flag = false;
+    //   ErrorReason.push("אנא השלם את פרטי החווד והמלצות");
+    // }
 
     if (flag !== true) {
       ErrorReason.forEach((reason) => {
@@ -239,28 +300,34 @@ export default function RequestFormDB() {
       NavigateToReferrer: false,
     });
     const requestData = {
-      idNumber: reportData.idNumber,
+      fullName: reportData.fullName,
+      requestID: reportData.requestID,
+      personalnumber: reportData.personalnumber,
+      medicalProfile: reportData.medicalProfile,
 
-      soldiersKeva: reportData.soldiersKeva,
+      gdodId: reportData.gdodId,
+      professionId: reportData.professionId.id,
+      stageId: reportData.stageId,
 
-      casualties: reportData.casualties,
-      // casualtiesPersonalnumber: data.casualtiesPersonalnumber,
+      tasks: reportData.tasks,
+      requiredTasks: reportData.requiredTasks,
+      recommandation: reportData.recommandation,
+      recommandationFileId: reportData.recommandationFileId,
+      signatureName: reportData.signatureName,
+      signatureRank: reportData.signatureRank,
+      signaturePersonalnumber: reportData.signaturePersonalnumber,
 
-      firstName: reportData.firstName,
-      lastName: reportData.lastName,
+      files: reportData.files,
 
-      phoneNumber: reportData.phoneNumber,
-      phoneNumber2: reportData.phoneNumber2,
+      standInCritia: reportData.standInCritia,
 
-      relationship: reportData.relationship,
+      appointmentDate: reportData.appointmentDate,
 
-      address: reportData.address,
-      city: reportData.city,
+      donePracticalTest: reportData.donePracticalTest,
+      doneTheoreticTest: reportData.doneTheoreticTest,
 
-      letterReciver: reportData.letterReciver,
-      giftReciver: reportData.giftReciver,
-      visitWanted: reportData.visitWanted,
-      dead: reportData.dead,
+      status: reportData.status,
+
       note: reportData.note,
     };
     console.log(requestData);
@@ -372,7 +439,7 @@ export default function RequestFormDB() {
         textAlign="center"
       >
         <MDTypography variant="h1" fontWeight="medium" color="white" mt={1}>
-          פרטי קרוב החלל עודכנו בהצלחה
+          פרטי הטופס עודכנו בהצלחה
         </MDTypography>
       </MDBox>
     </Dialog>
@@ -446,6 +513,43 @@ export default function RequestFormDB() {
     return "";
   };
 
+  const getWorkStuts = (value) => {
+    let stutus = '20 ממתין להתייחסות בה"ד';
+    let color = "info";
+    if (value == 25) {
+      stutus = '20 ממתין להתייחסות בה"ד';
+      color = "info";
+    } else if (value == 50) {
+      stutus = "ממתין לזימון";
+      color = "warning";
+    } else if (value == 75) {
+      stutus = "ביצע מבחן";
+      color = "primary";
+    } else if (value == 100) {
+      stutus = "הוסמך";
+      color = "success";
+    } else if (value == 888) {
+      stutus = "לא עומד בקריטריונים";
+      color = "error";
+    } else if (value == 999) {
+      stutus = "לא הוסמך";
+      color = "error";
+    }
+    return [stutus, color];
+  };
+
+  const Progress = ({ color, value }) => (
+    <MDBox display="flex" alignItems="center">
+      {/* <MDTypography variant="caption" color={color} fontWeight="medium">
+        {value}%
+      </MDTypography> */}
+
+      <MDBox ml={0.5} width="60rem">
+        <MDProgress variant="gradient" color={color} value={value} />
+      </MDBox>
+    </MDBox>
+  );
+
   const requestFormDB = () => (
     <Container className="" dir="rtl">
       <Row className="justify-content-center">
@@ -464,8 +568,30 @@ export default function RequestFormDB() {
                 textAlign="center"
               >
                 <MDTypography variant="h4" fontWeight="medium" color="white" mt={1}>
-                  טופס עדכון פרטי קרוב החלל
+                  טופס מספר : {reportData.requestID}
                 </MDTypography>
+              </MDBox>
+              <MDBox
+                sx={{
+                  justifyContent: "center",
+                  alignContent: "center",
+                  textAlign: "center",
+                }}
+                my={2}
+              >
+                <MDTypography
+                  alignItems="center"
+                  component="h3"
+                  color={getWorkStuts(reportData.status)[1]}
+                  fontWeight="medium"
+                >
+                  סטטוס הבקשה: {getWorkStuts(reportData.status)[0]}
+                </MDTypography>
+                <Progress
+                  variant="gradient"
+                  color={getWorkStuts(reportData.status)[1]}
+                  value={reportData.status >= 125 ? 100 : reportData.status}
+                />
               </MDBox>
               <Form
                 style={{ textAlign: "right", paddingBottom: "1rem", paddingTop: "1rem" }}
@@ -480,12 +606,30 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>מספר תעודת זהות</h6>
+                      <h6 style={{}}>שם מגיש בקשה</h6>
                       <Input
-                        placeholder="מספר תעודת זהות"
+                        placeholder="שם מגיש בקשה"
                         type="string"
-                        name="idNumber"
-                        value={reportData.idNumber}
+                        name="fullName"
+                        value={reportData.fullName}
+                        onChange={handleChange}
+                        disabled
+                      />
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>מספר אישי</h6>
+                      <Input
+                        placeholder=""
+                        type="string"
+                        name="personalnumber"
+                        value={reportData.personalnumber}
+                        disabled
                         onChange={handleChange}
                       />
                     </Col>
@@ -496,26 +640,46 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>קירבה</h6>
+                      <h6 style={{}}>פרופיל רפואי</h6>
+                      <Input
+                        placeholder="פרופיל רפואי"
+                        type="number"
+                        name="medicalProfile"
+                        value={reportData.medicalProfile}
+                        onChange={handleChange}
+                        min={21}
+                        max={97}
+                        disabled
+                      />
+                    </Col>
+                  </Row>
+                </FormGroup>
+                <FormGroup>
+                  <Row>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>פיקוד</h6>
                       <Input
                         // placeholder={textPlaceHolderInputs[5]}
-                        name="relationship"
+                        name="gdodId"
                         type="select"
-                        value={reportData.relationship}
+                        value={reportData.gdodId}
                         onChange={handleChange}
+                        disabled
                       >
                         <option defult value="">
                           בחר
                         </option>
-                        {relationshipList.map((rl) => (
+                        {gdodList.map((rl) => (
                           <option value={rl._id}>{rl.name}</option>
-                        ))}{" "}
+                        ))}
                       </Input>
                     </Col>
-                  </Row>
-                </FormGroup>
-                <FormGroup>
-                  <Row>
                     <Col
                       style={{
                         justifyContent: "right",
@@ -523,128 +687,21 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>שם פרטי</h6>
-                      <Input
-                        placeholder="שם פרטי"
-                        type="string"
-                        name="firstName"
-                        value={reportData.firstName}
-                        onChange={handleChange}
-                      />
-                    </Col>
-
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>שם משפחה</h6>
-                      <Input
-                        placeholder="שם משפחה"
-                        type="string"
-                        name="lastName"
-                        value={reportData.lastName}
-                        onChange={handleChange}
-                      />
-                    </Col>
-                  </Row>
-                </FormGroup>
-                <FormGroup>
-                  <Row>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>כתובת</h6>
-                      <Input
-                        placeholder="כתובת"
-                        type="string"
-                        name="address"
-                        value={reportData.address}
-                        onChange={handleChange}
-                      />
-                    </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>עיר</h6>
-                      <Input
-                        placeholder="עיר"
-                        type="string"
-                        name="city"
-                        value={reportData.city}
-                        onChange={handleChange}
-                      />
-                    </Col>
-                  </Row>
-                </FormGroup>
-                <FormGroup>
-                  <Row>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}> מספר טלפון</h6>
-                      <Input
-                        placeholder="מספר טלפון"
-                        type="string"
-                        name="phoneNumber"
-                        value={reportData.phoneNumber}
-                        onChange={handleChange}
-                      />
-                    </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>מספר טלפון נוסף</h6>
-                      <Input
-                        placeholder="מספר טלפון נוסף"
-                        type="string"
-                        name="phoneNumber2"
-                        value={reportData.phoneNumber2}
-                        onChange={handleChange}
-                      />
-                    </Col>
-                  </Row>
-                </FormGroup>
-                <FormGroup>
-                  <Row>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>מקבל מכתב</h6>
+                      <h6 style={{}}>אוגדה</h6>
                       <Input
                         // placeholder={textPlaceHolderInputs[5]}
-                        name="letterReciver"
+                        name="gdodId"
                         type="select"
-                        value={reportData.letterReciver}
+                        value={reportData.gdodId}
                         onChange={handleChange}
+                        disabled
                       >
                         <option defult value="">
                           בחר
                         </option>
-                        <option value={true}>כן</option>
-                        <option value={false}>לא</option>
+                        {gdodList.map((rl) => (
+                          <option value={rl._id}>{rl.name}</option>
+                        ))}
                       </Input>
                     </Col>
                     <Col
@@ -654,19 +711,21 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>זכאי לשי</h6>
+                      <h6 style={{}}>חטיבה</h6>
                       <Input
                         // placeholder={textPlaceHolderInputs[5]}
-                        name="giftReciver"
+                        name="gdodId"
                         type="select"
-                        value={reportData.giftReciver}
+                        value={reportData.gdodId}
                         onChange={handleChange}
+                        disabled
                       >
                         <option defult value="">
                           בחר
                         </option>
-                        <option value={true}>כן</option>
-                        <option value={false}>לא</option>
+                        {gdodList.map((rl) => (
+                          <option value={rl._id}>{rl.name}</option>
+                        ))}
                       </Input>
                     </Col>
                     <Col
@@ -676,41 +735,21 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>מעוניין בביקור</h6>
+                      <h6 style={{}}>גדוד</h6>
                       <Input
                         // placeholder={textPlaceHolderInputs[5]}
-                        name="visitWanted"
+                        name="gdodId"
                         type="select"
-                        value={reportData.visitWanted}
+                        value={reportData.gdodId}
                         onChange={handleChange}
+                        disabled
                       >
                         <option defult value="">
                           בחר
                         </option>
-                        <option value={true}>כן</option>
-                        <option value={false}>לא</option>
-                      </Input>
-                    </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>נפטר</h6>
-                      <Input
-                        // placeholder={textPlaceHolderInputs[5]}
-                        name="dead"
-                        type="select"
-                        value={reportData.dead}
-                        onChange={handleChange}
-                      >
-                        <option defult value="">
-                          בחר
-                        </option>
-                        <option value={true}>כן</option>
-                        <option value={false}>לא</option>
+                        {gdodList.map((rl) => (
+                          <option value={rl._id}>{rl.name}</option>
+                        ))}
                       </Input>
                     </Col>
                   </Row>
@@ -724,45 +763,325 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>קשר קבע</h6>
+                      <h6 style={{}}>מקצוע מבוקש לקידום</h6>
                       <Autocomplete
                         disablePortal
-                        id="soldiersKeva"
-                        name="soldiersKeva"
-                        options={soldiersKevaList}
-                        value={currentSoldiersKeva}
+                        id="professionId"
+                        name="professionId"
+                        options={professionIdList}
+                        value={currentProfessionId}
                         selectOnFocus
+                        disabled
                         onChange={(event, newValue) => {
                           console.log(newValue);
-                          setReportData({ ...reportData, soldiersKeva: newValue?.id });
-                          setCurrentSoldiersKeva(newValue);
+                          setData({
+                            ...reportData,
+                            professionId: newValue,
+                            stageId: "",
+                            tasks: [],
+                          });
+                          setCurrentProfessionId(newValue);
+                          settemptasks({});
                         }} // sx={{ width: 300 }}
                         renderInput={(params) => <TextField {...params} label="בחר" />}
                       />
                     </Col>
+                    {reportData.professionId != "" && reportData.stageId !== 0 && (
+                      <Col
+                        style={{
+                          justifyContent: "right",
+                          alignContent: "right",
+                          textAlign: "right",
+                        }}
+                      >
+                        <h6 style={{}}>שלב מקצועי מבוקש לקידום</h6>
+                        <Input
+                          // placeholder={textPlaceHolderInputs[5]}
+                          name="stageId"
+                          type="select"
+                          value={reportData.stageId}
+                          onChange={handleChange}
+                          disabled
+                        >
+                          <option defult value="">
+                            בחר
+                          </option>
+                          {currentProfessionId.stagesData.map((rl) => (
+                            <option value={rl._id}>{rl.name}</option>
+                          ))}
+                        </Input>
+                      </Col>
+                    )}
                   </Row>
                 </FormGroup>
+                {reportData.tasks?.length !== 0 && (
+                  <FormGroup>
+                    <Row>
+                      <Col
+                        style={{
+                          justifyContent: "right",
+                          alignContent: "right",
+                          marginTop: "1rem",
+                          textAlign: "right",
+                        }}
+                      >
+                        {/* TODO-add by array from aggregation */}
+                        <h6 style={{}}>ביצוע מטלות</h6>
+                        {reportData.tasks?.map((rl) => (
+                          <h6 style={{}}>{rl}</h6>
+                        ))}
+                      </Col>
+                    </Row>
+                  </FormGroup>
+                )}
+                <FormGroup>
+                  <h5 style={{}}>חווד והמלצות</h5>
+                  {/* <MDTypography variant="caption" fontWeight="medium" color="error" mt={1}>
+                    אנא מלא את שדות המלצת בוחן האוגדה או הכנס את קובץ המלצת הבוחן למערכת{" "}
+                  </MDTypography> */}
+                  {/* <Row>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>המלצת בוחן האוגדה - העלאת קובץ</h6>
+                      <Input
+                        type="file"
+                        name="recommandationFile"
+                        // multiple
+                        accept="application/pdf,
+                        image/png,
+                        image/jpeg,
+                        application/vnd.ms-powerpoint, 
+                        application/vnd.openxmlformats-officedocument.presentationml.presentation,
+                        application/msword,
+                        application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        onChange={handleFileEvent}
+                        // disabled={fileLimit}
+                      />
+
+                      <FormText color="muted">
+                        ניתן להעלאות קבצי .doc .docx .jpeg .jpg .png .pdf.
+                      </FormText>
+                    </Col>
+                  </Row> */}
+
+                  <Row>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>המלצת בוחן אוגדה </h6>
+                      <Input
+                        placeholder="המלצת בוחן אוגדה"
+                        type="textarea"
+                        name="recommandation"
+                        value={reportData.recommandation}
+                        onChange={handleChange}
+                        disabled
+                      />
+                    </Col>
+                  </Row>
+                  <Row>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>מספר אישי</h6>
+                      <Input
+                        placeholder=">מספר אישי"
+                        type="string"
+                        name="signaturePersonalnumber"
+                        value={reportData.signaturePersonalnumber}
+                        onChange={handleChange}
+                        disabled
+                      />
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>דרגה</h6>
+                      <Input
+                        placeholder="דרגה"
+                        type="string"
+                        name="signatureRank"
+                        value={reportData.signatureRank}
+                        onChange={handleChange}
+                        disabled
+                      />
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>שם מלא</h6>
+                      <Input
+                        placeholder="שם מלא "
+                        type="string"
+                        name="signatureName"
+                        value={reportData.signatureName}
+                        onChange={handleChange}
+                        disabled
+                      />
+                    </Col>
+                  </Row>
+                  {/* <Row>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>מסמכים נוספים</h6>
+                      <Input
+                        type="file"
+                        name="filesExtra"
+                        multiple
+                        accept="application/pdf,
+                        image/png,
+                        image/jpeg,
+                        application/vnd.ms-powerpoint, 
+                        application/vnd.openxmlformats-officedocument.presentationml.presentation,
+                        application/msword,
+                        application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        onChange={handleFileEvent}
+                        // disabled={fileLimit}
+                      />
+
+                      <FormText color="muted">
+                        ניתן להעלאות קבצי .doc .docx .jpeg .jpg .png .pdf.
+                      </FormText>
+                    </Col>
+                  </Row> */}
+                </FormGroup>
+                <MDBox
+                  sx={{
+                    justifyContent: "center",
+                    alignContent: "center",
+                    textAlign: "center",
+                  }}
+                  my={2}
+                >
+                  <MDTypography
+                    alignItems="center"
+                    component="h1"
+                    color="mekatnar"
+                    fontWeight="medium"
+                  >
+                    התייחסות בה"ד 20{" "}
+                  </MDTypography>
+                </MDBox>
                 <FormGroup>
                   <Row>
                     <Col
                       style={{
                         justifyContent: "right",
                         alignContent: "right",
-                        marginTop: "1rem",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>עמידה בקריטריונים</h6>
+                      <Input
+                        // placeholder={textPlaceHolderInputs[5]}
+                        name="standInCritia"
+                        type="select"
+                        value={reportData.standInCritia}
+                        onChange={handleChange}
+                        disabled={!(user.admin == 0 || user.admin == 1 || user.admin == 2)}
+                      >
+                        <option defult value="">
+                          בחר
+                        </option>
+                        <option defult value="true">
+                          עומד בקריטריונים{" "}
+                        </option>
+                        <option defult value="false">
+                          לא עומד בקריטריונים
+                        </option>
+                      </Input>
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>משימות נדרשות לקידום</h6>
+                      <Input
+                        // placeholder={textPlaceHolderInputs[5]}
+                        name="standInCritia"
+                        type="select"
+                        value={reportData.standInCritia}
+                        onChange={handleChange}
+                        disabled={!(user.admin == 0 || user.admin == 1 || user.admin == 2)}
+                      >
+                        <option defult value="">
+                          בחר
+                        </option>
+                        <option defult value="true">
+                          עומד בקריטריונים{" "}
+                        </option>
+                        <option defult value="false">
+                          לא עומד בקריטריונים
+                        </option>
+                      </Input>
+                    </Col>
+                  </Row>
+                  <Row>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
                         textAlign: "right",
                       }}
                     >
                       <h6 style={{}}>הערות</h6>
                       <Input
-                        placeholder="הערות"
+                        // placeholder={textPlaceHolderInputs[5]}
+                        name="standInCritia"
                         type="textarea"
-                        name="note"
                         value={reportData.note}
                         onChange={handleChange}
+                        disabled={!(user.admin == 0 || user.admin == 1 || user.admin == 2)}
                       />
                     </Col>
                   </Row>
                 </FormGroup>
+                <MDBox
+                  sx={{
+                    justifyContent: "center",
+                    alignContent: "center",
+                    textAlign: "center",
+                  }}
+                  my={2}
+                >
+                  <MDTypography
+                    alignItems="center"
+                    component="h1"
+                    color="mekatnar"
+                    fontWeight="medium"
+                  >
+                    ביצוע השלמה{" "}
+                  </MDTypography>
+                </MDBox>
 
                 <FormGroup>
                   <Row>
