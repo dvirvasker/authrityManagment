@@ -340,7 +340,7 @@ const requestTable = () => {
                     <Icon>add</Icon>
                   </MDButton>
                 </Grid>
-                <Grid item xs={2} md={1} xl={0.5}>
+                {/* <Grid item xs={2} md={1} xl={0.5}>
                   <MDButton
                     circular="true"
                     iconOnly="true"
@@ -349,7 +349,7 @@ const requestTable = () => {
                   >
                     <Icon>download</Icon>
                   </MDButton>
-                </Grid>
+                </Grid> */}
                 {/* </Link> */}
               </Grid>
             </MDBox>

@@ -171,6 +171,17 @@ export default function RequestForm() {
 
   const [currentMSD, setCurrentMSD] = useState("");
 
+  const [bankData, setBankData] = useState({});
+  const [pikods, setPikods] = useState([]);
+  const [ogdas, setOgdas] = useState([]);
+  const [hativas, setHativas] = useState([]);
+  const [gdods, setGdods] = useState([]);
+
+  const [chosenPikod, setChosenPikod] = useState("בחר");
+  const [chosenOgda, setChosenOgda] = useState("בחר");
+  const [chosenHativa, setChosenHativa] = useState("בחר");
+  const [chosenGdod, setChosenGdod] = useState("בחר");
+
   const [data, setData] = useState({
     requestID: "",
     fullName: `${user.firstName} ${user.lastName}`,
@@ -226,16 +237,78 @@ export default function RequestForm() {
         console.log(error);
       });
 
+    // axios
+    //   .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod`)
+    //   .then((response) => {
+    //     setGdodList(response.data);
+    //     // console.log(response.data);
+    //   })
+    //   .catch((error) => {
+    //     console.log(error);
+    //   });
+
     axios
-      .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod`)
+      .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
       .then((response) => {
-        setGdodList(response.data);
-        // console.log(response.data);
+        // console.log("מדפיס מערך פיקודים");
+        console.log(response.data.data);
+        setBankData(response.data.data);
+        setPikods(
+          Object.entries(response.data.data.Unit_bank.pikods).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
+        setOgdas(
+          Object.entries(response.data.data.Unit_bank.ogdas).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
+        setHativas(
+          Object.entries(response.data.data.Unit_bank.hativas).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
+        setGdods(
+          Object.entries(response.data.data.Unit_bank.gdods).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
       })
-      .catch((error) => {
-        console.log(error);
-      });
+      .catch((error) => {});
   }, []);
+
+  // useEffect(() => {
+  //   axios
+  //     .get(`http://localhost:5000/TowingLogApi/CarDatas`)
+  //     .then((response) => {
+  //       if (Object.keys(bankData).length === 0) return;
+  //       const toSet = response.data.map((carDataInfo) => {
+  //         const gdod = bankData.Unit_bank.gdods[carDataInfo.gdodId];
+  //         if (!gdod) return carDataInfo;
+  //         const hativa = bankData.Unit_bank.hativas[gdod.hativaId];
+  //         const ogda = bankData.Unit_bank.ogdas[hativa.ogdaId];
+  //         const pikod = bankData.Unit_bank.pikods[ogda.pikodId];
+  //         return {
+  //           ...carDataInfo,
+  //           gdodName: gdod.name,
+  //           gdodId: gdod.name,
+  //           hativaId: gdod.hativaId,
+  //           hativaName: hativa.name,
+  //           ogdaId: hativa.ogdaId,
+  //           ogdaName: ogda.name,
+  //           pikodId: ogda.pikodId,
+  //           pikodName: pikod.name,
+  //         };
+  //         // console.log(carDataInfo);
+  //       });
+  //       if (toSet && toSet.length > 0) setCarData(toSet);
+  //     })
+  //     .catch((error) => {});
+  // }, [bankData]);
 
   useEffect(() => {
     axios
@@ -479,7 +552,8 @@ export default function RequestForm() {
       ErrorReason.push("אנא הכנס פרופיל רפואי תקין");
     }
 
-    if (data.gdodId == "") {
+    // if (data.gdodId == "") {
+    if (chosenGdod == "" || chosenGdod == "בחר") {
       flag = false;
       ErrorReason.push("אנא בחר גדוד");
     }
@@ -654,7 +728,7 @@ export default function RequestForm() {
                 personalnumber: data.personalnumber,
                 medicalProfile: data.medicalProfile,
 
-                gdodId: data.gdodId,
+                gdodId: chosenGdod,
                 professionId: data.professionId.id,
                 stageId: data.stageId,
 
@@ -743,7 +817,7 @@ export default function RequestForm() {
             personalnumber: data.personalnumber,
             medicalProfile: data.medicalProfile,
 
-            gdodId: data.gdodId,
+            gdodId: chosenGdod,
             professionId: data.professionId.id,
             stageId: data.stageId,
 
@@ -817,7 +891,7 @@ export default function RequestForm() {
             personalnumber: data.personalnumber,
             medicalProfile: data.medicalProfile,
 
-            gdodId: data.gdodId,
+            gdodId: chosenGdod,
             professionId: data.professionId.id,
             stageId: data.stageId,
 
@@ -888,7 +962,7 @@ export default function RequestForm() {
         personalnumber: data.personalnumber,
         medicalProfile: data.medicalProfile,
 
-        gdodId: data.gdodId,
+        gdodId: chosenGdod,
         professionId: data.professionId.id,
         stageId: data.stageId,
 
@@ -916,7 +990,7 @@ export default function RequestForm() {
       };
       setCurrentMSD(msd);
 
-      console.log(requestData);
+      // console.log(requestData);
       axios
         .post(`http://localhost:5000/authrityManagmentAPI/Request/add`, requestData)
         .then((response) => {
@@ -929,7 +1003,7 @@ export default function RequestForm() {
           });
           // toast.success(`הטופס נשלח בהצלחה`);
           // history.push(`/signin`);
-          console.log(response.data);
+          // console.log(response.data);
         })
         .catch((error) => {
           console.log(error);
@@ -1057,6 +1131,10 @@ export default function RequestForm() {
     </Dialog>
   );
 
+  const filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
+  const filteredHativas = hativas.filter((hativa) => hativa.ogdaId === chosenOgda);
+  const filteredGdods = gdods.filter((gdod) => gdod.hativaId === chosenHativa);
+
   const requestForm = () => (
     <Container className="" dir="rtl">
       <Row className="justify-content-center">
@@ -1138,76 +1216,98 @@ export default function RequestForm() {
                 </FormGroup>
                 <FormGroup>
                   <Row>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>פיקוד</h6>
-                      <Input
-                        // placeholder={textPlaceHolderInputs[5]}
-                        name="gdodId"
-                        type="select"
-                        value={data.gdodId}
-                        onChange={handleChange}
-                      >
-                        <option defult value="">
-                          בחר
-                        </option>
-                        {gdodList.map((rl) => (
-                          <option value={rl._id}>{rl.name}</option>
-                        ))}
-                      </Input>
+                    <Col>
+                      <FormGroup>
+                        <h6>פיקוד</h6>
+                        <Input
+                          placeholder="פיקוד"
+                          type="select"
+                          name="pikod"
+                          value={chosenPikod}
+                          onChange={(evt) => {
+                            setChosenPikod(evt.target.value);
+                          }}
+                          disabled={chosenOgda !== "בחר"}
+                        >
+                          <option value="בחר">בחר</option>
+                          {pikods.map((pikod) => (
+                            <>
+                              <option value={pikod.id}>{pikod.name}</option>
+                            </>
+                          ))}
+                        </Input>
+                      </FormGroup>
                     </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>אוגדה</h6>
-                      <Input
-                        // placeholder={textPlaceHolderInputs[5]}
-                        name="gdodId"
-                        type="select"
-                        value={data.gdodId}
-                        onChange={handleChange}
-                      >
-                        <option defult value="">
-                          בחר
-                        </option>
-                        {gdodList.map((rl) => (
-                          <option value={rl._id}>{rl.name}</option>
-                        ))}
-                      </Input>
+
+                    <Col>
+                      <FormGroup>
+                        <h6>אוגדה</h6>
+                        <Input
+                          placeholder="אוגדה"
+                          type="select"
+                          name="ogda"
+                          value={chosenOgda}
+                          onChange={(evt) => {
+                            setChosenOgda(evt.target.value);
+                          }}
+                          disabled={chosenHativa !== "בחר" || chosenPikod === "בחר"}
+                        >
+                          <option value="בחר">בחר</option>
+                          {filteredOgdas.map((ogda) => (
+                            <>
+                              <option value={ogda.id}>{ogda.name}</option>
+                            </>
+                          ))}
+                        </Input>
+                      </FormGroup>
                     </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>חטיבה</h6>
-                      <Input
-                        // placeholder={textPlaceHolderInputs[5]}
-                        name="gdodId"
-                        type="select"
-                        value={data.gdodId}
-                        onChange={handleChange}
-                      >
-                        <option defult value="">
-                          בחר
-                        </option>
-                        {gdodList.map((rl) => (
-                          <option value={rl._id}>{rl.name}</option>
-                        ))}
-                      </Input>
+
+                    <Col>
+                      <FormGroup>
+                        <h6>חטיבה</h6>
+                        <Input
+                          placeholder="חטיבה"
+                          type="select"
+                          name="hativa"
+                          value={chosenHativa}
+                          onChange={(evt) => {
+                            setChosenHativa(evt.target.value);
+                          }}
+                          disabled={chosenGdod !== "בחר" || chosenOgda === "בחר"}
+                        >
+                          <option value="בחר">בחר</option>
+                          {filteredHativas.map((hativa) => (
+                            <>
+                              <option value={hativa.id}>{hativa.name}</option>
+                            </>
+                          ))}
+                        </Input>
+                      </FormGroup>
                     </Col>
-                    <Col
+
+                    <Col>
+                      <FormGroup>
+                        <h6>גדוד</h6>
+                        <Input
+                          placeholder="גדוד"
+                          type="select"
+                          name="gdod"
+                          value={chosenGdod}
+                          onChange={(evt) => {
+                            setChosenGdod(evt.target.value);
+                          }}
+                          disabled={chosenHativa === "בחר"}
+                        >
+                          <option value="בחר">בחר</option>
+                          {filteredGdods.map((gdod) => (
+                            <>
+                              <option value={gdod.id}>{gdod.name}</option>
+                            </>
+                          ))}
+                        </Input>
+                      </FormGroup>
+                    </Col>
+                    {/* <Col
                       style={{
                         justifyContent: "right",
                         alignContent: "right",
@@ -1229,7 +1329,7 @@ export default function RequestForm() {
                           <option value={rl._id}>{rl.name}</option>
                         ))}
                       </Input>
-                    </Col>
+                    </Col> */}
                   </Row>
                 </FormGroup>
                 <FormGroup>

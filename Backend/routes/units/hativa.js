@@ -1,33 +1,14 @@
-const express = require("express");
-const router = express.Router();
+const mongoose = require('mongoose');
+const {ObjectId} = mongoose.Schema
 
-const {
-  findHativaByIdG,
-  findAll,
-  findHativaByIdP,
-  hativasByOgdaId,
-  createHativa,
-  updateHativa,
-  removeHativa,
-  updateOgda,
-} = require("../../controllers/units/hativa");
 
-// find spec tipul
-router.get("/hativa/:id", findHativaByIdG);
-router.get("/hativa", findAll);
-router.post("/hativa/hativaById", findHativaByIdP);
-router.post("/hativa/hativasbyogdaid", hativasByOgdaId);
+const hativaSchema = new mongoose.Schema({
+    _id:{type:String},
+    name:{type:String},
+    ogda:{type:String},
+    index:{type:Number},
+});
 
-//add hativa
-router.post("/hativa/add", createHativa);
+const Hativa = mongoose.model('Hativa', hativaSchema);
 
-//updates
-router.put("/hativa/update/:id", updateHativa);
-router.post("/hativa/updateogda", updateOgda);
-
-//delete hativa
-router.delete("/hativa/remove/:id", removeHativa);
-
-// router.post("/hativa/updategdods", updategdods);
-
-module.exports = router;
+module.exports = Hativa;

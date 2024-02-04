@@ -87,7 +87,7 @@ import EditUser from "layouts/authentication/editUser/editUser";
 // import AboutPage from "views/aboutpage/AboutPage";
 
 export default function App() {
-  const brandName = 'תפ"י';
+  const brandName = 'מערכת ניהול הסמכות לבה"ד 20';
 
   const params = useParams();
 

@@ -1,31 +1,16 @@
-const express = require("express");
-const router = express.Router();
+const mongoose = require('mongoose');
+const {ObjectId} = mongoose.Schema
 
-const {
-  findGdodByIdG,
-  findAll,
-  findGdodByIdP,
-  gdodsByHativaId,
-  createGdod,
-  updateGdod,
-  updatehativa,
-  removeGdod,
-} = require("../../controllers/units/gdod");
 
-// find spec
-router.get("/gdod/:id", findGdodByIdG);
-router.get("/gdod", findAll);
-router.post("/gdod/findGdodById", findGdodByIdP);
-router.post("/gdod/gdodsByHativaId", gdodsByHativaId);
+const gdodSchema = new mongoose.Schema({
+    _id:{type:String},
+    name:{type:String},
+    hativa:{type:String},
+    index:{type:Number},
+    sadir:{type:String},
+});
 
-//add
-router.post("/gdod/add", createGdod);
+const Gdod = mongoose.model('Gdod', gdodSchema);
 
-//update
-router.put("/gdod/update/:id", updateGdod);
-router.post("/gdod/update/updateHativa", updatehativa);
+module.exports = Gdod;
 
-//delete
-router.delete("/gdod/remove/:id", removeGdod);
-
-module.exports = router;

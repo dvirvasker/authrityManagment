@@ -1,32 +1,14 @@
-const express = require("express");
-const router = express.Router();
+const mongoose = require('mongoose');
+const {ObjectId} = mongoose.Schema
 
-const {
-  findOgdaByIdG,
-  findAll,
-  findOgdaByIdP,
-  ogdotByPikodId,
-  createOgda,
-  updateOgda,
-  updatePikod,
-  removeOgda,
-} = require("../../controllers/units/ogda");
 
-// find spec tipul
-router.get("/ogda/:id", findOgdaByIdG);
-router.get("/ogda", findAll);
-router.post("/ogda/findOgdaById", findOgdaByIdP);
-router.post("/ogda/ogdotByPikodId", ogdotByPikodId);
+const ogdaSchema = new mongoose.Schema({
+    _id:{type:String},
+    name:{type:String},
+    pikod:{type:String},
+    index:{type:Number},
+});
 
-//add pikod
-router.post("/ogda/add", createOgda);
+const Ogda = mongoose.model('Ogda', ogdaSchema);
 
-//update pikod
-router.put("/ogda/update/:id", updateOgda);
-router.post("/ogda/update/updatePikod", updatePikod);
-
-//delete pikod
-router.delete("/ogda/remove/:id", removeOgda);
-
-// router.post("/ogda/updatehativas", updatehativas);
-module.exports = router;
+module.exports = Ogda;

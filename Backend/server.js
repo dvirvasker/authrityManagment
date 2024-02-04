@@ -55,17 +55,17 @@ const userRoutes = require("./routes/authentication/users");
 app.use("/authrityManagmentAPI", authRoutes);
 app.use("/authrityManagmentAPI", userRoutes);
 
-const Pikod = require("./routes/units/pikod");
-app.use("/authrityManagmentAPI/Pikod", Pikod);
+// const Pikod = require("./routes/units/pikod");
+// app.use("/authrityManagmentAPI/Pikod", Pikod);
 
-const Ogda = require("./routes/units/ogda");
-app.use("/authrityManagmentAPI/Ogda", Ogda);
+// const Ogda = require("./routes/units/ogda");
+// app.use("/authrityManagmentAPI/Ogda", Ogda);
 
-const Hativa = require("./routes/units/hativa");
-app.use("/authrityManagmentAPI/Hativa", Hativa);
+// const Hativa = require("./routes/units/hativa");
+// app.use("/authrityManagmentAPI/Hativa", Hativa);
 
-const Gdod = require("./routes/units/gdod");
-app.use("/authrityManagmentAPI/Gdod", Gdod);
+// const Gdod = require("./routes/units/gdod");
+// app.use("/authrityManagmentAPI/Gdod", Gdod);
 
 const Profession = require("./routes/professions/professions");
 app.use("/authrityManagmentAPI/Profession", Profession);
@@ -83,6 +83,48 @@ app.use("/authrityManagmentAPI/Request", Request);
 // upload files
 const fileuploaderRoutes = require("./routes/fileuploader/fileuploader");
 app.use("/authrityManagmentAPI", fileuploaderRoutes);
+
+const Gdod = require("./models/units/gdod");
+const Hativa = require("./models/units/hativa");
+const Ogda = require("./models/units/ogda");
+const Pikod = require("./models/units/pikod");
+
+const Magad = require("./models/magads/magad");
+const Magadal = require("./models/magads/magadal");
+const Makat = require("./models/magads/makat");
+const Mkabaz = require("./models/magads/mkabaz");
+
+const { getMagadTree } = require("./on_run_req/getMagadal");
+const { getUnitTree } = require("./on_run_req/getUnitTree");
+
+let Magadal_bank = {};
+let Unit_bank = {};
+const getMagadal_bank = async () => {
+  const res = await getMagadTree();
+  // console.log(res);
+  return res;
+};
+
+const getUnit_bank = async () => {
+  const res = await getUnitTree();
+  // console.log(res);
+  return res;
+};
+
+async function getBanks() {
+  [Magadal_bank, Unit_bank] = await Promise.all([
+    getMagadal_bank(),
+    getUnit_bank(),
+  ]);
+}
+getBanks().then(() => {
+  console.log(Magadal_bank);
+  console.log(Unit_bank);
+});
+
+app.get("/authrityManagmentAPI/get_banks", async (req, res) => {
+  res.json({ data: { Unit_bank, Magadal_bank } });
+});
 
 //! ----------------- nodemailer --------------------
 // app.use(express.static(path.join(__dirname, "./public")));
