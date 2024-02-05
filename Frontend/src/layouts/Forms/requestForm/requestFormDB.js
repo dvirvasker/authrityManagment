@@ -51,6 +51,8 @@ import Footer from "examples/Footer";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 
+import FileDownload from "js-file-download";
+
 // import CasualtiesFamilyTable from "layouts/tables/casualtiesFamilyTable";
 
 import axios from "axios";
@@ -144,6 +146,11 @@ export default function RequestFormDB() {
   const [chosenOgda, setChosenOgda] = useState("בחר");
   const [chosenHativa, setChosenHativa] = useState("בחר");
   const [chosenGdod, setChosenGdod] = useState("בחר");
+
+  const [showFileRecomendation, setShowFileRecomendation] = useState(false);
+  const [showFileExtra, setShowFileExtra] = useState(false);
+  const [recomendationfilesFromDB, setRecomendationFilesFromDB] = useState([]);
+  const [extraFilesFromDB, setExtraFilesFromDB] = useState([]);
 
   const [requiredTasksArray, setRequiredTasksArray] = useState(["מבחן מעשי", "מבחן עיוני"]);
   const [temptasks, settemptasks] = useState({});
@@ -258,6 +265,71 @@ export default function RequestFormDB() {
         console.log(error);
       });
   }, [bankData]);
+
+  const getFilesRecomendation = () => {
+    if (
+      !(
+        reportData.recommandationFileId == null ||
+        reportData.recommandationFileId == "" ||
+        reportData.recommandationFileId == undefined
+      )
+    ) {
+      axios
+        .get(
+          `http://localhost:5000/authrityManagmentAPI/getMultipleFiles/${reportData.recommandationFileId}`
+        )
+        .then((response) => {
+          setRecomendationFilesFromDB(response.data.files);
+          console.log(response.data);
+          console.log(`files: ${response.data}`);
+          setShowFileRecomendation(true);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+  };
+
+  const getFilesExtra = () => {
+    if (reportData.files.length > 0) {
+      reportData.files.forEach((fileId) => {
+        axios
+          .get(`http://localhost:5000/authrityManagmentAPI/getMultipleFiles/${fileId}`)
+          .then((response) => {
+            setExtraFilesFromDB(response.data.files);
+            console.log(`files: ${response.data}`);
+            setShowFileExtra(true);
+          })
+          .catch((err) => {
+            console.log(err);
+          });
+      });
+    }
+  };
+
+  function openFileANewWindows(filePath, fileName) {
+    // const fileURL = window.URL.createObjectURL(new Blob([response.data]));
+    // const fileLink = document.createElement('a');
+    // fileLink.href = fileURL;
+    // const fileName = response.headers['content-disposition'].substring(22, 52);
+    // fileLink.setAttribute('download', fileName);
+    // fileLink.setAttribute('target', '_blank');
+    // document.body.appendChild(fileLink);
+    // fileLink.click();
+    // fileLink.remove();
+
+    // e.preventDefault();
+    const urlPath = filePath;
+    const newUrlPath = urlPath.slice(8);
+    // console.log(`Frontend ${newUrlPath}`);
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/downloadPDFFile/${newUrlPath}`, {
+        responseType: "blob",
+      })
+      .then((res) => {
+        FileDownload(res.data, fileName);
+      });
+  }
 
   function handleChange(evt) {
     const { value } = evt.target;
@@ -1026,39 +1098,54 @@ export default function RequestFormDB() {
                 )}
                 <FormGroup>
                   <h5 style={{}}>חווד והמלצות</h5>
-                  {/* <MDTypography variant="caption" fontWeight="medium" color="error" mt={1}>
-                    אנא מלא את שדות המלצת בוחן האוגדה או הכנס את קובץ המלצת הבוחן למערכת{" "}
-                  </MDTypography> */}
-                  {/* <Row>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>המלצת בוחן האוגדה - העלאת קובץ</h6>
-                      <Input
-                        type="file"
-                        name="recommandationFile"
-                        // multiple
-                        accept="application/pdf,
-                        image/png,
-                        image/jpeg,
-                        application/vnd.ms-powerpoint, 
-                        application/vnd.openxmlformats-officedocument.presentationml.presentation,
-                        application/msword,
-                        application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                        onChange={handleFileEvent}
-                        // disabled={fileLimit}
-                      />
-
-                      <FormText color="muted">
-                        ניתן להעלאות קבצי .doc .docx .jpeg .jpg .png .pdf.
+                  <FormGroup>
+                    {showFileRecomendation === false ? (
+                      <MDButton color="mekatnar" variant="outlined" onClick={getFilesRecomendation}>
+                        {reportData.recommandationFileId != ""
+                          ? "לחץ לפתיחה"
+                          : "אין קבצי חווד להורדה"}{" "}
+                      </MDButton>
+                    ) : (
+                      <FormText variant="body2" color="mekatnar">
+                        לחץ כדי להוריד
                       </FormText>
-                    </Col>
-                  </Row> */}
-
+                    )}
+                    {recomendationfilesFromDB &&
+                      recomendationfilesFromDB.map((file, index) => (
+                        <FormGroup>
+                          <MDBox
+                            bgColor="light"
+                            borderRadius="lg"
+                            opacity={5}
+                            shadow="lg"
+                            variant="contained"
+                            p={1}
+                          >
+                            <MDAlert color="mekatnar">
+                              <MDButton
+                                dir="ltr"
+                                iconOnly
+                                variant="text"
+                                onClick={() => openFileANewWindows(file.filePath, file.fileName)}
+                              >
+                                <Icon fontSize="small">download</Icon>&nbsp;
+                              </MDButton>
+                              <MDBox color="light">
+                                {/* <MDTypography variant="h6" color="light">{index}</MDTypography> */}
+                                <MDTypography variant="h6" color="white">
+                                  {file.fileName}
+                                </MDTypography>
+                                <MDTypography variant="body2" color="white">
+                                  {file.fileSize}
+                                </MDTypography>
+                              </MDBox>
+                            </MDAlert>
+                          </MDBox>
+                        </FormGroup>
+                      ))}
+                  </FormGroup>
+                </FormGroup>
+                <FormGroup>
                   <Row>
                     <Col
                       style={{
@@ -1131,35 +1218,64 @@ export default function RequestFormDB() {
                       />
                     </Col>
                   </Row>
-                  {/* <Row>
+                  <Row>
                     <Col
                       style={{
                         justifyContent: "right",
                         alignContent: "right",
                         textAlign: "right",
+                        marginTop: "1rem",
                       }}
                     >
                       <h6 style={{}}>מסמכים נוספים</h6>
-                      <Input
-                        type="file"
-                        name="filesExtra"
-                        multiple
-                        accept="application/pdf,
-                        image/png,
-                        image/jpeg,
-                        application/vnd.ms-powerpoint, 
-                        application/vnd.openxmlformats-officedocument.presentationml.presentation,
-                        application/msword,
-                        application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                        onChange={handleFileEvent}
-                        // disabled={fileLimit}
-                      />
-
-                      <FormText color="muted">
-                        ניתן להעלאות קבצי .doc .docx .jpeg .jpg .png .pdf.
-                      </FormText>
+                      <FormGroup>
+                        {showFileExtra === false ? (
+                          <MDButton color="mekatnar" variant="outlined" onClick={getFilesExtra}>
+                            {reportData.files?.length != 0 ? "לחץ לפתיחה" : "אין קבצי חווד להורדה"}{" "}
+                          </MDButton>
+                        ) : (
+                          <FormText variant="body2" color="mekatnar">
+                            לחץ כדי להוריד
+                          </FormText>
+                        )}
+                        {extraFilesFromDB &&
+                          extraFilesFromDB.map((file, index) => (
+                            <FormGroup>
+                              <MDBox
+                                bgColor="light"
+                                borderRadius="lg"
+                                opacity={5}
+                                shadow="lg"
+                                variant="contained"
+                                p={1}
+                              >
+                                <MDAlert color="mekatnar">
+                                  <MDButton
+                                    dir="ltr"
+                                    iconOnly
+                                    variant="text"
+                                    onClick={() =>
+                                      openFileANewWindows(file.filePath, file.fileName)
+                                    }
+                                  >
+                                    <Icon fontSize="small">download</Icon>&nbsp;
+                                  </MDButton>
+                                  <MDBox color="light">
+                                    {/* <MDTypography variant="h6" color="light">{index}</MDTypography> */}
+                                    <MDTypography variant="h6" color="white">
+                                      {file.fileName}
+                                    </MDTypography>
+                                    <MDTypography variant="body2" color="white">
+                                      {file.fileSize}
+                                    </MDTypography>
+                                  </MDBox>
+                                </MDAlert>
+                              </MDBox>
+                            </FormGroup>
+                          ))}
+                      </FormGroup>
                     </Col>
-                  </Row> */}
+                  </Row>
                 </FormGroup>
                 <MDBox
                   sx={{

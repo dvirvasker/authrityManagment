@@ -298,29 +298,29 @@ const requestTable = () => {
     window.location.reload();
   }
 
-  function handleChange(evt) {
-    const { value } = evt.target;
-    console.log(evt.target.value);
-    setpikods({ ...pikods, [evt.target.name]: evt.target.value });
-  }
+  // function handleChange(evt) {
+  //   const { value } = evt.target;
+  //   console.log(evt.target.value);
+  //   setpikods({ ...pikods, [evt.target.name]: evt.target.value });
+  // }
 
-  function handleChange2(evt) {
-    const { value } = evt.target;
-    console.log(evt.target.value);
-    setogda({ ...ogda, [evt.target.name]: evt.target.value });
-  }
+  // function handleChange2(evt) {
+  //   const { value } = evt.target;
+  //   console.log(evt.target.value);
+  //   setogda({ ...ogda, [evt.target.name]: evt.target.value });
+  // }
 
-  function handleChange3(evt) {
-    const { value } = evt.target;
-    console.log(evt.target.value);
-    sethativa({ ...hativa, [evt.target.name]: evt.target.value });
-  }
+  // function handleChange3(evt) {
+  //   const { value } = evt.target;
+  //   console.log(evt.target.value);
+  //   sethativa({ ...hativa, [evt.target.name]: evt.target.value });
+  // }
 
-  function handleChange4(evt) {
-    const { value } = evt.target;
-    console.log(evt.target.value);
-    setgdod({ ...gdod, [evt.target.name]: evt.target.value });
-  }
+  // function handleChange4(evt) {
+  //   const { value } = evt.target;
+  //   console.log(evt.target.value);
+  //   setgdod({ ...gdod, [evt.target.name]: evt.target.value });
+  // }
 
   function handleChange5(evt) {
     const { value } = evt.target;
@@ -330,7 +330,7 @@ const requestTable = () => {
 
   function handleChange6(evt) {
     const { value } = evt.target;
-    console.log(evt.target.value);
+    // console.log(evt.target.value);
     setstatusre({ ...statusre, [evt.target.name]: evt.target.value });
   }
   const filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
@@ -395,7 +395,7 @@ const requestTable = () => {
                     name="pikod"
                     value={chosenPikod}
                     onChange={(evt) => {
-                      console.log(evt.target.value);
+                      // console.log(evt.target.value);
                       setChosenPikod(evt.target.value);
                     }}
                     disabled={chosenOgda !== "בחר"}
@@ -504,7 +504,7 @@ const requestTable = () => {
                     value={professions.id}
                     selectOnFocus
                     onChange={(event, newValue) => {
-                      console.log(newValue);
+                      // console.log(newValue);
                       settyprofessions({ ...professions, professions: newValue });
                     }} // sx={{ width: 300 }}
                     renderInput={(params) => <TextField {...params} label="בחר" />}
