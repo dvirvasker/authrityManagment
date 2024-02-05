@@ -315,9 +315,9 @@ export default function RequestForm() {
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/Request/getAllRequestID`)
       .then(async (response) => {
-        console.log(response.data);
+        // console.log(response.data);
         [...msdArray, ...response.data];
-        console.log(msdArray);
+        // console.log(msdArray);
       })
       .catch((error) => {
         console.error(error);
@@ -325,7 +325,7 @@ export default function RequestForm() {
   }, []);
 
   const makemsd = (length) => {
-    console.log(msdArray);
+    // console.log(msdArray);
     let result = "";
     // const characters =
     //   "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz0123456789";
@@ -370,6 +370,7 @@ export default function RequestForm() {
           const newfield = {
             nameFile: `${filePush.name}`,
           };
+          // console.log(uploaded);
 
           // setPropPrint([
           //   {
@@ -405,6 +406,7 @@ export default function RequestForm() {
           return false;
         }
       }
+      console;
       return setRecommandationFile(uploaded);
     });
     if (!limitExceeded) setRecommandationFile(uploaded);
@@ -414,8 +416,9 @@ export default function RequestForm() {
     let flag = true;
     const ErrorReason = [];
     let limitExceeded = false;
-    uploadFiles.some((filePush, index) => {
+    uploadFiles.forEach((filePush, index) => {
       if (uploaded.findIndex((f) => f.name === filePush.name) === -1) {
+        // console.log(filePush);
         if (
           filePush.type === "application/pdf" ||
           filePush.type === "image/jpeg" ||
@@ -433,6 +436,7 @@ export default function RequestForm() {
           const newfield = {
             nameFile: `${filePush.name}`,
           };
+          // console.log(uploaded);
 
           // setPropPrint([
           //   {
@@ -476,6 +480,8 @@ export default function RequestForm() {
   const handleFileEvent = (e) => {
     e.preventDefault();
     const chosenFiles = Array.prototype.slice.call(e.target.files);
+    // console.log(chosenFiles);
+    // console.log(e.target.name == "recommandationFile");
     if (e.target.name == "recommandationFile") {
       handleUploadFiles(chosenFiles);
     } else {
@@ -583,37 +589,44 @@ export default function RequestForm() {
       flag = false;
       ErrorReason.push("אנא בחר מטלה אחת לפחות");
     }
-
+    console.log(recommandationFile.length);
     if (
       !(
         data.signatureName != "" &&
         data.signaturePersonalnumber != "" &&
         data.signatureRank != "" &&
         data.recommandation != ""
-      ) ||
-      data.recommandationFileId != null
+      ) &&
+      recommandationFile.length == 0
     ) {
-      if (
-        !(
-          data.signatureName != "" &&
-          data.signaturePersonalnumber != "" &&
-          data.signatureRank != "" &&
-          data.recommandation != ""
-        ) &&
-        (data.signaturePersonalnumber == "" ||
-          data.signaturePersonalnumber.length != 8 ||
-          !(
-            c.toLowerCase() === "s" ||
-            c.toLowerCase() === "c" ||
-            c.toLowerCase() === "o" ||
-            c.toLowerCase() === "m"
-          ))
-      ) {
-        flag = false;
-        ErrorReason.push("אנא הכנס מספר אישי תקין");
-      }
+      flag = false;
+      ErrorReason.push("(על ידי מילוי השדות או העלאת קובץ) אנא השלם את פרטי החווד והמלצות");
+    }
+
+    if (
+      recommandationFile.length == 0 &&
+      (data.signatureName == "" ||
+        data.signaturePersonalnumber == "" ||
+        data.signatureRank == "" ||
+        data.recommandation == "")
+    ) {
       flag = false;
       ErrorReason.push("אנא השלם את פרטי החווד והמלצות");
+    }
+
+    if (
+      recommandationFile.length == 0 &&
+      (data.signaturePersonalnumber == "" ||
+        data.signaturePersonalnumber.length != 8 ||
+        !(
+          c.toLowerCase() === "s" ||
+          c.toLowerCase() === "c" ||
+          c.toLowerCase() === "o" ||
+          c.toLowerCase() === "m"
+        ))
+    ) {
+      flag = false;
+      ErrorReason.push("אנא הכנסת את המספר האישי באופן תקין בשדות פרטי החווד והמלצות");
     }
 
     if (flag !== true) {
