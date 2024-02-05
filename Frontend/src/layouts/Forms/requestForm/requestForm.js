@@ -159,6 +159,7 @@ export default function RequestForm() {
   // }
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const [fileLimit, setFileLimit] = useState(false);
+
   const [recommandationFile, setRecommandationFile] = useState([]);
   const [files, setFiles] = useState([]);
 
@@ -475,7 +476,7 @@ export default function RequestForm() {
   const handleFileEvent = (e) => {
     e.preventDefault();
     const chosenFiles = Array.prototype.slice.call(e.target.files);
-    if (e.target.name === "recommandationFile") {
+    if (e.target.name == "recommandationFile") {
       handleUploadFiles(chosenFiles);
     } else {
       handleUploadFilesMulti(chosenFiles);
@@ -704,7 +705,7 @@ export default function RequestForm() {
     });
     const formRecommandationFilesData = new FormData();
     Object.keys(recommandationFile).forEach((key) => {
-      formRecommandationFilesData.append("recommandationFile", recommandationFile[key]);
+      formRecommandationFilesData.append("files", recommandationFile[key]);
     });
     const formFilesData = new FormData();
     Object.keys(files).forEach((key) => {
