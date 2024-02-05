@@ -254,7 +254,7 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
             r.pikodId = ogdaT.pikodId;
             const pikodT = bankData.Unit_bank.pikods[r.pikodId];
             r.pikodName = pikodT.name;
-            console.log(r);
+            // console.log(r);
           });
           setRequestDB(response.data);
           setOriginaldata(response.data);
