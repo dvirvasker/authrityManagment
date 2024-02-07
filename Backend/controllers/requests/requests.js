@@ -256,7 +256,7 @@ exports.getDashboardData = (req, res) => {
   const professionId = req.body.professionId; //string
 
   const todaysDate = new Date();
-
+  console.log(req.body);
   let pipeline = [];
 
   if (!(gdodId == undefined || gdodId.length === 0)) {
@@ -294,7 +294,7 @@ exports.getDashboardData = (req, res) => {
         tempAllRequest: {
           $cond: {
             if: {
-              $in: ["$status", ["50"]],
+              $in: ["$status", status],
             },
             then: 1,
             else: 0,
