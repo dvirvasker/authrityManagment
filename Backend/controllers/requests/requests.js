@@ -245,6 +245,198 @@ exports.getRequestFullDataByFrame = (req, res) => {
     .catch((err) => res.status(400).json("Error: " + err));
 };
 
+exports.getDashboardData = (req, res) => {
+  // const pikodId = req.body.pikodId;
+  // const ogdaId = req.body.ogdaId;
+  // const hativaId =req.body.hativaId;
+  const gdodId = req.body.gdodId; //array
+
+  const status = req.body.status; //array
+
+  const professionId = req.body.professionId; //string
+
+  const todaysDate = new Date();
+
+  let pipeline = [];
+
+  if (!(gdodId == undefined || gdodId.length === 0)) {
+    console.log("Enterd to the gdodId filter");
+    pipeline.push({
+      $match: {
+        gdodId: { $in: gdodId },
+      },
+    });
+  }
+
+  if (!(professionId == undefined || professionId == "")) {
+    console.log("Enterd to the professionId filter");
+    pipeline.push({
+      $match: {
+        professionId: professionId,
+      },
+    });
+  }
+
+  if (!(status == undefined || status.length === 0)) {
+    console.log("Enterd to the status filter");
+    pipeline.push({
+      $match: {
+        status: { $in: status },
+      },
+    });
+  }
+
+  //! --------------DATA AFTER ALL FILTERS----------------------
+  console.log("--------------DATA AFTER ALL FILTERS----------------------");
+  pipeline.push(
+    {
+      $addFields: {
+        tempAllRequest: {
+          $cond: {
+            if: {
+              $in: ["$status", ["50"]],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempAllCreatedRequestToday: {
+          $cond: {
+            if: {
+              $eq: [
+                {
+                  $dateToString: {
+                    format: "%Y-%m-%d",
+                    date: "$createdAt",
+                  },
+                }, // Convert date to string format
+                {
+                  $dateToString: {
+                    format: "%Y-%m-%d",
+                    date: todaysDate,
+                  },
+                }, // Convert given date to string format
+              ],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempAllOpenRequest: {
+          $cond: {
+            if: {
+              $in: ["$status", ["25", "50", "75"]],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempStatus25: {
+          $cond: {
+            if: {
+              $eq: ["$status", "25"],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempStatus50: {
+          $cond: {
+            if: {
+              $eq: ["$status", "50"],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempStatus75: {
+          $cond: {
+            if: {
+              $eq: ["$status", "75"],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempStatus100: {
+          $cond: {
+            if: {
+              $eq: ["$status", "100"],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempStatus888: {
+          $cond: {
+            if: {
+              $eq: ["$status", "888"],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempStatus999: {
+          $cond: {
+            if: {
+              $eq: ["$status", "999"],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+      },
+    },
+    {
+      $group: {
+        _id: null,
+        numOfAllRequest: {
+          $sum: "$tempAllRequest",
+        },
+        numOfAllOpenRequest: {
+          $sum: "$tempAllOpenRequest",
+        },
+        numOfAllCreatedRequestToday: {
+          $sum: "$tempAllCreatedRequestToday",
+        },
+        numOfStatus25: {
+          $sum: "$tempStatus25",
+        },
+        numOfStatus50: {
+          $sum: "$tempStatus50",
+        },
+        numOfStatus75: {
+          $sum: "$tempStatus75",
+        },
+        numOfStatus100: {
+          $sum: "$tempStatus100",
+        },
+        numOfStatus888: {
+          $sum: "$tempStatus888",
+        },
+        numOfStatus999: {
+          $sum: "$tempStatus999",
+        },
+      },
+    }
+  );
+  Request.aggregate(pipeline)
+    .then((cf) => {
+      console.log(cf);
+      // // console.log(chart);
+      // const final = chart.map((val) =>
+      // 	val.items.map((item) => {
+      // 		// console.log(item);
+      // 		return item;
+      // 	})
+      // ); //? disconcerting the item we grouped so we only get it as an a pure array
+      // console.log(final);
+      // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
+      res.json(cf); //? removing all unnecessary arrays from the original array
+    })
+    .catch((err) => res.status(400).json("Error: " + err));
+};
+
 exports.create = (req, res) => {
   const requestID = req.body.requestID;
   const fullName = req.body.fullName;

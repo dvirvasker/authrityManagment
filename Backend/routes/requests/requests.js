@@ -11,6 +11,7 @@ const {
   getRequestFullData,
   getRequestFullDataID,
   getRequestFullDataByFrame,
+  getDashboardData,
 } = require("../../controllers/requests/requests");
 
 //add pikod
@@ -20,6 +21,7 @@ router.put("/update/:id", update);
 //delete pikod
 router.delete("/remove/:id", remove);
 
+router.post("/getDashboardData", getDashboardData);
 router.get("/getAllRequestID", getAllRequestID);
 router.get("/getRequestFullData", getRequestFullData);
 router.get("/getRequestFullDataByFrame/:id", getRequestFullDataByFrame);

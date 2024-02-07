@@ -20,29 +20,29 @@ Coded by www.creative-tim.com
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 */
 /* eslint-disable no-unused-vars */
-import React, { useEffect, useState } from "react";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
+import React, { useEffect, useState } from "react";
 
 // @mui material components
-import Grid from "@mui/material/Grid";
-import Card from "@mui/material/Card";
-import Icon from "@mui/material/Icon";
-import TextField from "@mui/material/TextField";
-import MenuItem from "@mui/material/MenuItem";
-import Tooltip from "@mui/material/Tooltip";
 import { Autocomplete, Box, Button, Dialog, DialogContent } from "@mui/material";
+import Card from "@mui/material/Card";
+import Grid from "@mui/material/Grid";
+import Icon from "@mui/material/Icon";
+import MenuItem from "@mui/material/MenuItem";
+import TextField from "@mui/material/TextField";
+import Tooltip from "@mui/material/Tooltip";
 import { setMiniSidenav, setOpenConfigurator, useMaterialUIController } from "context";
 
 // Material Dashboard 2 React components
 import MDBox from "components/MDBox";
 
 // Material Dashboard 2 React example components
-import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
-import DashboardNavbar from "examples/Navbars/DashboardNavbar";
-import Footer from "examples/Footer";
+import MDButton from "components/MDButton";
 import DefaultInfoCard from "examples/Cards/InfoCards/DefaultInfoCard";
 import PieChart from "examples/Charts/PieChart";
-import MDButton from "components/MDButton";
+import Footer from "examples/Footer";
+import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
+import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 
 // Dashboard components
 import VerticalBarChart from "examples/Charts/BarCharts/VerticalBarChart";
@@ -381,7 +381,7 @@ function Dashboard() {
   // console.log(data.statuses);
   const dashboard = () => (
     <>
-      <Box
+      <MDBox
         sx={{
           display: "flex",
           justifyContent: "space-between",
@@ -405,11 +405,11 @@ function Dashboard() {
         >
           סינון
         </MDButton>
-      </Box>
+      </MDBox>
 
       {filterOpen && (
         <MDBox py={3}>
-          <Row>
+          {/* <Row>
             <Col>
               <MDBox
                 color="black"
@@ -455,7 +455,7 @@ function Dashboard() {
                 </Row>
               </MDBox>
             </Col>
-          </Row>
+          </Row> */}
 
           <Row>
             <Col>
@@ -593,6 +593,34 @@ function Dashboard() {
                 }} // sx={{ width: 300 }}
                 renderInput={(params) => <TextField {...params} label="בחר" />}
               />
+            </Col>
+          </Row>
+          <Row>
+            <Col
+              style={{
+                justifyContent: "left",
+                alignContent: "left",
+                textAlign: "left",
+                marginTop: "1rem",
+              }}
+            >
+              <MDButton
+                color="mekatnar"
+                variant="gradient"
+                onClick={() => window.alert("הסינון התבצע בהצלחה")}
+                sx={{
+                  marginBottom: 2,
+                }}
+                // onClick={() => {
+                //   // setIsInfoPressed(true);
+                //   // setpressedID(hozla._id);
+                // }}
+                // circular="true"
+                size="medium"
+                startIcon={<Icon>search</Icon>}
+              >
+                החל סינון{" "}
+              </MDButton>
             </Col>
           </Row>
         </MDBox>
