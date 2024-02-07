@@ -592,43 +592,42 @@ export default function RequestFormDB() {
     axios
       .put(`http://localhost:5000/authrityManagmentAPI/Request/update/${params.id}`, requestData)
       .then((response) => {
-        // axios
-        //   .post(`http://localhost:5000/authrityManagmentAPI/sendemail`, {
-        //     mail: mails,
-        //     type: getWorkStuts(response.data.status)[0],
-        //     msd: reportData.msd,
-        //     reportID: params.id,
-        //     zadik: reportData.zadik,
-        //     amlah: reportData.amlah,
-        //   })
-        //   .then(() => {
-        //     if (response.data.status == 50) {
-        //       axios
-        //         .post(`http://localhost:5000/authrityManagmentAPI/user/getEmilListSourceHoli`, {
-        //           source_holi: response.data.source_holi,
-        //         })
-        //         .then((r) => {
-        //           console.log(r.data);
-        //           axios
-        //             .post(`http://localhost:5000/authrityManagmentAPI/sendemail/sourceHoli`, {
-        //               mail: r.data,
-        //               msd: reportData.msd,
-        //               reportID: params.id,
-        //               zadik: reportData.zadik,
-        //               amlah: reportData.amlah,
-        //             })
-        //             .catch((error) => {
-        //               console.log(error);
-        //             });
-        //         })
-        //         .catch((error) => {
-        //           console.log(error);
-        //         });
-        //     }
-        //   })
-        //   .catch((error) => {
-        //     console.log(error);
-        //   });
+        axios
+          .post(`http://localhost:5000/authrityManagmentAPI/sendemail/statusMail`, {
+            mail: [
+              // `${response.data.personalnumber}@army.idf.il`,
+              // `${response.data.personalnumberCreator}@army.idf.il`,
+              `tony.personn@gmail.com`,
+            ],
+            type: getWorkStuts(response.data.status)[0],
+            requestID: response.data.requestID,
+            reportIDdb: params.id,
+          })
+          .then(() => {
+            if (response.data.status == 50 && response.data.appointmentDate != null) {
+              axios
+                .post(`http://localhost:5000/authrityManagmentAPI/sendemail/appointmentDateMail`, {
+                  mail: [
+                    // `${response.data.personalnumber}@army.idf.il`,
+                    // `${response.data.personalnumberCreator}@army.idf.il`,
+                    `tony.personn@gmail.com`,
+                  ],
+                  requestID: response.data.requestID,
+                  reportIDdb: params.id,
+                  chosenDate: response.data.appointmentDate
+                    .split("T")[0]
+                    .split("-")
+                    .reverse()
+                    .join("/"),
+                })
+                .catch((error) => {
+                  console.log(error);
+                });
+            }
+          })
+          .catch((error) => {
+            console.log(error);
+          });
         setData({
           ...data,
           loading: false,
@@ -638,7 +637,7 @@ export default function RequestFormDB() {
         });
         // toast.success(`הטופס נשלח בהצלחה`);
         // history.push(`/signin`);
-        console.log(response.data);
+        // console.log(response.data);
       })
       .catch((error) => {
         console.log(error);
@@ -1465,7 +1464,12 @@ export default function RequestFormDB() {
                                 : reportData.appointmentDate
                             }
                             onChange={handleChange}
-                            disabled={!(user.admin == 0 || user.admin == 1 || user.admin == 2)}
+                            disabled={
+                              !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                              reportData.status == 100 ||
+                              reportData.status == 888 ||
+                              reportData.status == 999
+                            }
                           />
                         </Col>
                         <MDBox

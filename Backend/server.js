@@ -10,11 +10,11 @@ const path = require("path");
 
 // ! --------------- nodemailer --------------------
 
-// const nodemailer = require("nodemailer");
-// const hbs = require("nodemailer-express-handlebars");
+const nodemailer = require("nodemailer");
+const hbs = require("nodemailer-express-handlebars");
 
-// const viewPath = path.resolve(__dirname, "./templates/views/");
-// const partialsPath = path.resolve(__dirname, "./templates/partials");
+const viewPath = path.resolve(__dirname, "./templates/views/");
+const partialsPath = path.resolve(__dirname, "./templates/partials");
 
 // ! -----------------------------------
 require("dotenv").config();
@@ -127,132 +127,190 @@ app.get("/authrityManagmentAPI/get_banks", async (req, res) => {
 });
 
 //! ----------------- nodemailer --------------------
-// app.use(express.static(path.join(__dirname, "./public")));
-// app.post("/authrityManagmentAPI/sendemail", (req, res) => {
-//   console.log(req.body);
-//   const { mail } = req.body;
-//   const { type } = req.body;
-//   const { msd } = req.body;
-//   const { reportID } = req.body;
-//   const { zadik } = req.body;
-//   const { amlah } = req.body;
-//   const mailList = mail.map((m) => m.mail);
-//   res.status(200).send({
-//     status: "200",
-//     message: "Mail Sent!",
-//   });
-//   sendEmail(mailList, type, msd, reportID, zadik, amlah);
-// });
-// app.post("/authrityManagmentAPI/sendemail/sourceHoli", (req, res) => {
-//   console.log("sendemail/sourceHoli");
-//   console.log(req.body);
-//   // const { sourceHoli } = req.body;
-//   const { mail } = req.body;
-//   const { msd } = req.body;
-//   const { reportID } = req.body;
-//   const { zadik } = req.body;
-//   const { amlah } = req.body;
-//   // const mailList = mail.map((m) => m.mail);
-//   res.status(200).send({
-//     status: "200",
-//     message: "Mail Sent!",
-//   });
-//   sendEmailSourceHoli(mail, msd, reportID, zadik, amlah);
-// });
-// //FIXME_ARMY -  - uncomand the  process.env.MAIL and process.env.MAIL_PASS lines (the working mail and pass in the army)
-// const transport = nodemailer.createTransport({
-//   service: "Outlook",
-//   // logger: true,
-//   // debug: true,
-//   // FIXME_ARMY - uncomand the host and the port, a copy from the given one in the manual
-//   // host: "",
-//   // port: ,
-//   auth: {
-//     user: "mail@outlook.com",
-//     // user: "mail@outlook.com",
-//     // user: process.env.MAIL,
-//     pass: "pass",
-//     // pass: "process.env.MAIL_PASS",
-//   },
-// });
+app.use(express.static(path.join(__dirname, "./public")));
+app.post("/authrityManagmentAPI/sendemail/statusMail", (req, res) => {
+  console.log(req.body);
+  const { mail } = req.body;
+  const { type } = req.body;
+  const { requestID } = req.body;
+  const { reportIDdb } = req.body;
+  // const mailList = mail.map((m) => m.mail);
+  res.status(200).send({
+    status: "200",
+    message: "statusMail - Mail Sent!",
+  });
+  sendStatusMail(mail, type, requestID, reportIDdb);
+});
+app.post("/authrityManagmentAPI/sendemail/appointmentDateMail", (req, res) => {
+  // console.log("sendemail/sourceHoli");
+  console.log(req.body);
+  // const { sourceHoli } = req.body;
+  const { mail } = req.body;
+  const { chosenDate } = req.body;
+  const { requestID } = req.body;
+  const { reportIDdb } = req.body;
+  // const mailList = mail.map((m) => m.mail);
+  res.status(200).send({
+    status: "200",
+    message: "appointmentDateMail - Mail Sent!",
+  });
+  sendAppointmentDateMail(mail, requestID, reportIDdb, chosenDate);
+});
+app.post("/authrityManagmentAPI/sendemail/forgetPassword", (req, res) => {
+  console.log("sendemail/forgetPassword");
+  console.log(req.body);
+  // const { sourceHoli } = req.body;
+  const { mail } = req.body;
+  const { password } = req.body;
+  // const mailList = mail.map((m) => m.mail);
+  res.status(200).send({
+    status: "200",
+    message: "Mail Sent!",
+  });
+  sendEmailForgetPassword(mail, password);
+});
+//FIXME_ARMY -  - uncomand the  process.env.MAIL and process.env.MAIL_PASS lines (the working mail and pass in the army)
+const transport = nodemailer.createTransport({
+  service: "Outlook",
+  // logger: true,
+  // debug: true,
+  // FIXME_ARMY - uncomand the host and the port, a copy from the given one in the manual
+  // host: "",
+  // port: ,
+  auth: {
+    // user: "mail@outlook.com",
+    // user: "mail@outlook.com",
+    user: process.env.MAIL,
+    // pass: "pass",
+    pass: process.env.MAIL_PASS,
+  },
+});
 
-// const sendEmail = (mailList, type, msd, reportID, zadik, amlah) => {
-//   ejs.renderFile(
-//     __dirname + "/templates/welcome.ejs",
-//     { type, msd, reportID, zadik, amlah },
-//     (err, data) => {
-//       if (err) {
-//         console.log(err);
-//       } else {
-//         var mailOptions = {
-//           from: "mail@outlook.com",
-//           // from: process.env.MAIL,
-//           to: mailList,
-//           subject: `עדכון לבקשת חוליה ${msd}`,
-//           html: data,
-//           attachments: [
-//             {
-//               filename: "Logo.png",
-//               path: path.resolve(__dirname, "./image/HoliyotLogo.png"),
-//               cid: "logo", //my mistake was putting "cid:logo@cid" here!
-//             },
-//           ],
-//           // text: type,
-//           // template: "index",
-//           // attachments: [
-//           //   { filename: "abc.jpg", path: path.resolve(__dirname, "./image/abc.jpg") },
-//           // ],
-//         };
+const sendStatusMail = (mail, type, requestID, reportIDdb) => {
+  ejs.renderFile(
+    __dirname + "/templates/status.ejs",
+    { type, requestID, reportIDdb },
+    (err, data) => {
+      if (err) {
+        console.log(err);
+      } else {
+        var mailOptions = {
+          // from: "mail@outlook.com",
+          from: process.env.MAIL,
+          to: mail,
+          subject: `עדכון סטאטוס לבקשה מספר: ${requestID}`,
+          html: data,
+          attachments: [
+            {
+              filename: "Logo.png",
+              path: path.resolve(
+                __dirname,
+                "./image/AuthrityManagmentLogo.png"
+              ),
+              cid: "logo", //my mistake was putting "cid:logo@cid" here!
+            },
+          ],
+          // text: type,
+          // template: "index",
+          // attachments: [
+          //   { filename: "abc.jpg", path: path.resolve(__dirname, "./image/abc.jpg") },
+          // ],
+        };
 
-//         transport.sendMail(mailOptions, (error, info) => {
-//           if (error) {
-//             return console.log(error);
-//           }
-//           console.log("Message sent: %s", info.messageId);
-//         });
-//       }
-//     }
-//   );
-// };
+        transport.sendMail(mailOptions, (error, info) => {
+          if (error) {
+            return console.log(error);
+          }
+          console.log("Message sent: %s", info.messageId);
+        });
+      }
+    }
+  );
+};
 
-// const sendEmailSourceHoli = (mailList, msd, reportID, zadik, amlah) => {
-//   ejs.renderFile(
-//     __dirname + "/templates/sourceHoli.ejs",
-//     { msd, reportID, zadik, amlah },
-//     (err, data) => {
-//       if (err) {
-//         console.log(err);
-//       } else {
-//         var mailOptions = {
-//           from: "mail@outlook.com",
-//           // from: process.env.MAIL,
-//           to: mailList,
-//           subject: `נדרש שיוך חוליה לבקשה מספר ${msd}`,
-//           html: data,
-//           attachments: [
-//             {
-//               filename: "Logo.png",
-//               path: path.resolve(__dirname, "./image/HoliyotLogo.png"),
-//               cid: "logo", //my mistake was putting "cid:logo@cid" here!
-//             },
-//           ],
-//           // text: type,
-//           // template: "index",
-//           // attachments: [
-//           //   { filename: "abc.jpg", path: path.resolve(__dirname, "./image/abc.jpg") },
-//           // ],
-//         };
+const sendAppointmentDateMail = (mail, requestID, reportIDdb, chosenDate) => {
+  ejs.renderFile(
+    __dirname + "/templates/appointmentDate.ejs",
+    { requestID, reportIDdb, chosenDate },
+    (err, data) => {
+      if (err) {
+        console.log(err);
+      } else {
+        var mailOptions = {
+          // from: "mail@outlook.com",
+          from: process.env.MAIL,
+          to: mail,
+          subject: `עדכון תאריך הזימון לבקשה מספר: ${requestID}`,
+          html: data,
+          attachments: [
+            {
+              filename: "Logo.png",
+              path: path.resolve(
+                __dirname,
+                "./image/AuthrityManagmentLogo.png"
+              ),
+              cid: "logo", //my mistake was putting "cid:logo@cid" here!
+            },
+          ],
+          // text: type,
+          // template: "index",
+          // attachments: [
+          //   { filename: "abc.jpg", path: path.resolve(__dirname, "./image/abc.jpg") },
+          // ],
+        };
 
-//         transport.sendMail(mailOptions, (error, info) => {
-//           if (error) {
-//             return console.log(error);
-//           }
-//           console.log("Message sent: %s", info.messageId);
-//         });
-//       }
-//     }
-//   );
-// };
+        transport.sendMail(mailOptions, (error, info) => {
+          if (error) {
+            return console.log(error);
+          }
+          console.log("Message sent: %s", info.messageId);
+        });
+      }
+    }
+  );
+};
+
+const sendEmailForgetPassword = (mail, pass) => {
+  ejs.renderFile(
+    __dirname + "/templates/forgetPassword.ejs",
+    { pass },
+    (err, data) => {
+      if (err) {
+        console.log(err);
+      } else {
+        var mailOptions = {
+          // from: "mail@outlook.com",
+          from: process.env.MAIL,
+          to: mail,
+          subject: `מערכת לניהול הסמכות לבה"ד 20 - בקשת סיסמא`,
+          html: data,
+          attachments: [
+            {
+              filename: "Logo.png",
+              path: path.resolve(
+                __dirname,
+                "./image/AuthrityManagmentLogo.png"
+              ),
+              cid: "logo", //my mistake was putting "cid:logo@cid" here!
+            },
+          ],
+          // text: type,
+          // template: "index",
+          // attachments: [
+          //   { filename: "abc.jpg", path: path.resolve(__dirname, "./image/abc.jpg") },
+          // ],
+        };
+
+        transport.sendMail(mailOptions, (error, info) => {
+          if (error) {
+            return console.log(error);
+          }
+          console.log("Message sent: %s", info.messageId);
+        });
+      }
+    }
+  );
+};
 // ! -------------------------------------
 
 if (process.env.NODE_ENV === "production") {

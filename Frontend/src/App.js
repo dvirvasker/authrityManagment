@@ -250,7 +250,15 @@ export default function App() {
                   // hozla
                   // routes={user.user.admin !== "0" ? AdminRoutes : routes}
                   // tora heilit
-                  routes={user.user.admin === "0" ? AdminRoutes : UserRoutes}
+                  routes={
+                    user.user.admin === "0"
+                      ? AdminRoutes
+                      : user.user.admin === "1" ||
+                        user.user.admin === "2" ||
+                        user.user.admin === "3"
+                      ? SemiAdminRoutes
+                      : UserRoutes
+                  }
                   onMouseEnter={handleOnMouseEnter}
                   onMouseLeave={handleOnMouseLeave}
                 />
@@ -279,6 +287,18 @@ export default function App() {
                   {/* <Route path="/soldiersHalal/profile/">
                     <Route path=":id" element={<SoldierHalalFormDB />} />
                   </Route> */}
+
+                  <Route path="/Error404" element={<Error404 />} />
+                  <Route path="/" element={<Navigate to="/RequestTable" />} />
+                  <Route path="*" element={<Error404 />} />
+                </Routes>
+              ) : user.user.admin === "1" || user.user.admin === "2" || user.user.admin === "3" ? (
+                <Routes>
+                  {getRoutes(SemiAdminRoutes)}
+
+                  <Route path="/Requests/">
+                    <Route path=":id" element={<RequestFormDB />} />
+                  </Route>
 
                   <Route path="/Error404" element={<Error404 />} />
                   <Route path="/" element={<Navigate to="/RequestTable" />} />
