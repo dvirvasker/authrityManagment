@@ -99,15 +99,16 @@ const requestTable = () => {
         console.log(error);
       });
 
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/Frame/find/${user.frame}`)
-      .then((response) => {
-        setUserFrame(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-
+    if (user.admin == "1") {
+      axios
+        .get(`http://localhost:5000/authrityManagmentAPI/Frame/find/${user.frame}`)
+        .then((response) => {
+          setUserFrame(response.data);
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    }
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
       .then((response) => {

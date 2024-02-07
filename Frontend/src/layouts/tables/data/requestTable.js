@@ -235,7 +235,7 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
     // console.log(`params.id ${params.id}`);
     let axiosStr = "http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData";
     if (user.admin == "4") {
-      axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumberCreator}`;
+      axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumber}`;
     } else if (user.admin == "1") {
       axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByFrame/${user.frame}`;
     }

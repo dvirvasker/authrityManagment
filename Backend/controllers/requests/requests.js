@@ -95,7 +95,7 @@ exports.getRequestFullData = (req, res) => {
 };
 
 exports.getRequestFullDataID = (req, res) => {
-  const array = [mongoose.Types.ObjectId(req.params.id)];
+  const array = [req.params.id];
 
   const piple = [
     {
