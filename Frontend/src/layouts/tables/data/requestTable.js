@@ -397,7 +397,11 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
             iconOnly="true"
             size="medium"
           >
-            <Icon>edit</Icon>
+            {user.admin === "0" || user.admin === "2" || user.admin === "4" ? (
+              <Icon>edit</Icon>
+            ) : (
+              <Icon>info </Icon>
+            )}
           </MDButton>
         </Link>
       ),
@@ -533,11 +537,11 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
               accessor: "appointmentDate",
               align: "center",
             },
-            // {
-            //   Header: "עריכה",
-            //   accessor: "additionalInfo",
-            //   align: "center",
-            // },
+            {
+              Header: "פרטים נוספים",
+              accessor: "additionalInfo",
+              align: "center",
+            },
           ],
 
     rows: dbRows,

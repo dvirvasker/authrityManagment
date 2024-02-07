@@ -1563,7 +1563,7 @@ export default function RequestForm() {
                     >
                       <h6 style={{}}>מספר אישי</h6>
                       <Input
-                        placeholder=">מספר אישי"
+                        placeholder="מספר אישי"
                         type="string"
                         name="signaturePersonalnumber"
                         value={data.signaturePersonalnumber}
