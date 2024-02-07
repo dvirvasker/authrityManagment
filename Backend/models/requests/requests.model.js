@@ -4,8 +4,10 @@ const { ObjectId } = mongoose.Schema;
 const requestSchema = new mongoose.Schema(
   {
     requestID: { type: String, required: true },
+    fullNameCreator: { type: String, required: true },
     fullName: { type: String, required: true },
     personalnumber: { type: String, required: true },
+    personalnumberCreator: { type: String, required: true },
     medicalProfile: { type: String, required: true },
 
     gdodId: { type: String, require: true, default: "" },

@@ -556,8 +556,10 @@ export default function RequestFormDB() {
     });
     const requestData = {
       fullName: reportData.fullName,
+      fullNameCreator: reportData.fullNameCreator,
       requestID: reportData.requestID,
       personalnumber: reportData.personalnumber,
+      personalnumberCreator: reportData.personalnumberCreator,
       medicalProfile: reportData.medicalProfile,
 
       gdodId: reportData.gdodId,
@@ -863,6 +865,42 @@ export default function RequestFormDB() {
                       <Input
                         placeholder="שם מגיש בקשה"
                         type="string"
+                        name="fullNameCreator"
+                        value={reportData.fullNameCreator}
+                        onChange={handleChange}
+                        disabled
+                      />
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>מספר אישי מגיש הבקשה</h6>
+                      <Input
+                        placeholder="מספר אישי מגיש הבקשה"
+                        type="string"
+                        name="personalnumberCreator"
+                        value={reportData.personalnumberCreator}
+                        onChange={handleChange}
+                        disabled
+                      />
+                    </Col>
+                  </Row>
+                  <Row>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>שם מתמודד לקידום מקצועי</h6>
+                      <Input
+                        placeholder="שם מתמודד לקידום מקצועי"
+                        type="string"
                         name="fullName"
                         value={reportData.fullName}
                         onChange={handleChange}
@@ -876,14 +914,14 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>מספר אישי</h6>
+                      <h6 style={{}}>מ.א. מתמודד לקידום מקצועי</h6>
                       <Input
-                        placeholder=""
+                        placeholder="מ.א. מתמודד לקידום מקצועי"
                         type="string"
                         name="personalnumber"
                         value={reportData.personalnumber}
-                        disabled
                         onChange={handleChange}
+                        disabled
                       />
                     </Col>
                     <Col

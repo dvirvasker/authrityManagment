@@ -408,12 +408,12 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
               align: "center",
             },
             {
-              Header: "מספר אישי",
+              Header: "מ.א. מתמודד לקידום מקצועי",
               accessor: "fullName",
               align: "center",
             },
             {
-              Header: "שם מלא",
+              Header: "שם מלא מתמודד לקידום מקצועי",
               accessor: "personalnumber",
               align: "center",
             },
@@ -470,12 +470,12 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
               align: "center",
             },
             {
-              Header: "מספר אישי",
+              Header: "מ.א. מתמודד לקידום מקצועי",
               accessor: "fullName",
               align: "center",
             },
             {
-              Header: "שם מלא",
+              Header: "שם מלא מתמודד לקידום מקצועי",
               accessor: "personalnumber",
               align: "center",
             },

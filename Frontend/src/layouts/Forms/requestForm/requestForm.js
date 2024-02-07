@@ -185,9 +185,11 @@ export default function RequestForm() {
 
   const [data, setData] = useState({
     requestID: "",
-    fullName: `${user.firstName} ${user.lastName}`,
+    fullNameCreator: `${user.firstName} ${user.lastName}`,
+    fullName: "",
+    personalnumberCreator: user.personalnumber,
 
-    personalnumber: user.personalnumber,
+    personalnumber: "",
 
     medicalProfile: 97,
 
@@ -554,6 +556,26 @@ export default function RequestForm() {
       ErrorReason.push("אנא הכנס מספר אישי תקין");
     }
 
+    if (data.fullNameCreator == "") {
+      flag = false;
+      ErrorReason.push("אנא הכנס שם מלא מתמודד לקידום מקצועי");
+    }
+    const c3 = data.personalnumberCreator.charAt(0);
+
+    if (
+      data.personalnumberCreator == "" ||
+      data.personalnumberCreator.length != 8 ||
+      !(
+        c3.toLowerCase() === "s" ||
+        c3.toLowerCase() === "c" ||
+        c3.toLowerCase() === "o" ||
+        c3.toLowerCase() === "m"
+      )
+    ) {
+      flag = false;
+      ErrorReason.push("אנא הכנס מספר אישי תקין עבור מתמודד לקידום מקצועי");
+    }
+
     if (!(data.medicalProfile >= 10 || data.medicalProfile <= 99)) {
       flag = false;
       ErrorReason.push("אנא הכנס פרופיל רפואי תקין");
@@ -738,6 +760,8 @@ export default function RequestForm() {
             .then((resFiles) => {
               const requestData = {
                 fullName: data.fullName,
+                fullNameCreator: data.fullNameCreator,
+                personalnumberCreator: data.personalnumberCreator,
                 requestID: msd,
                 personalnumber: data.personalnumber,
                 medicalProfile: data.medicalProfile,
@@ -827,6 +851,8 @@ export default function RequestForm() {
         .then((resRecommandationFiles) => {
           const requestData = {
             fullName: data.fullName,
+            fullNameCreator: data.fullNameCreator,
+            personalnumberCreator: data.personalnumberCreator,
             requestID: msd,
             personalnumber: data.personalnumber,
             medicalProfile: data.medicalProfile,
@@ -901,6 +927,8 @@ export default function RequestForm() {
         .then((resFiles) => {
           const requestData = {
             fullName: data.fullName,
+            fullNameCreator: data.fullNameCreator,
+            personalnumberCreator: data.personalnumberCreator,
             requestID: msd,
             personalnumber: data.personalnumber,
             medicalProfile: data.medicalProfile,
@@ -972,6 +1000,8 @@ export default function RequestForm() {
     } else {
       const requestData = {
         fullName: data.fullName,
+        fullNameCreator: data.fullNameCreator,
+        personalnumberCreator: data.personalnumberCreator,
         requestID: msd,
         personalnumber: data.personalnumber,
         medicalProfile: data.medicalProfile,
@@ -1187,6 +1217,40 @@ export default function RequestForm() {
                       <Input
                         placeholder="שם מגיש בקשה"
                         type="string"
+                        name="fullNameCreator"
+                        value={data.fullNameCreator}
+                        onChange={handleChange}
+                      />
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>מספר אישי מגיש הבקשה</h6>
+                      <Input
+                        placeholder="מספר אישי מגיש הבקשה"
+                        type="string"
+                        name="personalnumberCreator"
+                        value={data.personalnumberCreator}
+                        onChange={handleChange}
+                      />
+                    </Col>
+                  </Row>
+                  <Row>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>שם מתמודד לקידום מקצועי</h6>
+                      <Input
+                        placeholder="שם מתמודד לקידום מקצועי"
+                        type="string"
                         name="fullName"
                         value={data.fullName}
                         onChange={handleChange}
@@ -1199,9 +1263,9 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>מספר אישי</h6>
+                      <h6 style={{}}>מ.א. מתמודד לקידום מקצועי</h6>
                       <Input
-                        placeholder=""
+                        placeholder="מ.א. מתמודד לקידום מקצועי"
                         type="string"
                         name="personalnumber"
                         value={data.personalnumber}
@@ -1365,7 +1429,12 @@ export default function RequestForm() {
                         selectOnFocus
                         onChange={(event, newValue) => {
                           // console.log(newValue);
-                          setData({ ...data, professionId: newValue, stageId: "", tasks: [] });
+                          setData({
+                            ...data,
+                            professionId: newValue != null ? newValue : "",
+                            stageId: "",
+                            tasks: [],
+                          });
                           settemptasks({});
                         }} // sx={{ width: 300 }}
                         renderInput={(params) => <TextField {...params} label="בחר" />}
@@ -1572,8 +1641,7 @@ export default function RequestForm() {
                     className="btn-new-blue"
                     type="submit"
                   >
-                    הוסף קרוב חלל
-                    <Icon fontSize="small">upload</Icon>&nbsp;
+                    שלח <Icon fontSize="small">upload</Icon>&nbsp;
                   </MDButton>
                 </div>
               </Form>

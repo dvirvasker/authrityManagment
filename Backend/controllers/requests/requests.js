@@ -74,6 +74,9 @@ exports.getRequestFullData = (req, res) => {
         as: "professionId_n",
       },
     },
+    {
+      $sort: { createdAt: -1 },
+    },
   ];
   Request.aggregate(piple)
     .then((cf) => {
@@ -147,6 +150,9 @@ exports.getRequestFullDataID = (req, res) => {
         as: "professionId_n",
       },
     },
+    {
+      $sort: { createdAt: -1 },
+    },
   ];
   Request.aggregate(piple)
     .then((cf) => {
@@ -167,7 +173,9 @@ exports.getRequestFullDataID = (req, res) => {
 exports.create = (req, res) => {
   const requestID = req.body.requestID;
   const fullName = req.body.fullName;
+  const fullNameCreator = req.body.fullNameCreator;
   const personalnumber = req.body.personalnumber;
+  const personalnumberCreator = req.body.personalnumberCreator;
   const medicalProfile = Number(req.body.medicalProfile);
 
   const gdodId = req.body.gdodId;
@@ -202,6 +210,8 @@ exports.create = (req, res) => {
     fullName,
     personalnumber,
     medicalProfile,
+    personalnumberCreator,
+    fullNameCreator,
 
     gdodId,
     professionId,
@@ -247,6 +257,8 @@ exports.update = (req, res) => {
   Request.findById(req.params.id).then((request) => {
     request.requestID = req.body.requestID;
     request.fullName = req.body.fullName;
+    request.personalnumberCreator = req.body.personalnumberCreator;
+    request.fullNameCreator = req.body.fullNameCreator;
     request.personalnumber = req.body.personalnumber;
     request.medicalProfile = Number(req.body.medicalProfile);
 
