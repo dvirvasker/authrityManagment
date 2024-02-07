@@ -349,7 +349,9 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
     ({
       // updatedDate: new Date(cf.updatedAt).toLocaleDateString(undefined, options).split(", ")[0],
       requestID: cf.requestID,
+      fullNameCreator: cf.fullNameCreator,
       fullName: cf.fullName,
+      personalnumberCreator: cf.personalnumberCreator,
       personalnumber: cf.personalnumber,
       gdod: cf.gdodName,
       ogda: cf.ogdaName,
@@ -359,9 +361,12 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
       ogdaid: cf.ogdaId,
       hativaid: cf.hativaId,
       pikodid: cf.pikodId,
+      statusStr: getWorkStuts(cf.status)[0],
       professionId: cf.professionId_n.length > 0 ? cf.professionId_n[0].name : "",
       stageId: cf.stageId_n.length > 0 ? cf.stageId_n[0].name : "",
       appointmentDate: cf.appointmentDate != null ? cf.appointmentDate.split("T")[0] : "",
+      createdAt: cf.createdAt != null ? cf.createdAt.split("T")[0] : "",
+      updatedAt: cf.updatedAt != null ? cf.updatedAt.split("T")[0] : "",
       status: (
         <>
           <MDTypography component="p" variant="caption" color="text" fontWeight="medium">

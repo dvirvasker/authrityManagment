@@ -200,29 +200,50 @@ const requestTable = () => {
     }
 
     for (let i = 0; i < tempdata_to_excel.length; i++) {
+      tempdata_to_excel[i].requestID
+        ? (tempdata_to_excel[i].requestID_m = tempdata_to_excel[i].requestID)
+        : (tempdata_to_excel[i].requestID = " ");
+
+      tempdata_to_excel[i].fullNameCreator
+        ? (tempdata_to_excel[i].fullNameCreator_m = tempdata_to_excel[i].fullNameCreator)
+        : (tempdata_to_excel[i].fullNameCreator_m = " ");
+
+      tempdata_to_excel[i].personalnumberCreator
+        ? (tempdata_to_excel[i].personalnumberCreator_m =
+            tempdata_to_excel[i].personalnumberCreator)
+        : (tempdata_to_excel[i].personalnumberCreator_m = " ");
+
+      tempdata_to_excel[i].fullName
+        ? (tempdata_to_excel[i].fullName_m = tempdata_to_excel[i].fullName)
+        : (tempdata_to_excel[i].fullName_m = " ");
+
       tempdata_to_excel[i].personalnumber
         ? (tempdata_to_excel[i].personalnumber_m = tempdata_to_excel[i].personalnumber)
         : (tempdata_to_excel[i].personalnumber_m = " ");
 
-      tempdata_to_excel[i].updatedDate
-        ? (tempdata_to_excel[i].updatedDate_m = tempdata_to_excel[i].updatedDate)
-        : (tempdata_to_excel[i].updatedDate_m = " ");
+      tempdata_to_excel[i].professionId
+        ? (tempdata_to_excel[i].professionId_m = tempdata_to_excel[i].professionId)
+        : (tempdata_to_excel[i].professionId_m = " ");
 
-      tempdata_to_excel[i].rank
-        ? (tempdata_to_excel[i].rank_m = tempdata_to_excel[i].rank)
-        : (tempdata_to_excel[i].rank_m = " ");
+      tempdata_to_excel[i].stageId
+        ? (tempdata_to_excel[i].stageId_m = tempdata_to_excel[i].stageId)
+        : (tempdata_to_excel[i].stageId_m = " ");
 
-      tempdata_to_excel[i].firstName
-        ? (tempdata_to_excel[i].firstName_m = tempdata_to_excel[i].firstName)
-        : (tempdata_to_excel[i].firstName_m = " ");
+      tempdata_to_excel[i].appointmentDate
+        ? (tempdata_to_excel[i].appointmentDate_m = tempdata_to_excel[i].appointmentDate)
+        : (tempdata_to_excel[i].appointmentDate_m = " ");
 
-      tempdata_to_excel[i].lastName
-        ? (tempdata_to_excel[i].lastName_m = tempdata_to_excel[i].lastName)
-        : (tempdata_to_excel[i].lastName_m = " ");
+      tempdata_to_excel[i].updatedAt
+        ? (tempdata_to_excel[i].updatedAt_m = tempdata_to_excel[i].updatedAt)
+        : (tempdata_to_excel[i].updatedAt_m = " ");
 
-      tempdata_to_excel[i].phoneNumber
-        ? (tempdata_to_excel[i].phoneNumber_m = tempdata_to_excel[i].phoneNumber)
-        : (tempdata_to_excel[i].phoneNumber_m = " ");
+      tempdata_to_excel[i].createdAt
+        ? (tempdata_to_excel[i].createdAt_m = tempdata_to_excel[i].createdAt)
+        : (tempdata_to_excel[i].createdAt_m = " ");
+
+      tempdata_to_excel[i].statusStr
+        ? (tempdata_to_excel[i].statusStr_m = tempdata_to_excel[i].statusStr)
+        : (tempdata_to_excel[i].statusStr_m = " ");
 
       tempdata_to_excel[i].pikod
         ? (tempdata_to_excel[i].pikod_m = tempdata_to_excel[i].pikod)
@@ -239,26 +260,38 @@ const requestTable = () => {
       tempdata_to_excel[i].gdod
         ? (tempdata_to_excel[i].gdod_m = tempdata_to_excel[i].gdod)
         : (tempdata_to_excel[i].gdod_m = " ");
-
-      tempdata_to_excel[i].shar
-        ? (tempdata_to_excel[i].shar_m = tempdata_to_excel[i].shar)
-        : (tempdata_to_excel[i].shar_m = " ");
     }
 
     // export to excel -fix
     for (let i = 0; i < tempdata_to_excel.length; i++) {
+      // console.log(tempdata_to_excel[i]);
       // delete unwanted fields
+      delete tempdata_to_excel[i].requestID;
+
+      delete tempdata_to_excel[i].fullNameCreator;
+      delete tempdata_to_excel[i].fullName;
+      delete tempdata_to_excel[i].personalnumberCreator;
       delete tempdata_to_excel[i].personalnumber;
-      delete tempdata_to_excel[i].updatedDate;
-      delete tempdata_to_excel[i].rank;
-      delete tempdata_to_excel[i].firstName;
-      delete tempdata_to_excel[i].lastName;
-      delete tempdata_to_excel[i].phoneNumber;
+
+      delete tempdata_to_excel[i].statusStr;
+
+      delete tempdata_to_excel[i].professionId;
+      delete tempdata_to_excel[i].stageId;
+      delete tempdata_to_excel[i].appointmentDate;
+      delete tempdata_to_excel[i].updatedAt;
+      delete tempdata_to_excel[i].createdAt;
+
       delete tempdata_to_excel[i].pikod;
       delete tempdata_to_excel[i].ogda;
       delete tempdata_to_excel[i].hativa;
       delete tempdata_to_excel[i].gdod;
-      delete tempdata_to_excel[i].shar;
+
+      delete tempdata_to_excel[i].gdodid;
+      delete tempdata_to_excel[i].ogdaid;
+      delete tempdata_to_excel[i].hativaid;
+      delete tempdata_to_excel[i].pikodid;
+
+      delete tempdata_to_excel[i].status;
     }
 
     console.log(tempdata_to_excel);
@@ -272,17 +305,28 @@ const requestTable = () => {
     let sheetName = `דוח אנשי קבע ${day}-${month}-${currentDate.getFullYear()}`;
 
     const headers = {
-      personalnumber_m: "מספר אישי",
-      updatedDate_m: "עודכן לאחרונה",
-      rank_m: "דרגה",
-      firstName_m: "שם פרטי",
-      lastName_m: "שם משפחה",
-      phoneNumber_m: "טלפון",
+      requestID_m: "מספר אסמכתא",
+
+      statusStr_m: "סטטוס הבקשה",
+
+      fullNameCreator_m: "שם מגיש בקשה",
+      personalnumberCreator_m: "מספר אישי מגיש הבקשה",
+
+      fullName_m: "שם מלא מתמודד לקידום מקצועי",
+      personalnumber_m: "מ.א. מתמודד לקידום מקצועי",
+
       pikod_m: "פיקוד",
       ogda_m: "אוגדה",
       hativa_m: "חטיבה",
       gdod_m: "גדוד",
-      shar_m: "פרטי שאר",
+
+      professionId_m: "מקצוע מבוקש",
+      stageId_m: "שלב מקצועי מבוקש",
+
+      appointmentDate_m: "תאריך זימון",
+
+      updatedAt_m: "עודכן לאחרונה",
+      createdAt_m: "נוצר בתאריך",
     };
     tempdata_to_excel.unshift(headers); // if custom header, then make sure first row of data is custom header
 
@@ -291,7 +335,7 @@ const requestTable = () => {
     });
 
     const workbook = XLSX.utils.book_new();
-    const fileName = `דוח אנשי קבע ${day}-${month}-${currentDate.getFullYear()}${EXCEL_EXTENSION}`;
+    const fileName = `דוח הסמכות בהד 20 ${day}-${month}-${currentDate.getFullYear()}${EXCEL_EXTENSION}`;
     XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
     XLSX.writeFile(workbook, fileName);
 
@@ -372,7 +416,7 @@ const requestTable = () => {
                     <Icon>add</Icon>
                   </MDButton>
                 </Grid>
-                {/* <Grid item xs={2} md={1} xl={0.5}>
+                <Grid item xs={2} md={1} xl={0.5}>
                   <MDButton
                     circular="true"
                     iconOnly="true"
@@ -381,7 +425,7 @@ const requestTable = () => {
                   >
                     <Icon>download</Icon>
                   </MDButton>
-                </Grid> */}
+                </Grid>
                 {/* </Link> */}
               </Grid>
             </MDBox>
