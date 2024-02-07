@@ -234,8 +234,10 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
     const familysIDarray = [];
     // console.log(`params.id ${params.id}`);
     let axiosStr = "http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData";
-    if (user.admin === "4") {
-      axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${params.id}`;
+    if (user.admin == "4") {
+      axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumberCreator}`;
+    } else if (user.admin == "1") {
+      axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByFrame/${user.frame}`;
     }
     // console.log(`axiosStr ${axiosStr}`);
     axios
@@ -343,10 +345,10 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
     // timeZoneName: 'short', // or 'long'
   };
 
-  const dbRows = requestDB.map((cf, index) =>
-    // console.log("currentHalal");
+  const dbRows = requestDB.map((cf, index) => {
+    console.log(cf.professionId_n);
     // console.log(cf);
-    ({
+    return {
       // updatedDate: new Date(cf.updatedAt).toLocaleDateString(undefined, options).split(", ")[0],
       requestID: cf.requestID,
       fullNameCreator: cf.fullNameCreator,
@@ -362,7 +364,14 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
       hativaid: cf.hativaId,
       pikodid: cf.pikodId,
       statusStr: getWorkStuts(cf.status)[0],
-      professionId: cf.professionId_n.length > 0 ? cf.professionId_n[0].name : "",
+      professionId:
+        user.admin == "1"
+          ? cf.professionId_n
+            ? cf.professionId_n.name
+            : ""
+          : cf.professionId_n.length > 0
+          ? cf.professionId_n[0].name
+          : "",
       stageId: cf.stageId_n.length > 0 ? cf.stageId_n[0].name : "",
       appointmentDate: cf.appointmentDate != null ? cf.appointmentDate.split("T")[0] : "",
       createdAt: cf.createdAt != null ? cf.createdAt.split("T")[0] : "",
@@ -392,8 +401,8 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
           </MDButton>
         </Link>
       ),
-    })
-  );
+    };
+  });
   // console.log(`isError ${isError}`);
   // הרשאת המשתמש.
   // 0 – קה"ד

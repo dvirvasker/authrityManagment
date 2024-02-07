@@ -1,3 +1,4 @@
+/* eslint-disable eqeqeq */
 /* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable react/jsx-no-bind */
@@ -59,8 +60,6 @@ import { CardBody, Col, Container, Form, FormGroup, FormText, Input, Label, Row 
 const { user } = isAuthenticated();
 
 const requestTable = () => {
-  const tableTittle = user.admin === "4" ? "הבקשות שלי" : "בקשות המערכת";
-
   const [dbError, setDbError] = useState(false);
   const [toAddFile, setToAddFile] = useState(false);
 
@@ -79,6 +78,8 @@ const requestTable = () => {
   const [chosenOgda, setChosenOgda] = useState("בחר");
   const [chosenHativa, setChosenHativa] = useState("בחר");
   const [chosenGdod, setChosenGdod] = useState("בחר");
+
+  const [userFrame, setUserFrame] = useState({ name: "" });
 
   // eslint-disable-next-line global-require
   const XLSX = require("xlsx");
@@ -99,10 +100,19 @@ const requestTable = () => {
       });
 
     axios
+      .get(`http://localhost:5000/authrityManagmentAPI/Frame/find/${user.frame}`)
+      .then((response) => {
+        setUserFrame(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+
+    axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
       .then((response) => {
         // console.log("מדפיס מערך פיקודים");
-        console.log(response.data.data);
+        // console.log(response.data.data);
         setBankData(response.data.data);
         setPikods(
           Object.entries(response.data.data.Unit_bank.pikods).map(([key, value]) => ({
@@ -302,7 +312,7 @@ const requestTable = () => {
 
     let EXCEL_EXTENSION = ".xlsx";
     let worksheet = XLSX.WorkSheet;
-    let sheetName = `דוח אנשי קבע ${day}-${month}-${currentDate.getFullYear()}`;
+    let sheetName = `דוח הסמכות בהד 20 ${day}-${month}-${currentDate.getFullYear()}`;
 
     const headers = {
       requestID_m: "מספר אסמכתא",
@@ -380,6 +390,12 @@ const requestTable = () => {
   const filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
   const filteredHativas = hativas.filter((hativa) => hativa.ogdaId === chosenOgda);
   const filteredGdods = gdods.filter((gdod) => gdod.hativaId === chosenHativa);
+  const tableTittle =
+    user.admin == "4"
+      ? "הבקשות שלי"
+      : user.admin == "1"
+      ? `בקשות המערכת - מסגרת ${userFrame?.name}`
+      : "בקשות המערכת";
 
   const table = () => (
     <MDBox pt={6} pb={3}>

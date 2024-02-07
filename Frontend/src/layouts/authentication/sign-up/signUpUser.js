@@ -307,7 +307,7 @@ function SignUpUser() {
       admin: signUpData.admin,
       approved: signUpData.admin == "4",
       password: signUpData.password,
-      frame: signUpData.frame,
+      frame: signUpData.admin == "1" ? signUpData.frame : null,
     };
     await axios
       .post(`http://localhost:5000/authrityManagmentAPI/signup`, newUser)
@@ -421,20 +421,14 @@ function SignUpUser() {
               sx={{ height: 50, minWidth: 150 }}
             >
               <MenuItem value="0">קה"ד</MenuItem>
-              <MenuItem disabled value="1">
-                מפקד מסגרת
-              </MenuItem>
-              <MenuItem disabled value="2">
-                מנחה הכשרות חילי
-              </MenuItem>
-              <MenuItem disabled value="3">
-                מנחה פיתוח המקצועיות
-              </MenuItem>
+              <MenuItem value="1">מפקד מסגרת</MenuItem>
+              <MenuItem value="2">מנחה הכשרות חילי</MenuItem>
+              <MenuItem value="3">מנחה פיתוח המקצועיות</MenuItem>
               <MenuItem value="4">קצין כ"א</MenuItem>
             </Select>
           </FormControl>
 
-          {signUpData.admin === "1" && (
+          {signUpData.admin == "1" && (
             <MDBox my={2}>
               <FormControl required>
                 <InputLabel id="frame">בחר מסגרת</InputLabel>

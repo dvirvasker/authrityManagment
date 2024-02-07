@@ -10,6 +10,7 @@ const {
   getAllRequestID,
   getRequestFullData,
   getRequestFullDataID,
+  getRequestFullDataByFrame,
 } = require("../../controllers/requests/requests");
 
 //add pikod
@@ -21,6 +22,7 @@ router.delete("/remove/:id", remove);
 
 router.get("/getAllRequestID", getAllRequestID);
 router.get("/getRequestFullData", getRequestFullData);
+router.get("/getRequestFullDataByFrame/:id", getRequestFullDataByFrame);
 router.get("/getRequestFullDataID/:id", getRequestFullDataID);
 router.get("/find", find);
 router.get("/find/:id", findById);

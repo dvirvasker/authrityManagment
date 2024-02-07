@@ -1,3 +1,4 @@
+/* eslint-disable eqeqeq */
 /* eslint-disable react/jsx-boolean-value */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable react/no-unescaped-entities */
@@ -322,7 +323,7 @@ function EditUser() {
       password: editUserData.password,
       admin: editUserData.admin,
       approved: editUserData.approved,
-      frame: editUserData.frame,
+      frame: editUserData.admin == "1" ? editUserData.frame : null,
     };
     await axios
       .put(`http://localhost:5000/authrityManagmentAPI/user/update/${params.id}`, updateUser)
@@ -464,7 +465,7 @@ function EditUser() {
             </FormControl>
           </MDBox>
 
-          {editUserData.admin === "1" && (
+          {editUserData.admin == "1" && (
             <MDBox my={2}>
               <FormControl required>
                 <InputLabel id="frame">בחר מסגרת</InputLabel>

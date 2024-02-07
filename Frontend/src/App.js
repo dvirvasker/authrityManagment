@@ -84,6 +84,7 @@ import RequestFormDB from "layouts/Forms/requestForm/requestFormDB";
 // import SoldierKevaFormDB from "layouts/Forms/SoldierKevaForms/SoldierKevaFormDB";
 // import SoldierHalalFormDB from "layouts/Forms/SoliderHalalForms/SoliderHalalFormDB";
 import EditUser from "layouts/authentication/editUser/editUser";
+import ForgetPassword from "layouts/authentication/forget-password/forgetPassword";
 // import AboutPage from "views/aboutpage/AboutPage";
 
 export default function App() {
@@ -311,6 +312,7 @@ export default function App() {
               <Routes>
                 <Route path="/authentication/sign-in" element={<SignIn />} />
                 <Route path="/authentication/sign-up" element={<SignUpUser />} />
+                <Route path="/authentication/forget-password" element={<ForgetPassword />} />
 
                 <Route path="/Error404" element={<Error404 />} />
                 <Route path="/" element={<Navigate to="/authentication/sign-in" />} />

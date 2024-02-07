@@ -347,6 +347,20 @@ function signIn() {
                 fullWidth
               />
             </MDBox>
+            <MDBox mb={1}>
+              <MDTypography variant="button" color="text">
+                <MDTypography
+                  component={Link}
+                  to="/authentication/forget-password"
+                  variant="button"
+                  color="mekatnar"
+                  fontWeight="medium"
+                  textGradient
+                >
+                  שכחת סיסמא?
+                </MDTypography>
+              </MDTypography>
+            </MDBox>
             <MDBox mt={4} mb={1}>
               <MDButton type="submit" variant="gradient" color="mekatnar" fullWidth>
                 התחברות

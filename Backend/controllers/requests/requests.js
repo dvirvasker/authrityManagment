@@ -101,7 +101,7 @@ exports.getRequestFullDataID = (req, res) => {
     {
       $match: {
         //? match is find
-        _id: { $in: array },
+        personalnumberCreator: { $in: array },
       },
     },
     {
@@ -152,6 +152,81 @@ exports.getRequestFullDataID = (req, res) => {
     },
     {
       $sort: { createdAt: -1 },
+    },
+  ];
+  Request.aggregate(piple)
+    .then((cf) => {
+      // // console.log(chart);
+      // const final = chart.map((val) =>
+      // 	val.items.map((item) => {
+      // 		// console.log(item);
+      // 		return item;
+      // 	})
+      // ); //? disconcerting the item we grouped so we only get it as an a pure array
+      // console.log(final);
+      // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
+      res.json(cf); //? removing all unnecessary arrays from the original array
+    })
+    .catch((err) => res.status(400).json("Error: " + err));
+};
+
+exports.getRequestFullDataByFrame = (req, res) => {
+  const frameId = req.params.id;
+
+  const piple = [
+    {
+      $addFields: {
+        stageId_id: {
+          $cond: {
+            if: {
+              $eq: ["$stageId", ""],
+            },
+            then: "",
+            else: {
+              $toObjectId: "$stageId",
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "stages",
+        localField: "stageId_id",
+        foreignField: "_id",
+        as: "stageId_n",
+      },
+    },
+    {
+      $addFields: {
+        professionId_id: {
+          $cond: {
+            if: {
+              $eq: ["$professionId", ""],
+            },
+            then: "",
+            else: {
+              $toObjectId: "$professionId",
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "professions",
+        localField: "professionId_id",
+        foreignField: "_id",
+        as: "professionId_n",
+      },
+    },
+    {
+      $unwind: "$professionId_n", // Unwind to get single documents for each profession
+    },
+    {
+      $match: {
+        "professionId_n.frameId": frameId, // Filter by frameId
+      },
     },
   ];
   Request.aggregate(piple)
