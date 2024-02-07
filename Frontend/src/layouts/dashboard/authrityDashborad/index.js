@@ -1,3 +1,4 @@
+/* eslint-disable eqeqeq */
 /* eslint-disable import/no-unresolved */
 /* eslint-disable prettier/prettier */
 /* eslint-disable no-param-reassign */
@@ -21,7 +22,7 @@ Coded by www.creative-tim.com
 */
 /* eslint-disable no-unused-vars */
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 // @mui material components
 import { Autocomplete, Box, Button, Dialog, DialogContent } from "@mui/material";
@@ -90,6 +91,16 @@ function Dashboard() {
   const [data, setData] = useState({
     // commanderNotes: "",
     statuses: [],
+    professionId: "",
+    numOfAllCreatedRequestToday: 0,
+    numOfAllOpenRequest: 0,
+    numOfAllRequest: 0,
+    numOfStatus25: 0,
+    numOfStatus50: 0,
+    numOfStatus75: 0,
+    numOfStatus100: 0,
+    numOfStatus888: 0,
+    numOfStatus999: 0,
   });
 
   const handleChange = (evt) => {
@@ -112,7 +123,46 @@ function Dashboard() {
   };
 
   // מכניס את כל היחידות מהבנק
-  useEffect(() => {
+  useMemo(() => {
+    axios
+      .post(`http://localhost:5000/authrityManagmentAPI/Request/getDashboardData`, [])
+      .then(async (response) => {
+        if (response.data.length > 0) {
+          console.log(response.data[0]);
+          setData({
+            ...data,
+            numOfAllCreatedRequestToday: response.data[0].numOfAllCreatedRequestToday,
+            numOfAllOpenRequest: response.data[0].numOfAllOpenRequest,
+            numOfAllRequest: response.data[0].numOfAllRequest,
+            numOfStatus25: response.data[0].numOfStatus25,
+            numOfStatus50: response.data[0].numOfStatus50,
+            numOfStatus75: response.data[0].numOfStatus75,
+            numOfStatus100: response.data[0].numOfStatus100,
+            numOfStatus888: response.data[0].numOfStatus100,
+            numOfStatus999: response.data[0].numOfStatus999,
+          });
+        } else {
+          setData({
+            // commanderNotes: "",
+            statuses: [],
+            professionId: "",
+            numOfAllCreatedRequestToday: 0,
+            numOfAllOpenRequest: 0,
+            numOfAllRequest: 0,
+            numOfStatus25: 0,
+            numOfStatus50: 0,
+            numOfStatus75: 0,
+            numOfStatus100: 0,
+            numOfStatus888: 0,
+            numOfStatus999: 0,
+          });
+        }
+        // [...msdArray, ...response.data];
+        // console.log(msdArray);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/Profession/fullData`)
       .then((response) => {
@@ -249,23 +299,14 @@ function Dashboard() {
   );
 
   const statusesArr = [
-    'ממתין להתייחסות בה"ד 20',
-    "ממתין לזימון",
-    "ביצע מבחן",
-    "הוסמך",
-    "לא עומד בקריטריונים",
-    "לא הוסמך",
+    { name: "ממתין להתייחסות בה'ד 20", value: "25", color: "info" },
+    { name: "ממתין לזימון", value: "50", color: "warning" },
+    { name: "ביצע מבחן", value: "75", color: "primary" },
+    { name: "הוסמך", value: "100", color: "success" },
+    { name: "לא עומד בקריטריונים", value: "888", color: "error" },
+    { name: "לא הוסמך", value: "999", color: "error" },
   ];
   const statusesColors = ["info", "warning", "primary", "success", "error", "error"];
-  const toggleStatus = (status) => {
-    const arr = [...data.statuses];
-    if (data.statuses.includes(status)) {
-      setData((prev) => ({ ...prev, statuses: arr.filter((statusEl) => statusEl !== status) }));
-    } else {
-      arr.push(status);
-      setData((prev) => ({ ...prev, statuses: arr }));
-    }
-  };
 
   function isInThisWeek(israelDate) {
     // Get the current date in Israel time
@@ -356,9 +397,9 @@ function Dashboard() {
       open += 1;
     }
   });
-  console.log(statusCountArr);
+  // console.log(statusCountArr);
   const byNamesArr = [];
-  console.log(carTypesCount);
+  // console.log(carTypesCount);
   Object.entries(carTypesCount).forEach(([key, value]) => {
     const type = carTypesData.find((el) => el._id === key);
     if (type) {
@@ -378,6 +419,53 @@ function Dashboard() {
     // typeNames.push(top.name);
     typesNumbers.push(top.value);
   });
+
+  const filterData = () => {
+    const sentData = {
+      gdodId: [chosenGdod],
+      status: data.statuses.map((status) => status.value),
+      professionId: data.professionId.id,
+    };
+    axios
+      .post(`http://localhost:5000/authrityManagmentAPI/Request/getDashboardData`, sentData)
+      .then(async (response) => {
+        if (response.data.length > 0) {
+          console.log(response.data[0]);
+          setData({
+            ...data,
+            numOfAllCreatedRequestToday: response.data[0].numOfAllCreatedRequestToday,
+            numOfAllOpenRequest: response.data[0].numOfAllOpenRequest,
+            numOfAllRequest: response.data[0].numOfAllRequest,
+            numOfStatus25: response.data[0].numOfStatus25,
+            numOfStatus50: response.data[0].numOfStatus50,
+            numOfStatus75: response.data[0].numOfStatus75,
+            numOfStatus100: response.data[0].numOfStatus100,
+            numOfStatus888: response.data[0].numOfStatus100,
+            numOfStatus999: response.data[0].numOfStatus999,
+          });
+        } else {
+          setData({
+            // commanderNotes: "",
+            statuses: [],
+            professionId: "",
+            numOfAllCreatedRequestToday: 0,
+            numOfAllOpenRequest: 0,
+            numOfAllRequest: 0,
+            numOfStatus25: 0,
+            numOfStatus50: 0,
+            numOfStatus75: 0,
+            numOfStatus100: 0,
+            numOfStatus888: 0,
+            numOfStatus999: 0,
+          });
+        }
+        // [...msdArray, ...response.data];
+        // console.log(msdArray);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  };
   // console.log(data.statuses);
   const dashboard = () => (
     <>
@@ -554,13 +642,30 @@ function Dashboard() {
                   sx={{
                     marginRight: 2,
                   }}
-                  color={statusesColors[index]}
-                  variant={data.statuses.includes(status) ? "contained" : "outlined"}
+                  color={status.color}
+                  variant={
+                    data.statuses.findIndex((obj) => obj.value == status.value) != -1
+                      ? "contained"
+                      : "outlined"
+                  }
                   onClick={() => {
-                    toggleStatus(status);
+                    console.log(`status clicked: ${status.name}`);
+                    console.log(data.statuses);
+                    const statusesIndex = data.statuses.findIndex(
+                      (obj) => obj.value == status.value
+                    );
+                    const arr = data.statuses;
+                    if (statusesIndex != -1) {
+                      arr.splice(statusesIndex, 1);
+                    } else {
+                      arr.push(status);
+                    }
+                    console.log(data.statuses);
+                    setData({ ...data, statuses: arr });
                   }}
+                  value={status.value}
                 >
-                  {status}
+                  {status.name}
                 </MDButton>
               ))}
             </Col>
@@ -607,7 +712,7 @@ function Dashboard() {
               <MDButton
                 color="mekatnar"
                 variant="gradient"
-                onClick={() => window.alert("הסינון התבצע בהצלחה")}
+                onClick={filterData}
                 sx={{
                   marginBottom: 2,
                 }}
@@ -633,14 +738,22 @@ function Dashboard() {
             icon="table_view"
             title={`סה"כ בקשות`}
             // description="מספר הזמנות הגרירה שקיימות"
-            value={filteredOrders.length}
+            value={data.numOfAllRequest}
           />
         </Grid>
         <Grid item xs={4}>
-          <DefaultInfoCard icon="today" title="בקשות שנפתחו היום" value={today} />
+          <DefaultInfoCard
+            icon="today"
+            title="בקשות שנפתחו היום"
+            value={data.numOfAllCreatedRequestToday}
+          />
         </Grid>
         <Grid item xs={4}>
-          <DefaultInfoCard icon="table_view" title="בקשות פתוחות" value={open} />
+          <DefaultInfoCard
+            icon="table_view"
+            title="בקשות פתוחות"
+            value={data.numOfAllOpenRequest}
+          />
         </Grid>
         {/* </Grid>
         </Grid> */}
@@ -672,7 +785,14 @@ function Dashboard() {
               datasets: {
                 label: "סטטוס הזמנה",
                 backgroundColors: statusesColors,
-                data: statusCountArr,
+                data: [
+                  data.numOfStatus25,
+                  data.numOfStatus50,
+                  data.numOfStatus75,
+                  data.numOfStatus100,
+                  data.numOfStatus888,
+                  data.numOfStatus999,
+                ],
               },
             }}
           />

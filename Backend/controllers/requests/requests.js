@@ -291,15 +291,15 @@ exports.getDashboardData = (req, res) => {
   pipeline.push(
     {
       $addFields: {
-        tempAllRequest: {
-          $cond: {
-            if: {
-              $in: ["$status", ["50"]],
-            },
-            then: 1,
-            else: 0,
-          },
-        },
+        // tempAllRequest: {
+        //   $cond: {
+        //     if: {
+        //       $in: ["$status", ["50"]],
+        //     },
+        //     then: 1,
+        //     else: 0,
+        //   },
+        // },
         tempAllCreatedRequestToday: {
           $cond: {
             if: {
@@ -391,7 +391,7 @@ exports.getDashboardData = (req, res) => {
       $group: {
         _id: null,
         numOfAllRequest: {
-          $sum: "$tempAllRequest",
+          $sum: 1,
         },
         numOfAllOpenRequest: {
           $sum: "$tempAllOpenRequest",
