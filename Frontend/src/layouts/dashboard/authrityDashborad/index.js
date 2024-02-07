@@ -20,29 +20,29 @@ Coded by www.creative-tim.com
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 */
 /* eslint-disable no-unused-vars */
-import React, { useEffect, useState } from "react";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
+import React, { useEffect, useState } from "react";
 
 // @mui material components
-import Grid from "@mui/material/Grid";
-import Card from "@mui/material/Card";
-import Icon from "@mui/material/Icon";
-import TextField from "@mui/material/TextField";
-import MenuItem from "@mui/material/MenuItem";
-import Tooltip from "@mui/material/Tooltip";
 import { Autocomplete, Box, Button, Dialog, DialogContent } from "@mui/material";
+import Card from "@mui/material/Card";
+import Grid from "@mui/material/Grid";
+import Icon from "@mui/material/Icon";
+import MenuItem from "@mui/material/MenuItem";
+import TextField from "@mui/material/TextField";
+import Tooltip from "@mui/material/Tooltip";
 import { setMiniSidenav, setOpenConfigurator, useMaterialUIController } from "context";
 
 // Material Dashboard 2 React components
 import MDBox from "components/MDBox";
 
 // Material Dashboard 2 React example components
-import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
-import DashboardNavbar from "examples/Navbars/DashboardNavbar";
-import Footer from "examples/Footer";
+import MDButton from "components/MDButton";
 import DefaultInfoCard from "examples/Cards/InfoCards/DefaultInfoCard";
 import PieChart from "examples/Charts/PieChart";
-import MDButton from "components/MDButton";
+import Footer from "examples/Footer";
+import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
+import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 
 // Dashboard components
 import VerticalBarChart from "examples/Charts/BarCharts/VerticalBarChart";
@@ -90,6 +90,17 @@ function Dashboard() {
   const [data, setData] = useState({
     // commanderNotes: "",
     statuses: [],
+    statusesValues: [],
+    professionId: "",
+    numOfAllCreatedRequestToday: 0,
+    numOfAllOpenRequest: 0,
+    numOfAllRequest: 0,
+    numOfStatus25: 0,
+    numOfStatus50: 0,
+    numOfStatus75: 0,
+    numOfStatus100: 0,
+    numOfStatus888: 0,
+    numOfStatus999: 0,
   });
 
   const handleChange = (evt) => {
@@ -113,6 +124,29 @@ function Dashboard() {
 
   // מכניס את כל היחידות מהבנק
   useEffect(() => {
+    axios
+      .post(`http://localhost:5000/authrityManagmentAPI/Request/getDashboardData`, [])
+      .then(async (response) => {
+        delete response.data[0]._id;
+        console.log(response.data[0]);
+        setData({
+          ...data,
+          numOfAllCreatedRequestToday: response.data[0].numOfAllCreatedRequestToday,
+          numOfAllOpenRequest: response.data[0].numOfAllOpenRequest,
+          numOfAllRequest: response.data[0].numOfAllRequest,
+          numOfStatus25: response.data[0].numOfStatus25,
+          numOfStatus50: response.data[0].numOfStatus50,
+          numOfStatus75: response.data[0].numOfStatus75,
+          numOfStatus100: response.data[0].numOfStatus100,
+          numOfStatus888: response.data[0].numOfStatus100,
+          numOfStatus999: response.data[0].numOfStatus999,
+        });
+        // [...msdArray, ...response.data];
+        // console.log(msdArray);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/Profession/fullData`)
       .then((response) => {
@@ -256,15 +290,19 @@ function Dashboard() {
     "לא עומד בקריטריונים",
     "לא הוסמך",
   ];
+  const statusesValuesArr = ["25", "50", "75", "100", "888", "999"];
   const statusesColors = ["info", "warning", "primary", "success", "error", "error"];
-  const toggleStatus = (status) => {
+  const toggleStatus = (status, index) => {
     const arr = [...data.statuses];
     if (data.statuses.includes(status)) {
       setData((prev) => ({ ...prev, statuses: arr.filter((statusEl) => statusEl !== status) }));
+      setData((prev) => ({ ...prev, statusesValues: statusesValuesArr[index].valueOf }));
     } else {
       arr.push(status);
       setData((prev) => ({ ...prev, statuses: arr }));
+      setData((prev) => ({ ...prev, statusesValues: statusesValuesArr }));
     }
+    console.log(data.statusesValues);
   };
 
   function isInThisWeek(israelDate) {
@@ -378,10 +416,41 @@ function Dashboard() {
     // typeNames.push(top.name);
     typesNumbers.push(top.value);
   });
+
+  const filterData = () => {
+    const sentData = {
+      gdodId: chosenGdod,
+      status: data.statusesValues,
+      professionId: data.professionId.id,
+    };
+    axios
+      .post(`http://localhost:5000/authrityManagmentAPI/Request/getDashboardData`, sentData)
+      .then(async (response) => {
+        delete response.data[0]._id;
+        console.log(response.data[0]);
+        setData({
+          ...data,
+          numOfAllCreatedRequestToday: response.data[0].numOfAllCreatedRequestToday,
+          numOfAllOpenRequest: response.data[0].numOfAllOpenRequest,
+          numOfAllRequest: response.data[0].numOfAllRequest,
+          numOfStatus25: response.data[0].numOfStatus25,
+          numOfStatus50: response.data[0].numOfStatus50,
+          numOfStatus75: response.data[0].numOfStatus75,
+          numOfStatus100: response.data[0].numOfStatus100,
+          numOfStatus888: response.data[0].numOfStatus100,
+          numOfStatus999: response.data[0].numOfStatus999,
+        });
+        // [...msdArray, ...response.data];
+        // console.log(msdArray);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  };
   // console.log(data.statuses);
   const dashboard = () => (
     <>
-      <Box
+      <MDBox
         sx={{
           display: "flex",
           justifyContent: "space-between",
@@ -405,11 +474,11 @@ function Dashboard() {
         >
           סינון
         </MDButton>
-      </Box>
+      </MDBox>
 
       {filterOpen && (
         <MDBox py={3}>
-          <Row>
+          {/* <Row>
             <Col>
               <MDBox
                 color="black"
@@ -455,7 +524,7 @@ function Dashboard() {
                 </Row>
               </MDBox>
             </Col>
-          </Row>
+          </Row> */}
 
           <Row>
             <Col>
@@ -557,7 +626,7 @@ function Dashboard() {
                   color={statusesColors[index]}
                   variant={data.statuses.includes(status) ? "contained" : "outlined"}
                   onClick={() => {
-                    toggleStatus(status);
+                    toggleStatus(status, index);
                   }}
                 >
                   {status}
@@ -595,6 +664,34 @@ function Dashboard() {
               />
             </Col>
           </Row>
+          <Row>
+            <Col
+              style={{
+                justifyContent: "left",
+                alignContent: "left",
+                textAlign: "left",
+                marginTop: "1rem",
+              }}
+            >
+              <MDButton
+                color="mekatnar"
+                variant="gradient"
+                onClick={() => filterData()}
+                sx={{
+                  marginBottom: 2,
+                }}
+                // onClick={() => {
+                //   // setIsInfoPressed(true);
+                //   // setpressedID(hozla._id);
+                // }}
+                // circular="true"
+                size="medium"
+                startIcon={<Icon>search</Icon>}
+              >
+                החל סינון{" "}
+              </MDButton>
+            </Col>
+          </Row>
         </MDBox>
       )}
       <Grid container spacing={3}>
@@ -605,14 +702,22 @@ function Dashboard() {
             icon="table_view"
             title={`סה"כ בקשות`}
             // description="מספר הזמנות הגרירה שקיימות"
-            value={filteredOrders.length}
+            value={data.numOfAllRequest}
           />
         </Grid>
         <Grid item xs={4}>
-          <DefaultInfoCard icon="today" title="בקשות שנפתחו היום" value={today} />
+          <DefaultInfoCard
+            icon="today"
+            title="בקשות שנפתחו היום"
+            value={data.numOfAllCreatedRequestToday}
+          />
         </Grid>
         <Grid item xs={4}>
-          <DefaultInfoCard icon="table_view" title="בקשות פתוחות" value={open} />
+          <DefaultInfoCard
+            icon="table_view"
+            title="בקשות פתוחות"
+            value={data.numOfAllOpenRequest}
+          />
         </Grid>
         {/* </Grid>
         </Grid> */}
@@ -644,7 +749,14 @@ function Dashboard() {
               datasets: {
                 label: "סטטוס הזמנה",
                 backgroundColors: statusesColors,
-                data: statusCountArr,
+                data: [
+                  data.numOfStatus25,
+                  data.numOfStatus50,
+                  data.numOfStatus75,
+                  data.numOfStatus100,
+                  data.numOfStatus888,
+                  data.numOfStatus999,
+                ],
               },
             }}
           />
