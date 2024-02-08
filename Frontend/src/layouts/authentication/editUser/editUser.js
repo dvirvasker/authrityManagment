@@ -251,11 +251,11 @@ function EditUser() {
     let flag = true;
     const ErrorReason = [];
 
-    if (editUserData.personalnumber === "") {
-      flag = false;
-      ErrorReason.push("אנא הכנס מספר אישי");
-      // toast.error(ErrorReason);
-    }
+    // if (editUserData.personalnumber.length < 8 || editUserData.personalnumber === "") {
+    //   flag = false;
+    //   ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
+    //   // toast.error(ErrorReason);
+    // }
     if (editUserData.password === "") {
       flag = false;
       ErrorReason.push("אנא הכנס סיסמא");
@@ -289,6 +289,8 @@ function EditUser() {
     }
     const c = editUserData.personalnumber.charAt(0);
     if (
+      editUserData.personalnumber.length < 8 ||
+      editUserData.personalnumber === "" ||
       !(
         c.toLowerCase() === "s" ||
         c.toLowerCase() === "c" ||
@@ -297,7 +299,7 @@ function EditUser() {
       )
     ) {
       flag = false;
-      ErrorReason.push("אנא הכנס מספר אישי תקין");
+      ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
       // toast.error(ErrorReason);
     }
 
@@ -381,6 +383,7 @@ function EditUser() {
               label="מספר אישי"
               value={editUserData.personalnumber}
               fullWidth
+              inputProps={{ maxLength: 8 }}
             />
           </MDBox>
           <MDBox mb={2}>

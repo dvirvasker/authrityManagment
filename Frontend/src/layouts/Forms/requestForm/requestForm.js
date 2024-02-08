@@ -545,7 +545,7 @@ export default function RequestForm() {
 
     if (
       data.personalnumber == "" ||
-      data.personalnumber.length != 8 ||
+      data.personalnumber.length < 8 ||
       !(
         c.toLowerCase() === "s" ||
         c.toLowerCase() === "c" ||
@@ -565,7 +565,7 @@ export default function RequestForm() {
 
     if (
       data.personalnumberCreator == "" ||
-      data.personalnumberCreator.length != 8 ||
+      data.personalnumberCreator.length < 8 ||
       !(
         c3.toLowerCase() === "s" ||
         c3.toLowerCase() === "c" ||
@@ -624,7 +624,7 @@ export default function RequestForm() {
       recommandationFile.length == 0
     ) {
       flag = false;
-      ErrorReason.push("(על ידי מילוי השדות או העלאת קובץ) אנא השלם את פרטי החווד והמלצות");
+      ErrorReason.push("אנא השלם את פרטי החוות דעת - ע”י מילוי השדות ו/או העלאת הקובץ");
     }
 
     if (
@@ -636,13 +636,13 @@ export default function RequestForm() {
         data.recommandation == "")
     ) {
       flag = false;
-      ErrorReason.push("אנא השלם את פרטי החווד והמלצות");
+      ErrorReason.push("יש להשלים את פרטי החוות דעת");
     }
 
     if (
       recommandationFile.length == 0 &&
       (data.signaturePersonalnumber == "" ||
-        data.signaturePersonalnumber.length != 8 ||
+        data.signaturePersonalnumber.length < 8 ||
         !(
           c.toLowerCase() === "s" ||
           c.toLowerCase() === "c" ||
@@ -1087,7 +1087,7 @@ export default function RequestForm() {
   };
   const NavigateUser = () => {
     if (data.NavigateToReferrer) {
-      // navigate("/casualtiesTable");
+      // navigate("/");
       window.location.href = window.location.href;
     }
   };
@@ -1214,7 +1214,11 @@ export default function RequestForm() {
                 role="form"
               >
                 <FormGroup>
-                  <Row>
+                  <Row
+                    style={{
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1245,10 +1249,16 @@ export default function RequestForm() {
                         name="personalnumberCreator"
                         value={data.personalnumberCreator}
                         onChange={handleChange}
+                        maxlength="8"
                       />
                     </Col>
                   </Row>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1279,6 +1289,7 @@ export default function RequestForm() {
                         name="personalnumber"
                         value={data.personalnumber}
                         onChange={handleChange}
+                        maxlength="8"
                       />
                     </Col>
                     <Col
@@ -1308,7 +1319,12 @@ export default function RequestForm() {
                   </Row>
                 </FormGroup>
                 <FormGroup>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col>
                       <FormGroup>
                         <h6>פיקוד</h6>
@@ -1426,7 +1442,12 @@ export default function RequestForm() {
                   </Row>
                 </FormGroup>
                 <FormGroup>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1486,7 +1507,12 @@ export default function RequestForm() {
                   data.professionId.stagesData.length !== 0 &&
                   data.professionId.stagesData.tasks?.length !== 0 && (
                     <FormGroup>
-                      <Row>
+                      <Row
+                        style={{
+                          marginTop: "1rem",
+                          marginBottom: "1rem",
+                        }}
+                      >
                         <Col
                           style={{
                             justifyContent: "right",
@@ -1520,7 +1546,12 @@ export default function RequestForm() {
                   <MDTypography variant="caption" fontWeight="medium" color="error" mt={1}>
                     אנא מלא את שדות המלצת בוחן האוגדה או הכנס את קובץ המלצת הבוחן למערכת{" "}
                   </MDTypography>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1550,7 +1581,12 @@ export default function RequestForm() {
                     </Col>
                   </Row>
 
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1597,6 +1633,7 @@ export default function RequestForm() {
                         name="signaturePersonalnumber"
                         value={data.signaturePersonalnumber}
                         onChange={handleChange}
+                        maxlength="8"
                       />
                     </Col>
                     <Col
@@ -1649,7 +1686,12 @@ export default function RequestForm() {
                       />
                     </Col>
                   </Row>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",

@@ -857,7 +857,11 @@ export default function RequestFormDB() {
                 role="form"
               >
                 <FormGroup>
-                  <Row>
+                  <Row
+                    style={{
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -893,7 +897,12 @@ export default function RequestFormDB() {
                       />
                     </Col>
                   </Row>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -956,7 +965,12 @@ export default function RequestFormDB() {
                   </Row>
                 </FormGroup>
                 <FormGroup>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1065,7 +1079,12 @@ export default function RequestFormDB() {
                   </Row>
                 </FormGroup>
                 <FormGroup>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1126,7 +1145,12 @@ export default function RequestFormDB() {
                 </FormGroup>
                 {reportData.tasks?.length !== 0 && (
                   <FormGroup>
-                    <Row>
+                    <Row
+                      style={{
+                        marginTop: "1rem",
+                        marginBottom: "1rem",
+                      }}
+                    >
                       <Col
                         style={{
                           justifyContent: "right",
@@ -1194,7 +1218,12 @@ export default function RequestFormDB() {
                   </FormGroup>
                 </FormGroup>
                 <FormGroup>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1298,7 +1327,12 @@ export default function RequestFormDB() {
                       />
                     </Col>
                   </Row>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1375,7 +1409,12 @@ export default function RequestFormDB() {
                   </MDTypography>
                 </MDBox>
                 <FormGroup>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1407,7 +1446,12 @@ export default function RequestFormDB() {
                         </option>
                       </Input>
                     </Col>
-                    <Row>
+                    <Row
+                      style={{
+                        marginTop: "1rem",
+                        marginBottom: "1rem",
+                      }}
+                    >
                       <Col
                         style={{
                           justifyContent: "right",
@@ -1441,7 +1485,12 @@ export default function RequestFormDB() {
                       </Col>
                     </Row>
                   </Row>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1487,7 +1536,12 @@ export default function RequestFormDB() {
                       </MDTypography>
                     </MDBox>
                     <FormGroup>
-                      <Row>
+                      <Row
+                        style={{
+                          marginTop: "1rem",
+                          marginBottom: "1rem",
+                        }}
+                      >
                         <Col
                           style={{
                             justifyContent: "right",
@@ -1590,7 +1644,12 @@ export default function RequestFormDB() {
                       </Row>
                     </FormGroup>
                     <FormGroup>
-                      <Row>
+                      <Row
+                        style={{
+                          marginTop: "1rem",
+                          marginBottom: "1rem",
+                        }}
+                      >
                         <Col
                           style={{
                             justifyContent: "center",
@@ -1624,7 +1683,12 @@ export default function RequestFormDB() {
                   </>
                 )}
                 <FormGroup>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col>
                       <div style={{ paddingRight: "200px" }}>
                         <MDButton

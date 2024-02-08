@@ -289,7 +289,7 @@ export default function App() {
                   </Route> */}
 
                   <Route path="/Error404" element={<Error404 />} />
-                  <Route path="/" element={<Navigate to="/RequestTable" />} />
+                  <Route path="/" element={<Navigate to="/dashboard" />} />
                   <Route path="*" element={<Error404 />} />
                 </Routes>
               ) : user.user.admin === "1" || user.user.admin === "2" || user.user.admin === "3" ? (

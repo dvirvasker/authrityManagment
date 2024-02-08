@@ -235,11 +235,11 @@ function SignUpUser() {
     let flag = true;
     const ErrorReason = [];
 
-    if (signUpData.personalnumber === "") {
-      flag = false;
-      ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
-      // toast.error(ErrorReason);
-    }
+    // if (signUpData.personalnumber === "" || signUpData.personalnumber.length <= 8) {
+    //   flag = false;
+    //   ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
+    //   // toast.error(ErrorReason);
+    // }
     if (signUpData.password === "") {
       flag = false;
       ErrorReason.push("אנא הכנס סיסמא");
@@ -273,6 +273,8 @@ function SignUpUser() {
     }
     const c = signUpData.personalnumber.charAt(0);
     if (
+      signUpData.personalnumber === "" ||
+      signUpData.personalnumber.length < 8 ||
       !(
         c.toLowerCase() === "s" ||
         c.toLowerCase() === "c" ||
@@ -370,6 +372,7 @@ function SignUpUser() {
               value={signUpData.personalnumber}
               fullWidth
               helperText="s\m\c\o נא להזין מספר אישי עם קידומת"
+              inputProps={{ maxLength: 8 }}
             />
           </MDBox>
           <MDBox mb={2}>
