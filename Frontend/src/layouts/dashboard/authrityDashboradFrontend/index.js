@@ -40,7 +40,7 @@ import MDBox from "components/MDBox";
 // Material Dashboard 2 React example components
 import MDButton from "components/MDButton";
 import DefaultInfoCard from "examples/Cards/InfoCards/DefaultInfoCard";
-import PieChart from "examples/Charts/PieChart";
+import PieChartLabel from "examples/Charts/PieChartLabel";
 import Footer from "examples/Footer";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
@@ -430,7 +430,15 @@ function Dashboard() {
               </MDBox>
             </Col>
           </Row> */}
-          <MDBox color="black" bgColor="lightGray" borderRadius="lg" opacity={1} p={2}>
+          <MDBox
+            shadow="xl"
+            coloredShadow="mekatnar"
+            // bgColor="lightGray"
+            borderRadius="lg"
+            opacity={1}
+            p={2}
+            mb={2}
+          >
             <Row>
               <Col>
                 <FormGroup>
@@ -663,7 +671,7 @@ function Dashboard() {
           />
         </Grid> */}
         <Grid item xs={6}>
-          <PieChart
+          <PieChartLabel
             icon={{ color: "mekatnar", component: "pie_chart" }}
             title="סטטוס"
             description="כמות בקשות לפי סטטוס"
