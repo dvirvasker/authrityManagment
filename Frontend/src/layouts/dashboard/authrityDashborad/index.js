@@ -102,7 +102,7 @@ function Dashboard() {
     numOfStatus888: 0,
     numOfStatus999: 0,
   });
-
+  const gdodArray = [];
   const handleChange = (evt) => {
     const { value, name } = evt.target;
     // console.log(value);
@@ -180,7 +180,7 @@ function Dashboard() {
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
       .then((response) => {
-        // console.log("מדפיס מערך פיקודים");
+        console.log(response.data.data);
         setBankData(response.data.data);
         setPikods(
           Object.entries(response.data.data.Unit_bank.pikods).map(([key, value]) => ({
@@ -306,7 +306,6 @@ function Dashboard() {
     { name: "לא עומד בקריטריונים", value: "888", color: "error" },
     { name: "לא הוסמך", value: "999", color: "error" },
   ];
-  const statusesColors = ["info", "warning", "primary", "success", "error", "error"];
 
   function isInThisWeek(israelDate) {
     // Get the current date in Israel time
@@ -421,8 +420,14 @@ function Dashboard() {
   });
 
   const filterData = () => {
+    if (chosenGdod !== "בחר") {
+      gdodArray.push(chosenGdod);
+    } else if (chosenHativa !== "בחר") {
+      console.log(bankData.Unit_bank.hativas);
+    }
+
     const sentData = {
-      gdodId: [chosenGdod],
+      gdodId: gdodArray,
       status: data.statuses.map((status) => status.value),
       professionId: data.professionId.id,
     };
@@ -781,10 +786,10 @@ function Dashboard() {
             title="סטטוס"
             description="כמות בקשות לפי סטטוס"
             chart={{
-              labels: statusesArr,
+              labels: statusesArr.map((statusLabel) => statusLabel.name),
               datasets: {
                 label: "סטטוס הזמנה",
-                backgroundColors: statusesColors,
+                backgroundColors: statusesArr.map((statusColor) => statusColor.color),
                 data: [
                   data.numOfStatus25,
                   data.numOfStatus50,

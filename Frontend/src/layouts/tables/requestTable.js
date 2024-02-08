@@ -62,6 +62,7 @@ const { user } = isAuthenticated();
 const requestTable = () => {
   const [dbError, setDbError] = useState(false);
   const [toAddFile, setToAddFile] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
 
   const [professions, settyprofessions] = useState("בחר");
   const [statusre, setstatusre] = useState("בחר");
@@ -80,9 +81,23 @@ const requestTable = () => {
   const [chosenGdod, setChosenGdod] = useState("בחר");
 
   const [userFrame, setUserFrame] = useState({ name: "" });
+  const [data, setData] = useState({
+    // commanderNotes: "",
+    statuses: [],
+    statusesValue: [],
+  });
 
   // eslint-disable-next-line global-require
   const XLSX = require("xlsx");
+
+  const statusesArr = [
+    { name: "ממתין להתייחסות בה'ד 20", value: "25", color: "info" },
+    { name: "ממתין לזימון", value: "50", color: "warning" },
+    { name: "ביצע מבחן", value: "75", color: "primary" },
+    { name: "הוסמך", value: "100", color: "success" },
+    { name: "לא עומד בקריטריונים", value: "888", color: "error" },
+    { name: "לא הוסמך", value: "999", color: "error" },
+  ];
 
   useEffect(() => {
     axios
@@ -149,7 +164,14 @@ const requestTable = () => {
     rows: pRows,
     dbError: dbe,
     setDBerror: setDbe,
-  } = requestTableData(chosenPikod, chosenOgda, chosenHativa, chosenGdod, professions, statusre);
+  } = requestTableData(
+    chosenPikod,
+    chosenOgda,
+    chosenHativa,
+    chosenGdod,
+    professions,
+    data.statusesValue
+  );
   const handleErrorClose = () => {
     setDbError(true);
     setDbe(false);
@@ -445,86 +467,102 @@ const requestTable = () => {
                 </Grid>
                 {/* </Link> */}
               </Grid>
+              <Grid style={{ position: "static", top: "7px" }}>
+                <MDButton
+                  variant="gradient"
+                  onClick={() => setFilterOpen(!filterOpen)}
+                  // onClick={() => {
+                  //   // setIsInfoPressed(true);
+                  //   // setpressedID(hozla._id);
+                  // }}
+                  // circular="true"
+                  size="small"
+                  startIcon={<Icon>filter_alt</Icon>}
+                >
+                  סינון
+                </MDButton>
+              </Grid>
             </MDBox>
-            <MDBox mx={2} mt={1} px={2}>
-              <Row>
-                <Col>
-                  <h6>פיקוד</h6>
-                  <Input
-                    placeholder="פיקוד"
-                    type="select"
-                    name="pikod"
-                    value={chosenPikod}
-                    onChange={(evt) => {
-                      // console.log(evt.target.value);
-                      setChosenPikod(evt.target.value);
-                    }}
-                    disabled={chosenOgda !== "בחר"}
-                  >
-                    <option value="בחר">בחר</option>
-                    {pikods.map((pikod) => (
-                      <option value={pikod.id}>{pikod.name}</option>
-                    ))}
-                  </Input>
-                </Col>
+            {filterOpen === true ? (
+              <MDBox mx={2} mt={1} px={2}>
+                <Row>
+                  <Col>
+                    <h6>פיקוד</h6>
+                    <Input
+                      placeholder="פיקוד"
+                      type="select"
+                      name="pikod"
+                      value={chosenPikod}
+                      onChange={(evt) => {
+                        // console.log(evt.target.value);
+                        setChosenPikod(evt.target.value);
+                      }}
+                      disabled={chosenOgda !== "בחר"}
+                    >
+                      <option value="בחר">בחר</option>
+                      {pikods.map((pikod) => (
+                        <option value={pikod.id}>{pikod.name}</option>
+                      ))}
+                    </Input>
+                  </Col>
 
-                <Col>
-                  <h6>אוגדה</h6>
-                  <Input
-                    placeholder="אוגדה"
-                    type="select"
-                    name="ogda"
-                    value={chosenOgda}
-                    onChange={(evt) => {
-                      setChosenOgda(evt.target.value);
-                    }}
-                    disabled={chosenHativa !== "בחר" || chosenPikod === "בחר"}
-                  >
-                    <option value="בחר">בחר</option>
-                    {filteredOgdas.map((ogda) => (
-                      <option value={ogda.id}>{ogda.name}</option>
-                    ))}
-                  </Input>
-                </Col>
+                  <Col>
+                    <h6>אוגדה</h6>
+                    <Input
+                      placeholder="אוגדה"
+                      type="select"
+                      name="ogda"
+                      value={chosenOgda}
+                      onChange={(evt) => {
+                        setChosenOgda(evt.target.value);
+                      }}
+                      disabled={chosenHativa !== "בחר" || chosenPikod === "בחר"}
+                    >
+                      <option value="בחר">בחר</option>
+                      {filteredOgdas.map((ogda) => (
+                        <option value={ogda.id}>{ogda.name}</option>
+                      ))}
+                    </Input>
+                  </Col>
 
-                <Col>
-                  <h6>חטיבה</h6>
-                  <Input
-                    placeholder="חטיבה"
-                    type="select"
-                    name="hativa"
-                    value={chosenHativa}
-                    onChange={(evt) => {
-                      setChosenHativa(evt.target.value);
-                    }}
-                    disabled={chosenGdod !== "בחר" || chosenOgda === "בחר"}
-                  >
-                    <option value="בחר">בחר</option>
-                    {filteredHativas.map((hativa) => (
-                      <option value={hativa.id}>{hativa.name}</option>
-                    ))}
-                  </Input>
-                </Col>
+                  <Col>
+                    <h6>חטיבה</h6>
+                    <Input
+                      placeholder="חטיבה"
+                      type="select"
+                      name="hativa"
+                      value={chosenHativa}
+                      onChange={(evt) => {
+                        setChosenHativa(evt.target.value);
+                      }}
+                      disabled={chosenGdod !== "בחר" || chosenOgda === "בחר"}
+                    >
+                      <option value="בחר">בחר</option>
+                      {filteredHativas.map((hativa) => (
+                        <option value={hativa.id}>{hativa.name}</option>
+                      ))}
+                    </Input>
+                  </Col>
 
-                <Col>
-                  <h6>גדוד</h6>
-                  <Input
-                    placeholder="גדוד"
-                    type="select"
-                    name="gdod"
-                    value={chosenGdod}
-                    onChange={(evt) => {
-                      setChosenGdod(evt.target.value);
-                    }}
-                    disabled={chosenHativa === "בחר"}
-                  >
-                    <option value="בחר">בחר</option>
-                    {filteredGdods.map((gdod) => (
-                      <option value={gdod.id}>{gdod.name}</option>
-                    ))}
-                  </Input>
-                </Col>
-                <Col
+                  <Col>
+                    <h6>גדוד</h6>
+                    <Input
+                      placeholder="גדוד"
+                      type="select"
+                      name="gdod"
+                      value={chosenGdod}
+                      onChange={(evt) => {
+                        setChosenGdod(evt.target.value);
+                      }}
+                      disabled={chosenHativa === "בחר"}
+                    >
+                      <option value="בחר">בחר</option>
+                      {filteredGdods.map((gdod) => (
+                        <option value={gdod.id}>{gdod.name}</option>
+                      ))}
+                    </Input>
+                  </Col>
+                  {/* <Col
                   style={{
                     justifyContent: "right",
                     alignContent: "right",
@@ -548,31 +586,70 @@ const requestTable = () => {
                     <option value="888">לא עומד בקריטריונים</option>
                     <option value="999">לא הוסמך</option>
                   </Input>
-                </Col>
-                <Col
-                  style={{
-                    justifyContent: "right",
-                    alignContent: "right",
-                    textAlign: "right",
-                  }}
-                >
-                  <h6 style={{}}>מקצוע</h6>
-                  <Autocomplete
-                    disablePortal
-                    id="professions"
-                    name="professions"
-                    options={professionsForSelect}
-                    value={professions.id}
-                    selectOnFocus
-                    onChange={(event, newValue) => {
-                      // console.log(newValue);
-                      settyprofessions({ ...professions, professions: newValue });
-                    }} // sx={{ width: 300 }}
-                    renderInput={(params) => <TextField {...params} label="בחר" />}
-                  />
-                </Col>
-              </Row>
-            </MDBox>
+                </Col> */}
+                  <Col
+                    style={{
+                      justifyContent: "right",
+                      alignContent: "right",
+                      textAlign: "right",
+                    }}
+                  >
+                    <h6 style={{}}>מקצוע</h6>
+                    <Autocomplete
+                      disablePortal
+                      id="professions"
+                      name="professions"
+                      options={professionsForSelect}
+                      value={professions.id}
+                      selectOnFocus
+                      onChange={(event, newValue) => {
+                        // console.log(newValue);
+                        settyprofessions({ ...professions, professions: newValue });
+                      }} // sx={{ width: 300 }}
+                      renderInput={(params) => <TextField {...params} label="בחר" />}
+                    />
+                  </Col>
+                </Row>
+                <Row>
+                  <Col>
+                    {statusesArr.map((status, index) => (
+                      <MDButton
+                        sx={{
+                          marginRight: 2,
+                        }}
+                        color={status.color}
+                        variant={
+                          data.statuses.findIndex((obj) => obj.value == status.value) != -1
+                            ? "contained"
+                            : "outlined"
+                        }
+                        onClick={() => {
+                          console.log(`status clicked: ${status.name}`);
+                          console.log(data.statuses);
+                          const statusesIndex = data.statuses.findIndex(
+                            (obj) => obj.value == status.value
+                          );
+                          const arr = data.statuses;
+                          if (statusesIndex != -1) {
+                            arr.splice(statusesIndex, 1);
+                          } else {
+                            arr.push(status);
+                          }
+                          setData({
+                            ...data,
+                            statuses: arr,
+                            statusesValue: arr.map((item) => item.value),
+                          });
+                        }}
+                        value={status.value}
+                      >
+                        {status.name}
+                      </MDButton>
+                    ))}
+                  </Col>
+                </Row>
+              </MDBox>
+            ) : null}
 
             <MDBox>
               {pRows.length !== 0 ? (
