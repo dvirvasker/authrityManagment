@@ -131,21 +131,10 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
 
     let filter5 = [];
 
-    if (statusre == "בחר" || statusre.status == "בחר" || statusre.status == undefined) {
-      filter5 = filter4;
-    } else if (statusre.status == "25") {
-      filter5 = filter4.filter((el) => el.status == 25);
-    } else if (statusre.status == "50") {
-      filter5 = filter4.filter((el) => el.status == 50);
-    } else if (statusre.status == "75") {
-      filter5 = filter4.filter((el) => el.status == 75);
-    } else if (statusre.status == "100") {
-      filter5 = filter4.filter((el) => el.status == 100);
-    } else if (statusre.status == "888") {
-      filter5 = filter4.filter((el) => el.status == 888);
-    } else if (statusre.status == "999") {
-      filter5 = filter4.filter((el) => el.status == 999);
-    }
+    filter5 =
+      statusre === 0 || statusre.length === 0
+        ? filter4
+        : filter4.filter((order) => statusre.includes(order.status));
 
     let filter6 = [];
 
@@ -258,6 +247,7 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
             r.pikodName = pikodT.name;
             // console.log(r);
           });
+          console.log(response.data);
           setRequestDB(response.data);
           setOriginaldata(response.data);
         }
@@ -427,12 +417,12 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
             },
             {
               Header: "מ.א. מתמודד לקידום מקצועי",
-              accessor: "fullName",
+              accessor: "personalnumber",
               align: "center",
             },
             {
               Header: "שם מלא מתמודד לקידום מקצועי",
-              accessor: "personalnumber",
+              accessor: "fullName",
               align: "center",
             },
             {
@@ -489,12 +479,12 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
             },
             {
               Header: "מ.א. מתמודד לקידום מקצועי",
-              accessor: "fullName",
+              accessor: "personalnumber",
               align: "center",
             },
             {
               Header: "שם מלא מתמודד לקידום מקצועי",
-              accessor: "personalnumber",
+              accessor: "fullName",
               align: "center",
             },
             {

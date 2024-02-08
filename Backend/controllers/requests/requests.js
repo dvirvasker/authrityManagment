@@ -254,12 +254,13 @@ exports.getDashboardData = (req, res) => {
   const status = req.body.status; //array
 
   const professionId = req.body.professionId; //string
+  console.log(gdodId);
 
   const todaysDate = new Date();
-
+  console.log(req.body);
   let pipeline = [];
 
-  if (!(gdodId == undefined || gdodId.length === 0)) {
+  if (!(gdodId == undefined || gdodId.length === 0 || gdodId == "בחר")) {
     console.log("Enterd to the gdodId filter");
     pipeline.push({
       $match: {
@@ -420,6 +421,7 @@ exports.getDashboardData = (req, res) => {
       },
     }
   );
+  console.log(pipeline);
   Request.aggregate(pipeline)
     .then((cf) => {
       console.log(cf);
