@@ -440,7 +440,7 @@ export default function SoldierKevaForm() {
   };
   const NavigateUser = () => {
     if (data.NavigateToReferrer) {
-      navigate("/casualtiesTable");
+      navigate("/RequestTable");
       // window.location.href = window.location.href;
     }
   };

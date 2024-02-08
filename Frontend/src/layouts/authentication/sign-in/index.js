@@ -318,7 +318,7 @@ function signIn() {
           textAlign="center"
         >
           <MDTypography variant="h4" fontWeight="medium" color="white" mt={1}>
-            {`התחברות למערכת חללים`}
+            {`התחברות למערכת לקידום מקצועי`}
           </MDTypography>
         </MDBox>
         <MDBox pt={4} pb={3} px={3}>
@@ -332,6 +332,7 @@ function signIn() {
                 variant="standard"
                 label="מספר אישי"
                 value={signInData.personalnumber}
+                helperText="s\m\c\o נא להזין מספר אישי עם קידומת"
                 fullWidth
               />
             </MDBox>

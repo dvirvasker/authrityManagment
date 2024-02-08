@@ -291,15 +291,15 @@ exports.getDashboardData = (req, res) => {
   pipeline.push(
     {
       $addFields: {
-        tempAllRequest: {
-          $cond: {
-            if: {
-              $in: ["$status", ["50"]],
-            },
-            then: 1,
-            else: 0,
-          },
-        },
+        // tempAllRequest: {
+        //   $cond: {
+        //     if: {
+        //       $in: ["$status", ["50"]],
+        //     },
+        //     then: 1,
+        //     else: 0,
+        //   },
+        // },
         tempAllCreatedRequestToday: {
           $cond: {
             if: {
@@ -391,7 +391,7 @@ exports.getDashboardData = (req, res) => {
       $group: {
         _id: null,
         numOfAllRequest: {
-          $sum: "$tempAllRequest",
+          $sum: 1,
         },
         numOfAllOpenRequest: {
           $sum: "$tempAllOpenRequest",
@@ -437,6 +437,102 @@ exports.getDashboardData = (req, res) => {
     .catch((err) => res.status(400).json("Error: " + err));
 };
 
+exports.getDashboardDataGraph = (req, res) => {
+  // const pikodId = req.body.pikodId;
+  // const ogdaId = req.body.ogdaId;
+  // const hativaId =req.body.hativaId;
+  const gdodId = req.body.gdodId; //array
+
+  const status = req.body.status; //array
+
+  const professionId = req.body.professionId; //string
+
+  let pipeline = [];
+
+  if (!(gdodId == undefined || gdodId.length === 0)) {
+    console.log("Enterd to the gdodId filter");
+    pipeline.push({
+      $match: {
+        gdodId: { $in: gdodId },
+      },
+    });
+  }
+
+  if (!(professionId == undefined || professionId == "")) {
+    console.log("Enterd to the professionId filter");
+    pipeline.push({
+      $match: {
+        professionId: professionId,
+      },
+    });
+  }
+
+  if (!(status == undefined || status.length === 0)) {
+    console.log("Enterd to the status filter");
+    pipeline.push({
+      $match: {
+        status: { $in: status },
+      },
+    });
+  }
+
+  //! --------------DATA AFTER ALL FILTERS----------------------
+  console.log("--------------DATA AFTER ALL FILTERS----------------------");
+  pipeline.push(
+    // Group by professionId and count the number of requests per profession
+    {
+      $group: {
+        _id: "$professionId",
+        professionRequests: { $sum: 1 },
+      },
+    },
+    // Sort by the number of requests in descending order
+    { $sort: { professionRequests: -1 } },
+    // Limit to the top 10 professions
+    { $limit: 10 },
+    // Lookup to get information about each profession
+    {
+      $lookup: {
+        from: "professions",
+        localField: "_id",
+        foreignField: "_id",
+        as: "profession",
+      },
+    },
+    // Unwind the profession array to get individual profession documents
+    { $unwind: "$profession" },
+    // Project to reshape the output document
+    {
+      $project: {
+        _id: 0,
+        profession: {
+          _id: 1,
+          name: "$profession.name",
+          number: "$profession.number",
+          frameId: "$profession.frameId",
+          stages: "$profession.stages",
+          requestCount: "$professionRequests",
+        },
+      },
+    }
+  );
+  Request.aggregate(pipeline)
+    .then((cf) => {
+      console.log(cf);
+      // // console.log(chart);
+      // const final = chart.map((val) =>
+      // 	val.items.map((item) => {
+      // 		// console.log(item);
+      // 		return item;
+      // 	})
+      // ); //? disconcerting the item we grouped so we only get it as an a pure array
+      // console.log(final);
+      // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
+      res.json(cf); //? removing all unnecessary arrays from the original array
+    })
+    .catch((err) => res.status(400).json("Error: " + err));
+};
+
 exports.create = (req, res) => {
   const requestID = req.body.requestID;
   const fullName = req.body.fullName;
@@ -454,6 +550,7 @@ exports.create = (req, res) => {
   const recommandationFileId = req.body.recommandationFileId;
   const recommandation = req.body.recommandation;
   const signatureName = req.body.signatureName;
+  const signatureRole = req.body.signatureRole;
   const signatureRank = req.body.signatureRank;
   const signaturePersonalnumber = req.body.signaturePersonalnumber;
 
@@ -491,6 +588,7 @@ exports.create = (req, res) => {
     signatureName,
     signatureRank,
     signaturePersonalnumber,
+    signatureRole,
 
     files,
 
@@ -538,6 +636,7 @@ exports.update = (req, res) => {
     request.recommandationFileId = req.body.recommandationFileId;
     request.recommandation = req.body.recommandation;
     request.signatureName = req.body.signatureName;
+    request.signatureRole = req.body.signatureRole;
     request.signatureRank = req.body.signatureRank;
     request.signaturePersonalnumber = req.body.signaturePersonalnumber;
 

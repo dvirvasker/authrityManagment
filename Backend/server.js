@@ -282,7 +282,7 @@ const sendEmailForgetPassword = (mail, pass) => {
           // from: "mail@outlook.com",
           from: process.env.MAIL,
           to: mail,
-          subject: `מערכת לניהול הסמכות לבה"ד 20 - בקשת סיסמא`,
+          subject: `מערכת ללקידום מקצועי - בקשת סיסמא`,
           html: data,
           attachments: [
             {

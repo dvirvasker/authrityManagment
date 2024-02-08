@@ -357,6 +357,10 @@ export default function RequestFormDB() {
     let flag = true;
     const ErrorReason = [];
 
+    if (reportData.status == 25 && reportData.requiredTasks.length === 0) {
+      flag = false;
+      ErrorReason.push("אנא בחר מטלה אחת לפחות");
+    }
     // if (data.fullName == "") {
     //   flag = false;
     //   ErrorReason.push("אנא הכנס שם מלא");
@@ -571,6 +575,7 @@ export default function RequestFormDB() {
       recommandation: reportData.recommandation,
       recommandationFileId: reportData.recommandationFileId,
       signatureName: reportData.signatureName,
+      signatureRole: reportData.signatureRole,
       signatureRank: reportData.signatureRank,
       signaturePersonalnumber: reportData.signaturePersonalnumber,
 
@@ -933,14 +938,20 @@ export default function RequestFormDB() {
                       <h6 style={{}}>פרופיל רפואי</h6>
                       <Input
                         placeholder="פרופיל רפואי"
-                        type="number"
+                        type="select"
                         name="medicalProfile"
                         value={reportData.medicalProfile}
                         onChange={handleChange}
-                        min={21}
-                        max={97}
                         disabled
-                      />
+                      >
+                        <option value="">בחר</option>
+                        <option value="21">21</option>
+                        <option value="45">45</option>
+                        <option value="64">64</option>
+                        <option value="72">72</option>
+                        <option value="82">82</option>
+                        <option value="97">97</option>
+                      </Input>
                     </Col>
                   </Row>
                 </FormGroup>
@@ -1134,7 +1145,7 @@ export default function RequestFormDB() {
                   </FormGroup>
                 )}
                 <FormGroup>
-                  <h5 style={{}}>חווד והמלצות</h5>
+                  <h5 style={{}}>העלאת קבצים</h5>
                   <FormGroup>
                     {showFileRecomendation === false ? (
                       <MDButton color="mekatnar" variant="outlined" onClick={getFilesRecomendation}>
@@ -1191,9 +1202,9 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>המלצת בוחן אוגדה </h6>
+                      <h6 style={{}}>חוות דעת מפקד (רס"ן ומעלה)</h6>
                       <Input
-                        placeholder="המלצת בוחן אוגדה"
+                        placeholder='חוות דעת מפקד (רס"ן ומעלה)'
                         type="textarea"
                         name="recommandation"
                         value={reportData.recommandation}
@@ -1202,7 +1213,21 @@ export default function RequestFormDB() {
                       />
                     </Col>
                   </Row>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
+                    <h6
+                      style={{
+                        justifyContent: "center",
+                        alignContent: "center",
+                        textAlign: "center",
+                      }}
+                    >
+                      פרטי ממליץ הבקשה (רס"ן ומעלה)
+                    </h6>
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1212,7 +1237,7 @@ export default function RequestFormDB() {
                     >
                       <h6 style={{}}>מספר אישי</h6>
                       <Input
-                        placeholder=">מספר אישי"
+                        placeholder="מספר אישי"
                         type="string"
                         name="signaturePersonalnumber"
                         value={reportData.signaturePersonalnumber}
@@ -1235,6 +1260,7 @@ export default function RequestFormDB() {
                         value={reportData.signatureRank}
                         onChange={handleChange}
                         disabled
+                        // helperText='רס"ן ומעלה'
                       />
                     </Col>
                     <Col
@@ -1250,6 +1276,23 @@ export default function RequestFormDB() {
                         type="string"
                         name="signatureName"
                         value={reportData.signatureName}
+                        onChange={handleChange}
+                        disabled
+                      />
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>תפקיד</h6>
+                      <Input
+                        placeholder="תפקיד"
+                        type="string"
+                        name="signatureRole"
+                        value={reportData.signatureRole}
                         onChange={handleChange}
                         disabled
                       />

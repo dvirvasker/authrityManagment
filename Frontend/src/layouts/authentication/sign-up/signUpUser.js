@@ -237,7 +237,7 @@ function SignUpUser() {
 
     if (signUpData.personalnumber === "") {
       flag = false;
-      ErrorReason.push("אנא הכנס מספר אישי");
+      ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
       // toast.error(ErrorReason);
     }
     if (signUpData.password === "") {
@@ -281,7 +281,7 @@ function SignUpUser() {
       )
     ) {
       flag = false;
-      ErrorReason.push("אנא הכנס מספר אישי תקין");
+      ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
       // toast.error(ErrorReason);
     }
 
@@ -351,7 +351,7 @@ function SignUpUser() {
         textAlign="center"
       >
         <MDTypography variant="h4" fontWeight="medium" color="white" mt={1}>
-          {`הרשמה למערכת ניהול הסמכות לבה"ד 20`}
+          {`הרשמה למערכת לקידום מקצועי`}
         </MDTypography>
         {/* <MDTypography display="block" variant="button" color="white" my={1}>
           הגיע הזמן להירשם אלינו 😉
@@ -369,6 +369,7 @@ function SignUpUser() {
               label="מספר אישי"
               value={signUpData.personalnumber}
               fullWidth
+              helperText="s\m\c\o נא להזין מספר אישי עם קידומת"
             />
           </MDBox>
           <MDBox mb={2}>

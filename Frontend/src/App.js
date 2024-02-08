@@ -88,7 +88,7 @@ import ForgetPassword from "layouts/authentication/forget-password/forgetPasswor
 // import AboutPage from "views/aboutpage/AboutPage";
 
 export default function App() {
-  const brandName = 'מערכת ניהול הסמכות לבה"ד 20';
+  const brandName = "מערכת לקידום מקצועי - חרבות ברזל";
 
   const params = useParams();
 
