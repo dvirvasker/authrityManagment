@@ -106,7 +106,7 @@ function Dashboard() {
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
       .then((response) => {
-        console.log(response.data.data);
+        // console.log(response.data.data);
         setBankData(response.data.data);
         setPikods(
           Object.entries(response.data.data.Unit_bank.pikods).map(([key, value]) => ({
@@ -178,15 +178,15 @@ function Dashboard() {
         // console.log(response.data);
       })
       .catch((error) => {
-        console.log(error);
+        // console.log(error);
       });
   }, [bankData]);
 
   const filteruse = () => {
     const beforfilter = filteredRequests;
-    // console.log(beforfilter);
+    // // console.log(beforfilter);
     let filter1 = [];
-    console.log(pikods);
+    // console.log(pikods);
     if (chosenPikod == "בחר" || chosenPikod == undefined || chosenPikod == "") {
       filter1 = beforfilter;
     } else {
@@ -226,10 +226,10 @@ function Dashboard() {
 
     let filter6 = [];
 
-    console.log(data.professionId);
-    console.log(
-      data.professionId == "בחר" || data.professionId == undefined || data.professionId == null
-    );
+    // console.log(data.professionId);
+    // console.log(
+    //   data.professionId == "בחר" || data.professionId == undefined || data.professionId == null
+    // );
     if (
       data.professionId.length === 0 ||
       data.professionId == "בחר" ||
@@ -240,7 +240,7 @@ function Dashboard() {
     } else {
       filter6 = filter5.filter((el) => el.professionId == data.professionId.id);
     }
-    console.log(filter6);
+    // console.log(filter6);
     setRequestsData(filter6);
   };
 
@@ -543,8 +543,8 @@ function Dashboard() {
                         : "outlined"
                     }
                     onClick={() => {
-                      console.log(`status clicked: ${status.name}`);
-                      console.log(data.statuses);
+                      // console.log(`status clicked: ${status.name}`);
+                      // console.log(data.statuses);
                       const statusesIndex = data.statuses.findIndex(
                         (obj) => obj.value == status.value
                       );
@@ -554,7 +554,7 @@ function Dashboard() {
                       } else {
                         arr.push(status);
                       }
-                      console.log(data.statuses);
+                      // console.log(data.statuses);
                       setData({
                         ...data,
                         statuses: arr,
@@ -634,7 +634,7 @@ function Dashboard() {
           <Grid container spacing={1}> */}
         <Grid item xs={4}>
           <DefaultInfoCard
-            icon="table_view"
+            icon="folder_open"
             title={`סה"כ בקשות`}
             // description="מספר הזמנות הגרירה שקיימות"
             value={requestsData.length}
@@ -648,7 +648,7 @@ function Dashboard() {
           />
         </Grid>
         <Grid item xs={4}>
-          <DefaultInfoCard icon="table_view" title="בקשות פתוחות" value={numOfAllOpenRequest} />
+          <DefaultInfoCard icon="source" title="בקשות פתוחות" value={numOfAllOpenRequest} />
         </Grid>
         {/* </Grid>
         </Grid> */}
