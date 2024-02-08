@@ -1,4 +1,5 @@
 .app__Loader {
+  width: 10rem;
   position: absolute;
   width: 100%;
   height: 100%;
@@ -21,7 +22,7 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 8rem;
+  width: 10rem;
   z-index: 1;
 }
 @media screen and (min-width: 2000px) {
@@ -41,7 +42,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 8rem;
+    width: 10rem;
     z-index: 1;
   }
 }
@@ -49,7 +50,7 @@
 @media screen and (max-width: 1200px) {
   .box {
     position: absolute;
-    width: 8rem;
+    width: 10rem;
     height: 8rem;
     top: calc(50% - 3.5rem);
     left: calc(50% - 4.5rem);
@@ -71,7 +72,7 @@
 @media screen and (max-width: 450px) {
   .box {
     position: absolute;
-    width: 8rem;
+    width: 10rem;
     height: 8rem;
     top: calc(50% - 3.5rem);
     left: calc(50% - 4.5rem);

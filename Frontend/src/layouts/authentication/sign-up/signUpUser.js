@@ -130,7 +130,7 @@ function SignUpUser() {
   // eslint-disable-next-line react/no-unstable-nested-components
   function NavigateUser() {
     if (signUpData.NavigateToReferrer) {
-      navigate("/casualtiesTable");
+      navigate("/RequestTable");
     }
   }
 
@@ -235,11 +235,11 @@ function SignUpUser() {
     let flag = true;
     const ErrorReason = [];
 
-    if (signUpData.personalnumber === "") {
-      flag = false;
-      ErrorReason.push("אנא הכנס מספר אישי");
-      // toast.error(ErrorReason);
-    }
+    // if (signUpData.personalnumber === "" || signUpData.personalnumber.length <= 8) {
+    //   flag = false;
+    //   ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
+    //   // toast.error(ErrorReason);
+    // }
     if (signUpData.password === "") {
       flag = false;
       ErrorReason.push("אנא הכנס סיסמא");
@@ -273,6 +273,8 @@ function SignUpUser() {
     }
     const c = signUpData.personalnumber.charAt(0);
     if (
+      signUpData.personalnumber === "" ||
+      signUpData.personalnumber.length < 8 ||
       !(
         c.toLowerCase() === "s" ||
         c.toLowerCase() === "c" ||
@@ -281,7 +283,7 @@ function SignUpUser() {
       )
     ) {
       flag = false;
-      ErrorReason.push("אנא הכנס מספר אישי תקין");
+      ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
       // toast.error(ErrorReason);
     }
 
@@ -307,7 +309,7 @@ function SignUpUser() {
       admin: signUpData.admin,
       approved: signUpData.admin == "4",
       password: signUpData.password,
-      frame: signUpData.frame,
+      frame: signUpData.admin == "1" ? signUpData.frame : null,
     };
     await axios
       .post(`http://localhost:5000/authrityManagmentAPI/signup`, newUser)
@@ -351,7 +353,7 @@ function SignUpUser() {
         textAlign="center"
       >
         <MDTypography variant="h4" fontWeight="medium" color="white" mt={1}>
-          {`הרשמה למערכת ניהול הסמכות לבה"ד 20`}
+          {`הרשמה למערכת לקידום מקצועי`}
         </MDTypography>
         {/* <MDTypography display="block" variant="button" color="white" my={1}>
           הגיע הזמן להירשם אלינו 😉
@@ -369,6 +371,8 @@ function SignUpUser() {
               label="מספר אישי"
               value={signUpData.personalnumber}
               fullWidth
+              helperText="s\m\c\o נא להזין מספר אישי עם קידומת"
+              inputProps={{ maxLength: 8 }}
             />
           </MDBox>
           <MDBox mb={2}>
@@ -421,20 +425,14 @@ function SignUpUser() {
               sx={{ height: 50, minWidth: 150 }}
             >
               <MenuItem value="0">קה"ד</MenuItem>
-              <MenuItem disabled value="1">
-                מפקד מסגרת
-              </MenuItem>
-              <MenuItem disabled value="2">
-                מנחה הכשרות חילי
-              </MenuItem>
-              <MenuItem disabled value="3">
-                מנחה פיתוח המקצועיות
-              </MenuItem>
+              <MenuItem value="1">מפקד מסגרת</MenuItem>
+              <MenuItem value="2">מנחה הכשרות חילי</MenuItem>
+              <MenuItem value="3">מנחה פיתוח המקצועיות</MenuItem>
               <MenuItem value="4">קצין כ"א</MenuItem>
             </Select>
           </FormControl>
 
-          {signUpData.admin === "1" && (
+          {signUpData.admin == "1" && (
             <MDBox my={2}>
               <FormControl required>
                 <InputLabel id="frame">בחר מסגרת</InputLabel>

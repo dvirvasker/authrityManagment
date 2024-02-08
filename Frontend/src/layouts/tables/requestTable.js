@@ -1,3 +1,4 @@
+/* eslint-disable eqeqeq */
 /* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable react/jsx-no-bind */
@@ -59,10 +60,9 @@ import { CardBody, Col, Container, Form, FormGroup, FormText, Input, Label, Row 
 const { user } = isAuthenticated();
 
 const requestTable = () => {
-  const tableTittle = user.admin === "4" ? "הבקשות שלי" : "בקשות המערכת";
-
   const [dbError, setDbError] = useState(false);
   const [toAddFile, setToAddFile] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
 
   const [professions, settyprofessions] = useState("בחר");
   const [statusre, setstatusre] = useState("בחר");
@@ -80,8 +80,24 @@ const requestTable = () => {
   const [chosenHativa, setChosenHativa] = useState("בחר");
   const [chosenGdod, setChosenGdod] = useState("בחר");
 
+  const [userFrame, setUserFrame] = useState({ name: "" });
+  const [data, setData] = useState({
+    // commanderNotes: "",
+    statuses: [],
+    statusesValue: [],
+  });
+
   // eslint-disable-next-line global-require
   const XLSX = require("xlsx");
+
+  const statusesArr = [
+    { name: "ממתין להתייחסות בה'ד 20", value: "25", color: "info" },
+    { name: "ממתין לזימון", value: "50", color: "warning" },
+    { name: "ביצע מבחן", value: "75", color: "primary" },
+    { name: "הוסמך", value: "100", color: "success" },
+    { name: "לא עומד בקריטריונים", value: "888", color: "error" },
+    { name: "לא הוסמך", value: "999", color: "error" },
+  ];
 
   useEffect(() => {
     axios
@@ -98,11 +114,21 @@ const requestTable = () => {
         console.log(error);
       });
 
+    if (user.admin == "1") {
+      axios
+        .get(`http://localhost:5000/authrityManagmentAPI/Frame/find/${user.frame}`)
+        .then((response) => {
+          setUserFrame(response.data);
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    }
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
       .then((response) => {
         // console.log("מדפיס מערך פיקודים");
-        console.log(response.data.data);
+        // console.log(response.data.data);
         setBankData(response.data.data);
         setPikods(
           Object.entries(response.data.data.Unit_bank.pikods).map(([key, value]) => ({
@@ -138,7 +164,14 @@ const requestTable = () => {
     rows: pRows,
     dbError: dbe,
     setDBerror: setDbe,
-  } = requestTableData(chosenPikod, chosenOgda, chosenHativa, chosenGdod, professions, statusre);
+  } = requestTableData(
+    chosenPikod,
+    chosenOgda,
+    chosenHativa,
+    chosenGdod,
+    professions,
+    data.statusesValue
+  );
   const handleErrorClose = () => {
     setDbError(true);
     setDbe(false);
@@ -200,29 +233,50 @@ const requestTable = () => {
     }
 
     for (let i = 0; i < tempdata_to_excel.length; i++) {
+      tempdata_to_excel[i].requestID
+        ? (tempdata_to_excel[i].requestID_m = tempdata_to_excel[i].requestID)
+        : (tempdata_to_excel[i].requestID = " ");
+
+      tempdata_to_excel[i].fullNameCreator
+        ? (tempdata_to_excel[i].fullNameCreator_m = tempdata_to_excel[i].fullNameCreator)
+        : (tempdata_to_excel[i].fullNameCreator_m = " ");
+
+      tempdata_to_excel[i].personalnumberCreator
+        ? (tempdata_to_excel[i].personalnumberCreator_m =
+            tempdata_to_excel[i].personalnumberCreator)
+        : (tempdata_to_excel[i].personalnumberCreator_m = " ");
+
+      tempdata_to_excel[i].fullName
+        ? (tempdata_to_excel[i].fullName_m = tempdata_to_excel[i].fullName)
+        : (tempdata_to_excel[i].fullName_m = " ");
+
       tempdata_to_excel[i].personalnumber
         ? (tempdata_to_excel[i].personalnumber_m = tempdata_to_excel[i].personalnumber)
         : (tempdata_to_excel[i].personalnumber_m = " ");
 
-      tempdata_to_excel[i].updatedDate
-        ? (tempdata_to_excel[i].updatedDate_m = tempdata_to_excel[i].updatedDate)
-        : (tempdata_to_excel[i].updatedDate_m = " ");
+      tempdata_to_excel[i].professionId
+        ? (tempdata_to_excel[i].professionId_m = tempdata_to_excel[i].professionId)
+        : (tempdata_to_excel[i].professionId_m = " ");
 
-      tempdata_to_excel[i].rank
-        ? (tempdata_to_excel[i].rank_m = tempdata_to_excel[i].rank)
-        : (tempdata_to_excel[i].rank_m = " ");
+      tempdata_to_excel[i].stageId
+        ? (tempdata_to_excel[i].stageId_m = tempdata_to_excel[i].stageId)
+        : (tempdata_to_excel[i].stageId_m = " ");
 
-      tempdata_to_excel[i].firstName
-        ? (tempdata_to_excel[i].firstName_m = tempdata_to_excel[i].firstName)
-        : (tempdata_to_excel[i].firstName_m = " ");
+      tempdata_to_excel[i].appointmentDate
+        ? (tempdata_to_excel[i].appointmentDate_m = tempdata_to_excel[i].appointmentDate)
+        : (tempdata_to_excel[i].appointmentDate_m = " ");
 
-      tempdata_to_excel[i].lastName
-        ? (tempdata_to_excel[i].lastName_m = tempdata_to_excel[i].lastName)
-        : (tempdata_to_excel[i].lastName_m = " ");
+      tempdata_to_excel[i].updatedAt
+        ? (tempdata_to_excel[i].updatedAt_m = tempdata_to_excel[i].updatedAt)
+        : (tempdata_to_excel[i].updatedAt_m = " ");
 
-      tempdata_to_excel[i].phoneNumber
-        ? (tempdata_to_excel[i].phoneNumber_m = tempdata_to_excel[i].phoneNumber)
-        : (tempdata_to_excel[i].phoneNumber_m = " ");
+      tempdata_to_excel[i].createdAt
+        ? (tempdata_to_excel[i].createdAt_m = tempdata_to_excel[i].createdAt)
+        : (tempdata_to_excel[i].createdAt_m = " ");
+
+      tempdata_to_excel[i].statusStr
+        ? (tempdata_to_excel[i].statusStr_m = tempdata_to_excel[i].statusStr)
+        : (tempdata_to_excel[i].statusStr_m = " ");
 
       tempdata_to_excel[i].pikod
         ? (tempdata_to_excel[i].pikod_m = tempdata_to_excel[i].pikod)
@@ -239,26 +293,38 @@ const requestTable = () => {
       tempdata_to_excel[i].gdod
         ? (tempdata_to_excel[i].gdod_m = tempdata_to_excel[i].gdod)
         : (tempdata_to_excel[i].gdod_m = " ");
-
-      tempdata_to_excel[i].shar
-        ? (tempdata_to_excel[i].shar_m = tempdata_to_excel[i].shar)
-        : (tempdata_to_excel[i].shar_m = " ");
     }
 
     // export to excel -fix
     for (let i = 0; i < tempdata_to_excel.length; i++) {
+      // console.log(tempdata_to_excel[i]);
       // delete unwanted fields
+      delete tempdata_to_excel[i].requestID;
+
+      delete tempdata_to_excel[i].fullNameCreator;
+      delete tempdata_to_excel[i].fullName;
+      delete tempdata_to_excel[i].personalnumberCreator;
       delete tempdata_to_excel[i].personalnumber;
-      delete tempdata_to_excel[i].updatedDate;
-      delete tempdata_to_excel[i].rank;
-      delete tempdata_to_excel[i].firstName;
-      delete tempdata_to_excel[i].lastName;
-      delete tempdata_to_excel[i].phoneNumber;
+
+      delete tempdata_to_excel[i].statusStr;
+
+      delete tempdata_to_excel[i].professionId;
+      delete tempdata_to_excel[i].stageId;
+      delete tempdata_to_excel[i].appointmentDate;
+      delete tempdata_to_excel[i].updatedAt;
+      delete tempdata_to_excel[i].createdAt;
+
       delete tempdata_to_excel[i].pikod;
       delete tempdata_to_excel[i].ogda;
       delete tempdata_to_excel[i].hativa;
       delete tempdata_to_excel[i].gdod;
-      delete tempdata_to_excel[i].shar;
+
+      delete tempdata_to_excel[i].gdodid;
+      delete tempdata_to_excel[i].ogdaid;
+      delete tempdata_to_excel[i].hativaid;
+      delete tempdata_to_excel[i].pikodid;
+
+      delete tempdata_to_excel[i].status;
     }
 
     console.log(tempdata_to_excel);
@@ -269,20 +335,31 @@ const requestTable = () => {
 
     let EXCEL_EXTENSION = ".xlsx";
     let worksheet = XLSX.WorkSheet;
-    let sheetName = `דוח אנשי קבע ${day}-${month}-${currentDate.getFullYear()}`;
+    let sheetName = `דוח הסמכות בהד 20 ${day}-${month}-${currentDate.getFullYear()}`;
 
     const headers = {
-      personalnumber_m: "מספר אישי",
-      updatedDate_m: "עודכן לאחרונה",
-      rank_m: "דרגה",
-      firstName_m: "שם פרטי",
-      lastName_m: "שם משפחה",
-      phoneNumber_m: "טלפון",
+      requestID_m: "מספר אסמכתא",
+
+      statusStr_m: "סטטוס הבקשה",
+
+      fullNameCreator_m: "שם מגיש בקשה",
+      personalnumberCreator_m: "מספר אישי מגיש הבקשה",
+
+      fullName_m: "שם מלא מתמודד לקידום מקצועי",
+      personalnumber_m: "מ.א. מתמודד לקידום מקצועי",
+
       pikod_m: "פיקוד",
       ogda_m: "אוגדה",
       hativa_m: "חטיבה",
       gdod_m: "גדוד",
-      shar_m: "פרטי שאר",
+
+      professionId_m: "מקצוע מבוקש",
+      stageId_m: "שלב מקצועי מבוקש",
+
+      appointmentDate_m: "תאריך זימון",
+
+      updatedAt_m: "עודכן לאחרונה",
+      createdAt_m: "נוצר בתאריך",
     };
     tempdata_to_excel.unshift(headers); // if custom header, then make sure first row of data is custom header
 
@@ -291,7 +368,7 @@ const requestTable = () => {
     });
 
     const workbook = XLSX.utils.book_new();
-    const fileName = `דוח אנשי קבע ${day}-${month}-${currentDate.getFullYear()}${EXCEL_EXTENSION}`;
+    const fileName = `דוח הסמכות בהד 20 ${day}-${month}-${currentDate.getFullYear()}${EXCEL_EXTENSION}`;
     XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
     XLSX.writeFile(workbook, fileName);
 
@@ -336,6 +413,12 @@ const requestTable = () => {
   const filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
   const filteredHativas = hativas.filter((hativa) => hativa.ogdaId === chosenOgda);
   const filteredGdods = gdods.filter((gdod) => gdod.hativaId === chosenHativa);
+  const tableTittle =
+    user.admin == "4"
+      ? "הבקשות שלי"
+      : user.admin == "1"
+      ? `בקשות המערכת - מסגרת ${userFrame?.name}`
+      : "בקשות המערכת";
 
   const table = () => (
     <MDBox pt={6} pb={3}>
@@ -372,7 +455,7 @@ const requestTable = () => {
                     <Icon>add</Icon>
                   </MDButton>
                 </Grid>
-                {/* <Grid item xs={2} md={1} xl={0.5}>
+                <Grid item xs={2} md={1} xl={0.5}>
                   <MDButton
                     circular="true"
                     iconOnly="true"
@@ -381,89 +464,105 @@ const requestTable = () => {
                   >
                     <Icon>download</Icon>
                   </MDButton>
-                </Grid> */}
+                </Grid>
                 {/* </Link> */}
               </Grid>
+              <Grid style={{ position: "static", top: "7px" }}>
+                <MDButton
+                  variant="gradient"
+                  onClick={() => setFilterOpen(!filterOpen)}
+                  // onClick={() => {
+                  //   // setIsInfoPressed(true);
+                  //   // setpressedID(hozla._id);
+                  // }}
+                  // circular="true"
+                  size="small"
+                  startIcon={<Icon>filter_alt</Icon>}
+                >
+                  סינון
+                </MDButton>
+              </Grid>
             </MDBox>
-            <MDBox mx={2} mt={1} px={2}>
-              <Row>
-                <Col>
-                  <h6>פיקוד</h6>
-                  <Input
-                    placeholder="פיקוד"
-                    type="select"
-                    name="pikod"
-                    value={chosenPikod}
-                    onChange={(evt) => {
-                      // console.log(evt.target.value);
-                      setChosenPikod(evt.target.value);
-                    }}
-                    disabled={chosenOgda !== "בחר"}
-                  >
-                    <option value="בחר">בחר</option>
-                    {pikods.map((pikod) => (
-                      <option value={pikod.id}>{pikod.name}</option>
-                    ))}
-                  </Input>
-                </Col>
+            {filterOpen === true ? (
+              <MDBox mx={2} mt={1} px={2}>
+                <Row>
+                  <Col>
+                    <h6>פיקוד</h6>
+                    <Input
+                      placeholder="פיקוד"
+                      type="select"
+                      name="pikod"
+                      value={chosenPikod}
+                      onChange={(evt) => {
+                        // console.log(evt.target.value);
+                        setChosenPikod(evt.target.value);
+                      }}
+                      disabled={chosenOgda !== "בחר"}
+                    >
+                      <option value="בחר">בחר</option>
+                      {pikods.map((pikod) => (
+                        <option value={pikod.id}>{pikod.name}</option>
+                      ))}
+                    </Input>
+                  </Col>
 
-                <Col>
-                  <h6>אוגדה</h6>
-                  <Input
-                    placeholder="אוגדה"
-                    type="select"
-                    name="ogda"
-                    value={chosenOgda}
-                    onChange={(evt) => {
-                      setChosenOgda(evt.target.value);
-                    }}
-                    disabled={chosenHativa !== "בחר" || chosenPikod === "בחר"}
-                  >
-                    <option value="בחר">בחר</option>
-                    {filteredOgdas.map((ogda) => (
-                      <option value={ogda.id}>{ogda.name}</option>
-                    ))}
-                  </Input>
-                </Col>
+                  <Col>
+                    <h6>אוגדה</h6>
+                    <Input
+                      placeholder="אוגדה"
+                      type="select"
+                      name="ogda"
+                      value={chosenOgda}
+                      onChange={(evt) => {
+                        setChosenOgda(evt.target.value);
+                      }}
+                      disabled={chosenHativa !== "בחר" || chosenPikod === "בחר"}
+                    >
+                      <option value="בחר">בחר</option>
+                      {filteredOgdas.map((ogda) => (
+                        <option value={ogda.id}>{ogda.name}</option>
+                      ))}
+                    </Input>
+                  </Col>
 
-                <Col>
-                  <h6>חטיבה</h6>
-                  <Input
-                    placeholder="חטיבה"
-                    type="select"
-                    name="hativa"
-                    value={chosenHativa}
-                    onChange={(evt) => {
-                      setChosenHativa(evt.target.value);
-                    }}
-                    disabled={chosenGdod !== "בחר" || chosenOgda === "בחר"}
-                  >
-                    <option value="בחר">בחר</option>
-                    {filteredHativas.map((hativa) => (
-                      <option value={hativa.id}>{hativa.name}</option>
-                    ))}
-                  </Input>
-                </Col>
+                  <Col>
+                    <h6>חטיבה</h6>
+                    <Input
+                      placeholder="חטיבה"
+                      type="select"
+                      name="hativa"
+                      value={chosenHativa}
+                      onChange={(evt) => {
+                        setChosenHativa(evt.target.value);
+                      }}
+                      disabled={chosenGdod !== "בחר" || chosenOgda === "בחר"}
+                    >
+                      <option value="בחר">בחר</option>
+                      {filteredHativas.map((hativa) => (
+                        <option value={hativa.id}>{hativa.name}</option>
+                      ))}
+                    </Input>
+                  </Col>
 
-                <Col>
-                  <h6>גדוד</h6>
-                  <Input
-                    placeholder="גדוד"
-                    type="select"
-                    name="gdod"
-                    value={chosenGdod}
-                    onChange={(evt) => {
-                      setChosenGdod(evt.target.value);
-                    }}
-                    disabled={chosenHativa === "בחר"}
-                  >
-                    <option value="בחר">בחר</option>
-                    {filteredGdods.map((gdod) => (
-                      <option value={gdod.id}>{gdod.name}</option>
-                    ))}
-                  </Input>
-                </Col>
-                <Col
+                  <Col>
+                    <h6>גדוד</h6>
+                    <Input
+                      placeholder="גדוד"
+                      type="select"
+                      name="gdod"
+                      value={chosenGdod}
+                      onChange={(evt) => {
+                        setChosenGdod(evt.target.value);
+                      }}
+                      disabled={chosenHativa === "בחר"}
+                    >
+                      <option value="בחר">בחר</option>
+                      {filteredGdods.map((gdod) => (
+                        <option value={gdod.id}>{gdod.name}</option>
+                      ))}
+                    </Input>
+                  </Col>
+                  {/* <Col
                   style={{
                     justifyContent: "right",
                     alignContent: "right",
@@ -487,31 +586,70 @@ const requestTable = () => {
                     <option value="888">לא עומד בקריטריונים</option>
                     <option value="999">לא הוסמך</option>
                   </Input>
-                </Col>
-                <Col
-                  style={{
-                    justifyContent: "right",
-                    alignContent: "right",
-                    textAlign: "right",
-                  }}
-                >
-                  <h6 style={{}}>מקצוע</h6>
-                  <Autocomplete
-                    disablePortal
-                    id="professions"
-                    name="professions"
-                    options={professionsForSelect}
-                    value={professions.id}
-                    selectOnFocus
-                    onChange={(event, newValue) => {
-                      // console.log(newValue);
-                      settyprofessions({ ...professions, professions: newValue });
-                    }} // sx={{ width: 300 }}
-                    renderInput={(params) => <TextField {...params} label="בחר" />}
-                  />
-                </Col>
-              </Row>
-            </MDBox>
+                </Col> */}
+                  <Col
+                    style={{
+                      justifyContent: "right",
+                      alignContent: "right",
+                      textAlign: "right",
+                    }}
+                  >
+                    <h6 style={{}}>מקצוע</h6>
+                    <Autocomplete
+                      disablePortal
+                      id="professions"
+                      name="professions"
+                      options={professionsForSelect}
+                      value={professions.id}
+                      selectOnFocus
+                      onChange={(event, newValue) => {
+                        // console.log(newValue);
+                        settyprofessions({ ...professions, professions: newValue });
+                      }} // sx={{ width: 300 }}
+                      renderInput={(params) => <TextField {...params} label="בחר" />}
+                    />
+                  </Col>
+                </Row>
+                <Row>
+                  <Col>
+                    {statusesArr.map((status, index) => (
+                      <MDButton
+                        sx={{
+                          marginRight: 2,
+                        }}
+                        color={status.color}
+                        variant={
+                          data.statuses.findIndex((obj) => obj.value == status.value) != -1
+                            ? "contained"
+                            : "outlined"
+                        }
+                        onClick={() => {
+                          console.log(`status clicked: ${status.name}`);
+                          console.log(data.statuses);
+                          const statusesIndex = data.statuses.findIndex(
+                            (obj) => obj.value == status.value
+                          );
+                          const arr = data.statuses;
+                          if (statusesIndex != -1) {
+                            arr.splice(statusesIndex, 1);
+                          } else {
+                            arr.push(status);
+                          }
+                          setData({
+                            ...data,
+                            statuses: arr,
+                            statusesValue: arr.map((item) => item.value),
+                          });
+                        }}
+                        value={status.value}
+                      >
+                        {status.name}
+                      </MDButton>
+                    ))}
+                  </Col>
+                </Row>
+              </MDBox>
+            ) : null}
 
             <MDBox>
               {pRows.length !== 0 ? (

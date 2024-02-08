@@ -6,7 +6,7 @@
 /* eslint-disable react/destructuring-assignment */
 /* eslint-disable react/function-component-definition */
 /* eslint-disable arrow-body-style */
-import CasualtiesLogo from "assets/images/projectLogoImages/logobhd20.png";
+import CasualtiesLogo from "assets/images/projectLogoImages/AuthrityManagmentLogo.png";
 import { motion } from "framer-motion";
 import React from "react";
 

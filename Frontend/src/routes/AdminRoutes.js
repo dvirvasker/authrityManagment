@@ -46,6 +46,7 @@ import Dashboard from "layouts/dashboard";
 import HomePage from "layouts/home";
 // import RequiredProjects from "layouts/requiedProjects";
 import RequestTable from "layouts/tables/requestTable";
+import AuthrityDashborad from "layouts/dashboard/authrityDashboradFrontend";
 // import SoldierKevaTable from "layouts/tables/soldierKevaTable";
 // import SoldierHalalTable from "layouts/tables/soliderHalalTable";
 import AdminManagementTable from "layouts/tables/userManagementTable";
@@ -66,14 +67,14 @@ const AdminRoutes = [
   //   route: "/HomePage",
   //   component: <HomePage userView="" />,
   // },
-  // {
-  //   type: "collapse",
-  //   name: "דשבורד",
-  //   key: "dashboard",
-  //   icon: <Icon fontSize="small">dashboard</Icon>,
-  //   route: "/dashboard",
-  //   component: <Dashboard />,
-  // },
+  {
+    type: "collapse",
+    name: "דשבורד",
+    key: "dashboard",
+    icon: <Icon fontSize="small">dashboard</Icon>,
+    route: "/dashboard",
+    component: <AuthrityDashborad />,
+  },
   {
     type: "collapse",
     name: "בקשות המערכת",

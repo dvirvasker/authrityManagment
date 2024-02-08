@@ -131,21 +131,10 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
 
     let filter5 = [];
 
-    if (statusre == "בחר" || statusre.status == "בחר" || statusre.status == undefined) {
-      filter5 = filter4;
-    } else if (statusre.status == "25") {
-      filter5 = filter4.filter((el) => el.status == 25);
-    } else if (statusre.status == "50") {
-      filter5 = filter4.filter((el) => el.status == 50);
-    } else if (statusre.status == "75") {
-      filter5 = filter4.filter((el) => el.status == 75);
-    } else if (statusre.status == "100") {
-      filter5 = filter4.filter((el) => el.status == 100);
-    } else if (statusre.status == "888") {
-      filter5 = filter4.filter((el) => el.status == 888);
-    } else if (statusre.status == "999") {
-      filter5 = filter4.filter((el) => el.status == 999);
-    }
+    filter5 =
+      statusre === 0 || statusre.length === 0
+        ? filter4
+        : filter4.filter((order) => statusre.includes(order.status));
 
     let filter6 = [];
 
@@ -234,8 +223,10 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
     const familysIDarray = [];
     // console.log(`params.id ${params.id}`);
     let axiosStr = "http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData";
-    if (user.admin === "4") {
-      axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${params.id}`;
+    if (user.admin == "4") {
+      axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumber}`;
+    } else if (user.admin == "1") {
+      axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByFrame/${user.frame}`;
     }
     // console.log(`axiosStr ${axiosStr}`);
     axios
@@ -256,6 +247,7 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
             r.pikodName = pikodT.name;
             // console.log(r);
           });
+          console.log(response.data);
           setRequestDB(response.data);
           setOriginaldata(response.data);
         }
@@ -343,13 +335,15 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
     // timeZoneName: 'short', // or 'long'
   };
 
-  const dbRows = requestDB.map((cf, index) =>
-    // console.log("currentHalal");
+  const dbRows = requestDB.map((cf, index) => {
+    console.log(cf.professionId_n);
     // console.log(cf);
-    ({
+    return {
       // updatedDate: new Date(cf.updatedAt).toLocaleDateString(undefined, options).split(", ")[0],
       requestID: cf.requestID,
+      fullNameCreator: cf.fullNameCreator,
       fullName: cf.fullName,
+      personalnumberCreator: cf.personalnumberCreator,
       personalnumber: cf.personalnumber,
       gdod: cf.gdodName,
       ogda: cf.ogdaName,
@@ -359,9 +353,19 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
       ogdaid: cf.ogdaId,
       hativaid: cf.hativaId,
       pikodid: cf.pikodId,
-      professionId: cf.professionId_n.length > 0 ? cf.professionId_n[0].name : "",
+      statusStr: getWorkStuts(cf.status)[0],
+      professionId:
+        user.admin == "1"
+          ? cf.professionId_n
+            ? cf.professionId_n.name
+            : ""
+          : cf.professionId_n.length > 0
+          ? cf.professionId_n[0].name
+          : "",
       stageId: cf.stageId_n.length > 0 ? cf.stageId_n[0].name : "",
       appointmentDate: cf.appointmentDate != null ? cf.appointmentDate.split("T")[0] : "",
+      createdAt: cf.createdAt != null ? cf.createdAt.split("T")[0] : "",
+      updatedAt: cf.updatedAt != null ? cf.updatedAt.split("T")[0] : "",
       status: (
         <>
           <MDTypography component="p" variant="caption" color="text" fontWeight="medium">
@@ -383,12 +387,16 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
             iconOnly="true"
             size="medium"
           >
-            <Icon>edit</Icon>
+            {user.admin === "0" || user.admin === "2" || user.admin === "4" ? (
+              <Icon>edit</Icon>
+            ) : (
+              <Icon>info </Icon>
+            )}
           </MDButton>
         </Link>
       ),
-    })
-  );
+    };
+  });
   // console.log(`isError ${isError}`);
   // הרשאת המשתמש.
   // 0 – קה"ד
@@ -409,12 +417,12 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
             },
             {
               Header: "מ.א. מתמודד לקידום מקצועי",
-              accessor: "fullName",
+              accessor: "personalnumber",
               align: "center",
             },
             {
               Header: "שם מלא מתמודד לקידום מקצועי",
-              accessor: "personalnumber",
+              accessor: "fullName",
               align: "center",
             },
             {
@@ -471,12 +479,12 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
             },
             {
               Header: "מ.א. מתמודד לקידום מקצועי",
-              accessor: "fullName",
+              accessor: "personalnumber",
               align: "center",
             },
             {
               Header: "שם מלא מתמודד לקידום מקצועי",
-              accessor: "personalnumber",
+              accessor: "fullName",
               align: "center",
             },
             {
@@ -519,11 +527,11 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
               accessor: "appointmentDate",
               align: "center",
             },
-            // {
-            //   Header: "עריכה",
-            //   accessor: "additionalInfo",
-            //   align: "center",
-            // },
+            {
+              Header: "פרטים נוספים",
+              accessor: "additionalInfo",
+              align: "center",
+            },
           ],
 
     rows: dbRows,

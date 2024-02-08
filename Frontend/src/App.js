@@ -63,7 +63,7 @@ import { setMiniSidenav, setOpenConfigurator, useMaterialUIController } from "co
 import {
   default as brandDark,
   default as brandWhite,
-} from "assets/images/projectLogoImages/logobhd20.png";
+} from "assets/images/projectLogoImages/AuthrityManagmentLogo.png";
 // ! ------------------------------------------
 
 import WebsiteLoader from "components/WebsiteLoader/WebsiteLoader";
@@ -84,10 +84,11 @@ import RequestFormDB from "layouts/Forms/requestForm/requestFormDB";
 // import SoldierKevaFormDB from "layouts/Forms/SoldierKevaForms/SoldierKevaFormDB";
 // import SoldierHalalFormDB from "layouts/Forms/SoliderHalalForms/SoliderHalalFormDB";
 import EditUser from "layouts/authentication/editUser/editUser";
+import ForgetPassword from "layouts/authentication/forget-password/forgetPassword";
 // import AboutPage from "views/aboutpage/AboutPage";
 
 export default function App() {
-  const brandName = 'מערכת ניהול הסמכות לבה"ד 20';
+  const brandName = "מערכת לקידום מקצועי - חרבות ברזל";
 
   const params = useParams();
 
@@ -249,7 +250,15 @@ export default function App() {
                   // hozla
                   // routes={user.user.admin !== "0" ? AdminRoutes : routes}
                   // tora heilit
-                  routes={user.user.admin === "0" ? AdminRoutes : UserRoutes}
+                  routes={
+                    user.user.admin === "0"
+                      ? AdminRoutes
+                      : user.user.admin === "1" ||
+                        user.user.admin === "2" ||
+                        user.user.admin === "3"
+                      ? SemiAdminRoutes
+                      : UserRoutes
+                  }
                   onMouseEnter={handleOnMouseEnter}
                   onMouseLeave={handleOnMouseLeave}
                 />
@@ -278,6 +287,18 @@ export default function App() {
                   {/* <Route path="/soldiersHalal/profile/">
                     <Route path=":id" element={<SoldierHalalFormDB />} />
                   </Route> */}
+
+                  <Route path="/Error404" element={<Error404 />} />
+                  <Route path="/" element={<Navigate to="/dashboard" />} />
+                  <Route path="*" element={<Error404 />} />
+                </Routes>
+              ) : user.user.admin === "1" || user.user.admin === "2" || user.user.admin === "3" ? (
+                <Routes>
+                  {getRoutes(SemiAdminRoutes)}
+
+                  <Route path="/Requests/">
+                    <Route path=":id" element={<RequestFormDB />} />
+                  </Route>
 
                   <Route path="/Error404" element={<Error404 />} />
                   <Route path="/" element={<Navigate to="/RequestTable" />} />
@@ -311,6 +332,7 @@ export default function App() {
               <Routes>
                 <Route path="/authentication/sign-in" element={<SignIn />} />
                 <Route path="/authentication/sign-up" element={<SignUpUser />} />
+                <Route path="/authentication/forget-password" element={<ForgetPassword />} />
 
                 <Route path="/Error404" element={<Error404 />} />
                 <Route path="/" element={<Navigate to="/authentication/sign-in" />} />

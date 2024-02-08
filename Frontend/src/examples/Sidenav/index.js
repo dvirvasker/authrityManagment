@@ -175,7 +175,7 @@ function Sidenav({ color, brand, brandName, routes, ...rest }) {
 
         {/* //!your logo goes here */}
         <MDBox component={NavLink} to="/" display="flex" sx={{ justifyContent: "center" }}>
-          {brand && <MDBox component="img" src={brand} alt="Brand" width="5rem" />}
+          {brand && <MDBox component="img" src={brand} alt="Brand" width="8.5rem" />}
           <MDBox
             width={!brandName && "100%"}
             sx={(theme) => sidenavLogoLabel(theme, { miniSidenav })}

@@ -95,13 +95,13 @@ exports.getRequestFullData = (req, res) => {
 };
 
 exports.getRequestFullDataID = (req, res) => {
-  const array = [mongoose.Types.ObjectId(req.params.id)];
+  const array = [req.params.id];
 
   const piple = [
     {
       $match: {
         //? match is find
-        _id: { $in: array },
+        personalnumberCreator: { $in: array },
       },
     },
     {
@@ -170,6 +170,371 @@ exports.getRequestFullDataID = (req, res) => {
     .catch((err) => res.status(400).json("Error: " + err));
 };
 
+exports.getRequestFullDataByFrame = (req, res) => {
+  const frameId = req.params.id;
+
+  const piple = [
+    {
+      $addFields: {
+        stageId_id: {
+          $cond: {
+            if: {
+              $eq: ["$stageId", ""],
+            },
+            then: "",
+            else: {
+              $toObjectId: "$stageId",
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "stages",
+        localField: "stageId_id",
+        foreignField: "_id",
+        as: "stageId_n",
+      },
+    },
+    {
+      $addFields: {
+        professionId_id: {
+          $cond: {
+            if: {
+              $eq: ["$professionId", ""],
+            },
+            then: "",
+            else: {
+              $toObjectId: "$professionId",
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "professions",
+        localField: "professionId_id",
+        foreignField: "_id",
+        as: "professionId_n",
+      },
+    },
+    {
+      $unwind: "$professionId_n", // Unwind to get single documents for each profession
+    },
+    {
+      $match: {
+        "professionId_n.frameId": frameId, // Filter by frameId
+      },
+    },
+  ];
+  Request.aggregate(piple)
+    .then((cf) => {
+      // // console.log(chart);
+      // const final = chart.map((val) =>
+      // 	val.items.map((item) => {
+      // 		// console.log(item);
+      // 		return item;
+      // 	})
+      // ); //? disconcerting the item we grouped so we only get it as an a pure array
+      // console.log(final);
+      // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
+      res.json(cf); //? removing all unnecessary arrays from the original array
+    })
+    .catch((err) => res.status(400).json("Error: " + err));
+};
+
+exports.getDashboardData = (req, res) => {
+  // const pikodId = req.body.pikodId;
+  // const ogdaId = req.body.ogdaId;
+  // const hativaId =req.body.hativaId;
+  const gdodId = req.body.gdodId; //array
+
+  const status = req.body.status; //array
+
+  const professionId = req.body.professionId; //string
+  console.log(gdodId);
+
+  const todaysDate = new Date();
+  console.log(req.body);
+  let pipeline = [];
+
+  if (!(gdodId == undefined || gdodId.length === 0 || gdodId == "בחר")) {
+    console.log("Enterd to the gdodId filter");
+    pipeline.push({
+      $match: {
+        gdodId: { $in: gdodId },
+      },
+    });
+  }
+
+  if (!(professionId == undefined || professionId == "")) {
+    console.log("Enterd to the professionId filter");
+    pipeline.push({
+      $match: {
+        professionId: professionId,
+      },
+    });
+  }
+
+  if (!(status == undefined || status.length === 0)) {
+    console.log("Enterd to the status filter");
+    pipeline.push({
+      $match: {
+        status: { $in: status },
+      },
+    });
+  }
+
+  //! --------------DATA AFTER ALL FILTERS----------------------
+  console.log("--------------DATA AFTER ALL FILTERS----------------------");
+  pipeline.push(
+    {
+      $addFields: {
+        // tempAllRequest: {
+        //   $cond: {
+        //     if: {
+        //       $in: ["$status", ["50"]],
+        //     },
+        //     then: 1,
+        //     else: 0,
+        //   },
+        // },
+        tempAllCreatedRequestToday: {
+          $cond: {
+            if: {
+              $eq: [
+                {
+                  $dateToString: {
+                    format: "%Y-%m-%d",
+                    date: "$createdAt",
+                  },
+                }, // Convert date to string format
+                {
+                  $dateToString: {
+                    format: "%Y-%m-%d",
+                    date: todaysDate,
+                  },
+                }, // Convert given date to string format
+              ],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempAllOpenRequest: {
+          $cond: {
+            if: {
+              $in: ["$status", ["25", "50", "75"]],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempStatus25: {
+          $cond: {
+            if: {
+              $eq: ["$status", "25"],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempStatus50: {
+          $cond: {
+            if: {
+              $eq: ["$status", "50"],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempStatus75: {
+          $cond: {
+            if: {
+              $eq: ["$status", "75"],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempStatus100: {
+          $cond: {
+            if: {
+              $eq: ["$status", "100"],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempStatus888: {
+          $cond: {
+            if: {
+              $eq: ["$status", "888"],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+        tempStatus999: {
+          $cond: {
+            if: {
+              $eq: ["$status", "999"],
+            },
+            then: 1,
+            else: 0,
+          },
+        },
+      },
+    },
+    {
+      $group: {
+        _id: null,
+        numOfAllRequest: {
+          $sum: 1,
+        },
+        numOfAllOpenRequest: {
+          $sum: "$tempAllOpenRequest",
+        },
+        numOfAllCreatedRequestToday: {
+          $sum: "$tempAllCreatedRequestToday",
+        },
+        numOfStatus25: {
+          $sum: "$tempStatus25",
+        },
+        numOfStatus50: {
+          $sum: "$tempStatus50",
+        },
+        numOfStatus75: {
+          $sum: "$tempStatus75",
+        },
+        numOfStatus100: {
+          $sum: "$tempStatus100",
+        },
+        numOfStatus888: {
+          $sum: "$tempStatus888",
+        },
+        numOfStatus999: {
+          $sum: "$tempStatus999",
+        },
+      },
+    }
+  );
+  console.log(pipeline);
+  Request.aggregate(pipeline)
+    .then((cf) => {
+      console.log(cf);
+      // // console.log(chart);
+      // const final = chart.map((val) =>
+      // 	val.items.map((item) => {
+      // 		// console.log(item);
+      // 		return item;
+      // 	})
+      // ); //? disconcerting the item we grouped so we only get it as an a pure array
+      // console.log(final);
+      // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
+      res.json(cf); //? removing all unnecessary arrays from the original array
+    })
+    .catch((err) => res.status(400).json("Error: " + err));
+};
+
+exports.getDashboardDataGraph = (req, res) => {
+  // const pikodId = req.body.pikodId;
+  // const ogdaId = req.body.ogdaId;
+  // const hativaId =req.body.hativaId;
+  const gdodId = req.body.gdodId; //array
+
+  const status = req.body.status; //array
+
+  const professionId = req.body.professionId; //string
+
+  let pipeline = [];
+
+  if (!(gdodId == undefined || gdodId.length === 0)) {
+    console.log("Enterd to the gdodId filter");
+    pipeline.push({
+      $match: {
+        gdodId: { $in: gdodId },
+      },
+    });
+  }
+
+  if (!(professionId == undefined || professionId == "")) {
+    console.log("Enterd to the professionId filter");
+    pipeline.push({
+      $match: {
+        professionId: professionId,
+      },
+    });
+  }
+
+  if (!(status == undefined || status.length === 0)) {
+    console.log("Enterd to the status filter");
+    pipeline.push({
+      $match: {
+        status: { $in: status },
+      },
+    });
+  }
+
+  //! --------------DATA AFTER ALL FILTERS----------------------
+  console.log("--------------DATA AFTER ALL FILTERS----------------------");
+  pipeline.push(
+    // Group by professionId and count the number of requests per profession
+    {
+      $group: {
+        _id: "$professionId",
+        professionRequests: { $sum: 1 },
+      },
+    },
+    // Sort by the number of requests in descending order
+    { $sort: { professionRequests: -1 } },
+    // Limit to the top 10 professions
+    { $limit: 10 },
+    // Lookup to get information about each profession
+    {
+      $lookup: {
+        from: "professions",
+        localField: "_id",
+        foreignField: "_id",
+        as: "profession",
+      },
+    },
+    // Unwind the profession array to get individual profession documents
+    { $unwind: "$profession" },
+    // Project to reshape the output document
+    {
+      $project: {
+        _id: 0,
+        profession: {
+          _id: 1,
+          name: "$profession.name",
+          number: "$profession.number",
+          frameId: "$profession.frameId",
+          stages: "$profession.stages",
+          requestCount: "$professionRequests",
+        },
+      },
+    }
+  );
+  Request.aggregate(pipeline)
+    .then((cf) => {
+      console.log(cf);
+      // // console.log(chart);
+      // const final = chart.map((val) =>
+      // 	val.items.map((item) => {
+      // 		// console.log(item);
+      // 		return item;
+      // 	})
+      // ); //? disconcerting the item we grouped so we only get it as an a pure array
+      // console.log(final);
+      // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
+      res.json(cf); //? removing all unnecessary arrays from the original array
+    })
+    .catch((err) => res.status(400).json("Error: " + err));
+};
+
 exports.create = (req, res) => {
   const requestID = req.body.requestID;
   const fullName = req.body.fullName;
@@ -187,6 +552,7 @@ exports.create = (req, res) => {
   const recommandationFileId = req.body.recommandationFileId;
   const recommandation = req.body.recommandation;
   const signatureName = req.body.signatureName;
+  const signatureRole = req.body.signatureRole;
   const signatureRank = req.body.signatureRank;
   const signaturePersonalnumber = req.body.signaturePersonalnumber;
 
@@ -224,6 +590,7 @@ exports.create = (req, res) => {
     signatureName,
     signatureRank,
     signaturePersonalnumber,
+    signatureRole,
 
     files,
 
@@ -271,6 +638,7 @@ exports.update = (req, res) => {
     request.recommandationFileId = req.body.recommandationFileId;
     request.recommandation = req.body.recommandation;
     request.signatureName = req.body.signatureName;
+    request.signatureRole = req.body.signatureRole;
     request.signatureRank = req.body.signatureRank;
     request.signaturePersonalnumber = req.body.signaturePersonalnumber;
 

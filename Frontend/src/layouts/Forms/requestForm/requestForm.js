@@ -202,6 +202,7 @@ export default function RequestForm() {
     recommandation: "",
     recommandationFileId: null,
     signatureName: "",
+    signatureRole: "",
     signatureRank: "",
     signaturePersonalnumber: "",
 
@@ -353,7 +354,7 @@ export default function RequestForm() {
     let flag = true;
     const ErrorReason = [];
     let limitExceeded = false;
-    uploadFiles.some((filePush, index) => {
+    uploadFiles.forEach((filePush, index) => {
       if (uploaded.findIndex((f) => f.name === filePush.name) === -1) {
         if (
           filePush.type === "application/pdf" ||
@@ -544,7 +545,7 @@ export default function RequestForm() {
 
     if (
       data.personalnumber == "" ||
-      data.personalnumber.length != 8 ||
+      data.personalnumber.length < 8 ||
       !(
         c.toLowerCase() === "s" ||
         c.toLowerCase() === "c" ||
@@ -553,7 +554,7 @@ export default function RequestForm() {
       )
     ) {
       flag = false;
-      ErrorReason.push("אנא הכנס מספר אישי תקין");
+      ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
     }
 
     if (data.fullNameCreator == "") {
@@ -564,7 +565,7 @@ export default function RequestForm() {
 
     if (
       data.personalnumberCreator == "" ||
-      data.personalnumberCreator.length != 8 ||
+      data.personalnumberCreator.length < 8 ||
       !(
         c3.toLowerCase() === "s" ||
         c3.toLowerCase() === "c" ||
@@ -573,10 +574,10 @@ export default function RequestForm() {
       )
     ) {
       flag = false;
-      ErrorReason.push("אנא הכנס מספר אישי תקין עבור מתמודד לקידום מקצועי");
+      ErrorReason.push("אנא הכנס מספר אישי תקין עבור מתמודד לקידום מקצועי כדוגמה - s1234567");
     }
 
-    if (!(data.medicalProfile >= 10 || data.medicalProfile <= 99)) {
+    if (data.medicalProfile == "" || data.medicalProfile == 0) {
       flag = false;
       ErrorReason.push("אנא הכנס פרופיל רפואי תקין");
     }
@@ -615,6 +616,7 @@ export default function RequestForm() {
     if (
       !(
         data.signatureName != "" &&
+        data.signatureRole != "" &&
         data.signaturePersonalnumber != "" &&
         data.signatureRank != "" &&
         data.recommandation != ""
@@ -622,24 +624,25 @@ export default function RequestForm() {
       recommandationFile.length == 0
     ) {
       flag = false;
-      ErrorReason.push("(על ידי מילוי השדות או העלאת קובץ) אנא השלם את פרטי החווד והמלצות");
+      ErrorReason.push("אנא השלם את פרטי החוות דעת - ע”י מילוי השדות ו/או העלאת הקובץ");
     }
 
     if (
       recommandationFile.length == 0 &&
       (data.signatureName == "" ||
+        data.signatureRole == "" ||
         data.signaturePersonalnumber == "" ||
         data.signatureRank == "" ||
         data.recommandation == "")
     ) {
       flag = false;
-      ErrorReason.push("אנא השלם את פרטי החווד והמלצות");
+      ErrorReason.push("יש להשלים את פרטי החוות דעת");
     }
 
     if (
       recommandationFile.length == 0 &&
       (data.signaturePersonalnumber == "" ||
-        data.signaturePersonalnumber.length != 8 ||
+        data.signaturePersonalnumber.length < 8 ||
         !(
           c.toLowerCase() === "s" ||
           c.toLowerCase() === "c" ||
@@ -648,7 +651,9 @@ export default function RequestForm() {
         ))
     ) {
       flag = false;
-      ErrorReason.push("אנא הכנסת את המספר האישי באופן תקין בשדות פרטי החווד והמלצות");
+      ErrorReason.push(
+        "אנא הכנסת את המספר האישי באופן תקין בשדות פרטי החווד והמלצות כדוגמה - s1234567"
+      );
     }
 
     if (flag !== true) {
@@ -775,6 +780,7 @@ export default function RequestForm() {
                 recommandation: data.recommandation,
                 recommandationFileId: resRecommandationFiles.data,
                 signatureName: data.signatureName,
+                signatureRole: data.signatureRole,
                 signatureRank: data.signatureRank,
                 signaturePersonalnumber: data.signaturePersonalnumber,
 
@@ -866,6 +872,7 @@ export default function RequestForm() {
             recommandation: data.recommandation,
             recommandationFileId: resRecommandationFiles.data,
             signatureName: data.signatureName,
+            signatureRole: data.signatureRole,
             signatureRank: data.signatureRank,
             signaturePersonalnumber: data.signaturePersonalnumber,
 
@@ -942,6 +949,7 @@ export default function RequestForm() {
             recommandation: data.recommandation,
             recommandationFileId: "",
             signatureName: data.signatureName,
+            signatureRole: data.signatureRole,
             signatureRank: data.signatureRank,
             signaturePersonalnumber: data.signaturePersonalnumber,
 
@@ -1015,6 +1023,7 @@ export default function RequestForm() {
         recommandation: data.recommandation,
         recommandationFileId: "",
         signatureName: data.signatureName,
+        signatureRole: data.signatureRole,
         signatureRank: data.signatureRank,
         signaturePersonalnumber: data.signaturePersonalnumber,
 
@@ -1078,7 +1087,7 @@ export default function RequestForm() {
   };
   const NavigateUser = () => {
     if (data.NavigateToReferrer) {
-      // navigate("/casualtiesTable");
+      // navigate("/");
       window.location.href = window.location.href;
     }
   };
@@ -1205,7 +1214,11 @@ export default function RequestForm() {
                 role="form"
               >
                 <FormGroup>
-                  <Row>
+                  <Row
+                    style={{
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1236,10 +1249,16 @@ export default function RequestForm() {
                         name="personalnumberCreator"
                         value={data.personalnumberCreator}
                         onChange={handleChange}
+                        maxlength="8"
                       />
                     </Col>
                   </Row>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1270,6 +1289,7 @@ export default function RequestForm() {
                         name="personalnumber"
                         value={data.personalnumber}
                         onChange={handleChange}
+                        maxlength="8"
                       />
                     </Col>
                     <Col
@@ -1282,18 +1302,29 @@ export default function RequestForm() {
                       <h6 style={{}}>פרופיל רפואי</h6>
                       <Input
                         placeholder="פרופיל רפואי"
-                        type="number"
+                        type="select"
                         name="medicalProfile"
                         value={data.medicalProfile}
                         onChange={handleChange}
-                        min={21}
-                        max={97}
-                      />
+                      >
+                        <option value="">בחר</option>
+                        <option value="21">21</option>
+                        <option value="45">45</option>
+                        <option value="64">64</option>
+                        <option value="72">72</option>
+                        <option value="82">82</option>
+                        <option value="97">97</option>
+                      </Input>
                     </Col>
                   </Row>
                 </FormGroup>
                 <FormGroup>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col>
                       <FormGroup>
                         <h6>פיקוד</h6>
@@ -1411,7 +1442,12 @@ export default function RequestForm() {
                   </Row>
                 </FormGroup>
                 <FormGroup>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1471,7 +1507,12 @@ export default function RequestForm() {
                   data.professionId.stagesData.length !== 0 &&
                   data.professionId.stagesData.tasks?.length !== 0 && (
                     <FormGroup>
-                      <Row>
+                      <Row
+                        style={{
+                          marginTop: "1rem",
+                          marginBottom: "1rem",
+                        }}
+                      >
                         <Col
                           style={{
                             justifyContent: "right",
@@ -1501,11 +1542,16 @@ export default function RequestForm() {
                     </FormGroup>
                   )}
                 <FormGroup>
-                  <h5 style={{}}>חווד והמלצות</h5>
+                  <h5 style={{}}>העלאת קבצים</h5>
                   <MDTypography variant="caption" fontWeight="medium" color="error" mt={1}>
                     אנא מלא את שדות המלצת בוחן האוגדה או הכנס את קובץ המלצת הבוחן למערכת{" "}
                   </MDTypography>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1517,7 +1563,7 @@ export default function RequestForm() {
                       <Input
                         type="file"
                         name="recommandationFile"
-                        // multiple
+                        multiple
                         accept="application/pdf,
                         image/png,
                         image/jpeg,
@@ -1535,7 +1581,12 @@ export default function RequestForm() {
                     </Col>
                   </Row>
 
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1543,9 +1594,9 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>המלצת בוחן אוגדה </h6>
+                      <h6 style={{}}>חוות דעת מפקד (רס"ן ומעלה)</h6>
                       <Input
-                        placeholder="המלצת בוחן אוגדה"
+                        placeholder='חוות דעת מפקד (רס"ן ומעלה)'
                         type="textarea"
                         name="recommandation"
                         value={data.recommandation}
@@ -1553,7 +1604,21 @@ export default function RequestForm() {
                       />
                     </Col>
                   </Row>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
+                    <h6
+                      style={{
+                        justifyContent: "center",
+                        alignContent: "center",
+                        textAlign: "center",
+                      }}
+                    >
+                      פרטי ממליץ הבקשה (רס"ן ומעלה)
+                    </h6>
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1563,11 +1628,12 @@ export default function RequestForm() {
                     >
                       <h6 style={{}}>מספר אישי</h6>
                       <Input
-                        placeholder=">מספר אישי"
+                        placeholder="מספר אישי"
                         type="string"
                         name="signaturePersonalnumber"
                         value={data.signaturePersonalnumber}
                         onChange={handleChange}
+                        maxlength="8"
                       />
                     </Col>
                     <Col
@@ -1584,6 +1650,7 @@ export default function RequestForm() {
                         name="signatureRank"
                         value={data.signatureRank}
                         onChange={handleChange}
+                        // helperText='רס"ן ומעלה'
                       />
                     </Col>
                     <Col
@@ -1602,8 +1669,29 @@ export default function RequestForm() {
                         onChange={handleChange}
                       />
                     </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>תפקיד</h6>
+                      <Input
+                        placeholder="תפקיד"
+                        type="string"
+                        name="signatureRole"
+                        value={data.signatureRole}
+                        onChange={handleChange}
+                      />
+                    </Col>
                   </Row>
-                  <Row>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     <Col
                       style={{
                         justifyContent: "right",

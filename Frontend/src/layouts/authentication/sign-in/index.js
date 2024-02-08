@@ -1,3 +1,4 @@
+/* eslint-disable eqeqeq */
 /* eslint-disable no-else-return */
 /* eslint-disable react/jsx-no-bind */
 /* eslint-disable import/no-unresolved */
@@ -109,7 +110,7 @@ function signIn() {
   // eslint-disable-next-line react/no-unstable-nested-components
   function NavigateUser() {
     if (signInData.NavigateToReferrer) {
-      navigate("/casualtiesTable");
+      navigate("/");
     }
   }
 
@@ -214,9 +215,24 @@ function signIn() {
     let flag = true;
     const ErrorReason = [];
 
-    if (signInData.personalnumber === "" && signInData.personalnumber.length >= 8) {
+    // if (signInData.personalnumber === "" || signInData.personalnumber.length <= 8) {
+    //   flag = false;
+    //   ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
+    //   // toast.error(ErrorReason);
+    // }
+    const c = signInData.personalnumber.charAt(0);
+    if (
+      signInData.personalnumber == "" ||
+      signInData.personalnumber.length < 8 ||
+      !(
+        c.toLowerCase() === "s" ||
+        c.toLowerCase() === "c" ||
+        c.toLowerCase() === "o" ||
+        c.toLowerCase() === "m"
+      )
+    ) {
       flag = false;
-      ErrorReason.push("אנא הכנס מספר אישי תקין");
+      ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
       // toast.error(ErrorReason);
     }
     if (signInData.password === "") {
@@ -318,7 +334,7 @@ function signIn() {
           textAlign="center"
         >
           <MDTypography variant="h4" fontWeight="medium" color="white" mt={1}>
-            {`התחברות למערכת חללים`}
+            {`התחברות למערכת לקידום מקצועי`}
           </MDTypography>
         </MDBox>
         <MDBox pt={4} pb={3} px={3}>
@@ -332,7 +348,9 @@ function signIn() {
                 variant="standard"
                 label="מספר אישי"
                 value={signInData.personalnumber}
+                helperText="s\m\c\o נא להזין מספר אישי עם קידומת"
                 fullWidth
+                inputProps={{ maxLength: 8 }}
               />
             </MDBox>
             <MDBox mb={2}>
@@ -346,6 +364,20 @@ function signIn() {
                 value={signInData.password}
                 fullWidth
               />
+            </MDBox>
+            <MDBox mb={1}>
+              <MDTypography variant="button" color="text">
+                <MDTypography
+                  component={Link}
+                  to="/authentication/forget-password"
+                  variant="button"
+                  color="mekatnar"
+                  fontWeight="medium"
+                  textGradient
+                >
+                  שכחת סיסמא?
+                </MDTypography>
+              </MDTypography>
             </MDBox>
             <MDBox mt={4} mb={1}>
               <MDButton type="submit" variant="gradient" color="mekatnar" fullWidth>
@@ -388,6 +420,18 @@ function signIn() {
       {/* <DashboardNavbar /> */}
       {/* <MDBox pt={6} pb={3}> */}
       {/* //! fot the pop up warning windoes */}
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="colored"
+      />
       {showError()}
       {showSuccess()}
       {showLoading()}

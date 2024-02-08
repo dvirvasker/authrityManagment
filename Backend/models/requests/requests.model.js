@@ -20,6 +20,7 @@ const requestSchema = new mongoose.Schema(
     recommandation: { type: String, default: "" },
     signatureName: { type: String, default: "" },
     signatureRank: { type: String, default: "" },
+    signatureRole: { type: String, default: "" },
     signaturePersonalnumber: { type: String, default: "" },
 
     files: { type: [String] },
