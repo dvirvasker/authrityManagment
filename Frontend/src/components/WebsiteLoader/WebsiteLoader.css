@@ -13,7 +13,7 @@
   top: calc(50% - 3.5rem);
   left: calc(50% - 4.5rem);
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle, #ffc700, #ff1f01);
+  background: radial-gradient(circle, #1e2f97, #1aa7ec);
   z-index: -5;
   text-align: center;
 }
@@ -33,7 +33,7 @@
     top: calc(50% - 3.5rem);
     left: calc(50% - 4.5rem);
     transform: translate(-50%, -50%);
-    background: radial-gradient(circle, #ffc700, #ff1f01);
+    background: radial-gradient(circle, #1e2f97, #1aa7ec);
     z-index: -5;
     text-align: center;
   }
@@ -55,7 +55,7 @@
     top: calc(50% - 3.5rem);
     left: calc(50% - 4.5rem);
     transform: translate(-50%, -50%);
-    background: radial-gradient(circle, #ffc700, #ff1f01);
+    background: radial-gradient(circle, #1e2f97, #1aa7ec);
     z-index: -5;
     text-align: center;
   }
@@ -77,7 +77,7 @@
     top: calc(50% - 3.5rem);
     left: calc(50% - 4.5rem);
     transform: translate(-50%, -50%);
-    background: radial-gradient(circle, #ffc700, #ff1f01);
+    background: radial-gradient(circle, #1e2f97, #1aa7ec);
     z-index: -5;
     text-align: center;
   }

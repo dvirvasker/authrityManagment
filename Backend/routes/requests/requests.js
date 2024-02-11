@@ -13,6 +13,8 @@ const {
   getRequestFullDataByFrame,
   getDashboardData,
   getDashboardDataGraph,
+  getRequestFullDataByStatus,
+  getRequestFullDataByStatusByFrame,
 } = require("../../controllers/requests/requests");
 
 //add pikod
@@ -26,8 +28,15 @@ router.post("/getDashboardData", getDashboardData);
 router.post("/getDashboardDataGraph", getDashboardDataGraph);
 router.get("/getAllRequestID", getAllRequestID);
 router.get("/getRequestFullData", getRequestFullData);
+
+router.get(
+  "/getRequestFullDataByStatusByFrame/:status/:frame",
+  getRequestFullDataByStatusByFrame
+);
+
 router.get("/getRequestFullDataByFrame/:id", getRequestFullDataByFrame);
 router.get("/getRequestFullDataID/:id", getRequestFullDataID);
+router.get("/getRequestFullDataByStatus/:status", getRequestFullDataByStatus);
 router.get("/find", find);
 router.get("/find/:id", findById);
 

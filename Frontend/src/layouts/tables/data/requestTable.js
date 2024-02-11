@@ -53,7 +53,7 @@ const { user } = isAuthenticated();
 // import logoInvesion from "assets/images/small-logos/logo-invision.svg";
 
 // export default function data(merhavAmlah, typetakala, sourceHoliya, urgents, statusre, typeclass) {
-export default function data(pikods, ogda, hativa, gdod, professions, statusre) {
+export default function data(requestType, pikods, ogda, hativa, gdod, professions, statusre) {
   // const Project = ({ image, name }) => (
   //   <MDBox display="flex" alignItems="center" lineHeight={1}>
   //     <MDAvatar src={image} name={name} size="sm" variant="rounded" />
@@ -223,10 +223,25 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
     const familysIDarray = [];
     // console.log(`params.id ${params.id}`);
     let axiosStr = "http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData";
-    if (user.admin == "4") {
-      axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumber}`;
-    } else if (user.admin == "1") {
-      axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByFrame/${user.frame}`;
+    if (
+      requestType == "all" ||
+      requestType == undefined ||
+      requestType == "" ||
+      requestType == null
+    ) {
+      if (user.admin == "4") {
+        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumber}`;
+      } else if (user.admin == "1") {
+        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByFrame/${user.frame}`;
+      } else {
+        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData`;
+      }
+    } else if (requestType == "50") {
+      if (user.admin == "1" && requestType == "50") {
+        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatusByFrame/${requestType}/${user.frame}`;
+      } else {
+        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatus/${requestType}`;
+      }
     }
     // console.log(`axiosStr ${axiosStr}`);
     axios
@@ -306,7 +321,7 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
     //   .catch((error) => {
     //     console.log(error);
     //   });
-  }, [bankData]);
+  }, [bankData, requestType]);
 
   const getname = (idnum, arr) => {
     for (let i = 0; i < arr.length; i++) {
@@ -408,7 +423,7 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
   return {
     //* the tables headers
     columns:
-      user.admin === "0" || user.admin === "2" || user.admin === "4"
+      requestType == "50"
         ? [
             {
               Header: "מספר אסמכתא",
@@ -465,6 +480,69 @@ export default function data(pikods, ogda, hativa, gdod, professions, statusre) 
               accessor: "appointmentDate",
               align: "center",
             },
+            {
+              Header: "עריכה",
+              accessor: "additionalInfo",
+              align: "center",
+            },
+          ]
+        : user.admin === "0" || user.admin === "1" || user.admin === "2" || user.admin === "4"
+        ? [
+            {
+              Header: "מספר אסמכתא",
+              accessor: "requestID",
+              align: "center",
+            },
+            {
+              Header: "מ.א. מתמודד לקידום מקצועי",
+              accessor: "personalnumber",
+              align: "center",
+            },
+            {
+              Header: "שם מלא מתמודד לקידום מקצועי",
+              accessor: "fullName",
+              align: "center",
+            },
+            {
+              Header: "פיקוד",
+              accessor: "pikod",
+              align: "center",
+            },
+            {
+              Header: "אוגדה",
+              accessor: "ogda",
+              align: "center",
+            },
+            {
+              Header: "חטיבה",
+              accessor: "hativa",
+              align: "center",
+            },
+            {
+              Header: "גדוד",
+              accessor: "gdod",
+              align: "center",
+            },
+            {
+              Header: "מקצוע מבוקש",
+              accessor: "professionId",
+              align: "center",
+            },
+            {
+              Header: "שלב מקצועי מבוקש",
+              accessor: "stageId",
+              align: "center",
+            },
+            {
+              Header: "סטטוס הבקשה",
+              accessor: "status",
+              align: "center",
+            },
+            // {
+            //   Header: "תאריך זימון",
+            //   accessor: "appointmentDate",
+            //   align: "center",
+            // },
             {
               Header: "עריכה",
               accessor: "additionalInfo",

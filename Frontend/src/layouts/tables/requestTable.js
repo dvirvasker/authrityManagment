@@ -59,7 +59,7 @@ import { CardBody, Col, Container, Form, FormGroup, FormText, Input, Label, Row 
 
 const { user } = isAuthenticated();
 
-const requestTable = () => {
+const requestTable = (props) => {
   const [dbError, setDbError] = useState(false);
   const [toAddFile, setToAddFile] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -165,6 +165,7 @@ const requestTable = () => {
     dbError: dbe,
     setDBerror: setDbe,
   } = requestTableData(
+    props.requestType,
     chosenPikod,
     chosenOgda,
     chosenHativa,
@@ -610,44 +611,46 @@ const requestTable = () => {
                     />
                   </Col>
                 </Row>
-                <Row>
-                  <Col>
-                    {statusesArr.map((status, index) => (
-                      <MDButton
-                        sx={{
-                          marginRight: 2,
-                        }}
-                        color={status.color}
-                        variant={
-                          data.statuses.findIndex((obj) => obj.value == status.value) != -1
-                            ? "contained"
-                            : "outlined"
-                        }
-                        onClick={() => {
-                          console.log(`status clicked: ${status.name}`);
-                          console.log(data.statuses);
-                          const statusesIndex = data.statuses.findIndex(
-                            (obj) => obj.value == status.value
-                          );
-                          const arr = data.statuses;
-                          if (statusesIndex != -1) {
-                            arr.splice(statusesIndex, 1);
-                          } else {
-                            arr.push(status);
+                {!(user.admin == "0" && props.requestType == "50") && (
+                  <Row>
+                    <Col>
+                      {statusesArr.map((status, index) => (
+                        <MDButton
+                          sx={{
+                            marginRight: 2,
+                          }}
+                          color={status.color}
+                          variant={
+                            data.statuses.findIndex((obj) => obj.value == status.value) != -1
+                              ? "contained"
+                              : "outlined"
                           }
-                          setData({
-                            ...data,
-                            statuses: arr,
-                            statusesValue: arr.map((item) => item.value),
-                          });
-                        }}
-                        value={status.value}
-                      >
-                        {status.name}
-                      </MDButton>
-                    ))}
-                  </Col>
-                </Row>
+                          onClick={() => {
+                            console.log(`status clicked: ${status.name}`);
+                            console.log(data.statuses);
+                            const statusesIndex = data.statuses.findIndex(
+                              (obj) => obj.value == status.value
+                            );
+                            const arr = data.statuses;
+                            if (statusesIndex != -1) {
+                              arr.splice(statusesIndex, 1);
+                            } else {
+                              arr.push(status);
+                            }
+                            setData({
+                              ...data,
+                              statuses: arr,
+                              statusesValue: arr.map((item) => item.value),
+                            });
+                          }}
+                          value={status.value}
+                        >
+                          {status.name}
+                        </MDButton>
+                      ))}
+                    </Col>
+                  </Row>
+                )}
               </MDBox>
             ) : null}
 
