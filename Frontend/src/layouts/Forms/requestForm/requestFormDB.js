@@ -1577,7 +1577,7 @@ export default function RequestFormDB() {
                           }}
                           my={2}
                         >
-                          <h6>השלמת מטלות נדרשות </h6>{" "}
+                          <h6 style={{ fontWeight: "bold" }}>השלמת מטלות נדרשות </h6>{" "}
                         </MDBox>
                         <Col
                           style={{
@@ -1657,7 +1657,7 @@ export default function RequestFormDB() {
                             textAlign: "center",
                           }}
                         >
-                          <h6 style={{}}>משימות נדרשות לקידום</h6>
+                          <h6 style={{ fontWeight: "bold" }}>סטטוס הסמכה</h6>
                           <Input
                             // placeholder={textPlaceHolderInputs[5]}
                             name="isQualified"

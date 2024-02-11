@@ -175,7 +175,7 @@ function Dashboard() {
           stagesData: item.stagesData,
         }));
         setProfessionIdList(temp);
-        // console.log(response.data);
+        console.log(temp);
       })
       .catch((error) => {
         // console.log(error);
@@ -282,7 +282,8 @@ function Dashboard() {
   let numOfAllCreatedRequestToday = 0;
   let numOfAllOpenRequest = 0;
   const statusDataArr = [0, 0, 0, 0, 0, 0];
-  const topProfessionsArr = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const topProfessionsArr = {};
+  const stages = {};
   requestsData.forEach((requestElement) => {
     if (requestElement.createdAt.split("T")[0] === todaysDate.split("T")[0]) {
       numOfAllCreatedRequestToday += 1;
@@ -296,9 +297,70 @@ function Dashboard() {
     }
     const index = statusesNumber[requestElement.status];
     statusDataArr[index] += 1;
+
+    const profession = professionIdList.find(
+      (professionEl) => professionEl.id === requestElement.professionId
+    );
+    if (profession) {
+      if (topProfessionsArr[profession.id]) {
+        topProfessionsArr[profession.id] += 1;
+      } else {
+        topProfessionsArr[profession.id] = 1;
+      }
+    }
+    if (requestElement.stageId) {
+      if (stages[requestElement.stageId]) {
+        stages[requestElement.stageId] += 1;
+      } else {
+        stages[requestElement.stageId] = 1;
+      }
+    }
   });
 
-  const [topProfessions, typesNumbers] = [[], []];
+  console.log(stages);
+
+  const [typeNames, typesNumbers] = [[], []];
+  const byNamesArr = [];
+  Object.entries(topProfessionsArr).forEach(([key, value]) => {
+    const type = professionIdList.find((el) => el.id === key);
+    if (type) {
+      byNamesArr.push({
+        name: type.label,
+        stage: type.stagesData,
+        value,
+      });
+    }
+  });
+
+  const byStagesNamesArr = [];
+  Object.entries(stages).forEach(([key, value]) => {
+    byStagesNamesArr.push({
+      key,
+      value,
+    });
+  });
+
+  byNamesArr.sort((a, b) => a.value - b.value);
+  byNamesArr.reverse();
+  const top10 = byNamesArr.slice(0, 10);
+  // const topStagesArr = {};
+
+  top10.forEach((top) => {
+    // const stage = top.stage.find((stageEl) => stageEl._id === stages[stageEl._id]);
+    // console.log(stage);
+    // if (stage) {
+    //   stage.forEach((oneStage) => {
+    //     if (topStagesArr[oneStage]) {
+    //       topStagesArr[oneStage] += 1;
+    //     } else {
+    //       topStagesArr[oneStage] = 1;
+    //     }
+    //   });
+    // }
+
+    typeNames.push(top.name);
+    typesNumbers.push(top.value);
+  });
 
   // const filterData = () => {
   //   if (chosenGdod !== "בחר") {
@@ -653,23 +715,23 @@ function Dashboard() {
         {/* </Grid>
         </Grid> */}
 
-        {/* <Grid item xs={6}>
+        <Grid item xs={6}>
           <VerticalBarChart
             icon={{ color: "mekatnar", component: "assignment" }}
             title="מקצועות"
             description="כמות בקשות לפי מקצוע"
             chart={{
-              labels: topProfessions,
+              labels: typeNames,
               datasets: [
                 {
                   label: "מקצוע",
                   color: "mekatnar",
-                  data: topProfessionsArr,
+                  data: typesNumbers,
                 },
               ],
             }}
           />
-        </Grid> */}
+        </Grid>
         <Grid item xs={6}>
           <PieChartLabel
             icon={{ color: "mekatnar", component: "pie_chart" }}

@@ -64,8 +64,8 @@ const colors = {
   },
   mekatnar: {
     // main: "#a47148",
-    main: "#FF1F01",
-    focus: "#FFC700",
+    main: "#1aa7ec",
+    focus: "#1e2f97",
     // focus: "#ddb892",
   },
   success: {
@@ -123,8 +123,8 @@ const colors = {
       state: "#1A73E8",
     },
     mekatnar: {
-      main: "#FF1F01",
-      state: "#FFC700",
+      main: "#1aa7ec",
+      state: "#1e2f97",
     },
     success: {
       main: "#66BB6A",
@@ -233,7 +233,7 @@ const colors = {
     },
     mekatnar: {
       background: "#fcd3d0",
-      text: "#FF1F01",
+      text: "#1aa7ec",
     },
     success: {
       background: "#bce2be",

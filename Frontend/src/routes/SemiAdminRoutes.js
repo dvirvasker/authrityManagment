@@ -66,5 +66,13 @@ const SemiAdminRoutes = [
     route: "/RequestTable",
     component: <RequestTable />,
   },
+  {
+    type: "collapse",
+    name: "הוראת זימון",
+    key: "RequestTableDateAppointmnet",
+    icon: <Icon fontSize="small">edit_calendar</Icon>,
+    route: "/RequestTableDateAppointmnet",
+    component: <RequestTable requestType="50" />,
+  },
 ];
 export default SemiAdminRoutes;
