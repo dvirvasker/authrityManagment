@@ -46,7 +46,7 @@ import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 
 // Dashboard components
-import VerticalBarChart from "examples/Charts/BarCharts/VerticalBarChart";
+import VerticalBarChartLabel from "examples/Charts/BarCharts/VerticalBarChartLabel";
 import DefaultDoughnutChart from "examples/Charts/DoughnutCharts/DefaultDoughnutChart";
 
 import { CardBody, Col, Container, Form, FormGroup, FormText, Input, Label, Row } from "reactstrap";
@@ -716,7 +716,7 @@ function Dashboard() {
         </Grid> */}
 
         <Grid item xs={6}>
-          <VerticalBarChart
+          <VerticalBarChartLabel
             icon={{ color: "mekatnar", component: "assignment" }}
             title="מקצועות"
             description="כמות בקשות לפי מקצוע"
