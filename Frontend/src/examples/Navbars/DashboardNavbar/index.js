@@ -59,6 +59,7 @@ import {
   useMaterialUIController,
 } from "context";
 
+import bahad20 from "assets/images/unitsimg/mekatnar58.png";
 import { authenticate, isAuthenticated, signout } from "auth/index";
 import axios from "axios";
 import MDAvatar from "components/MDAvatar";
@@ -226,6 +227,7 @@ function DashboardNavbar({ absolute, light, isMini }) {
               {/* </Link> */}
               {/* {renderMenu()} */}
             </MDBox>
+            <MDBox component="img" src={bahad20} alt="Brand" width="2.5rem" />
           </MDBox>
         )}
       </Toolbar>
