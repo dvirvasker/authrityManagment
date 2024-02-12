@@ -102,16 +102,35 @@ const requestTable = (props) => {
     { name: "לא הוסמך", value: "999", color: "error" },
   ];
 
+  useEffect(() => {
+    setData({
+      // commanderNotes: "",
+      statuses: [],
+      statusesValue: [],
+    });
+    setDbError(false);
+    setToAddFile(false);
+    setFilterOpen(false);
+    settyprofessions("בחר");
+    setFrame("בחר");
+    setstatusre("בחר");
+    setChosenPikod("בחר");
+    setChosenOgda("בחר");
+    setChosenHativa("בחר");
+    setChosenGdod("בחר");
+    // setProfessionsForSelect(professionsList);
+  }, [props]);
+
   useMemo(() => {
     let filteredProffecionsByFrame = professionsList;
     // console.log(frame);
-    if (frame.frame != "" && frame.frame != "בחר") {
+    if (frame.frame != "" && frame.frame != "בחר" && frame != "בחר") {
       // console.log(frame);
       // console.log("enterd");
       filteredProffecionsByFrame = professionsList.filter(
         (pro) =>
           // console.log("");
-          pro.frameId === frame.frame.id
+          pro.frameId === frame?.frame?.id
       );
     }
     // console.log(filteredProffecionsByFrame);
