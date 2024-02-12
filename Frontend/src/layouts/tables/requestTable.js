@@ -45,7 +45,7 @@ import DataTable from "examples/Tables/DataTable";
 import { Autocomplete, Dialog, DialogContent, Icon, TextField } from "@mui/material";
 import requestTableData from "layouts/tables/data/requestTable";
 import soldierKevaTableData from "layouts/tables/data/soldierKevaTable";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { isAuthenticated } from "auth";
 import axios from "axios";
@@ -65,9 +65,12 @@ const requestTable = (props) => {
   const [filterOpen, setFilterOpen] = useState(false);
 
   const [professions, settyprofessions] = useState("בחר");
+  const [frame, setFrame] = useState("בחר");
   const [statusre, setstatusre] = useState("בחר");
 
+  const [professionsList, setProfessionsList] = useState([]);
   const [professionsForSelect, setProfessionsForSelect] = useState([]);
+  const [framesForSelect, setFramesForSelect] = useState([]);
 
   const [bankData, setBankData] = useState({});
   const [pikods, setPikods] = useState([]);
@@ -99,6 +102,22 @@ const requestTable = (props) => {
     { name: "לא הוסמך", value: "999", color: "error" },
   ];
 
+  useMemo(() => {
+    let filteredProffecionsByFrame = professionsList;
+    // console.log(frame);
+    if (frame.frame != "" && frame.frame != "בחר") {
+      // console.log(frame);
+      // console.log("enterd");
+      filteredProffecionsByFrame = professionsList.filter(
+        (pro) =>
+          // console.log("");
+          pro.frameId === frame.frame.id
+      );
+    }
+    // console.log(filteredProffecionsByFrame);
+    setProfessionsForSelect(filteredProffecionsByFrame);
+  }, [frame]);
+
   useEffect(() => {
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/Profession/fullData`)
@@ -106,8 +125,24 @@ const requestTable = (props) => {
         const temp = response.data.map((item) => ({
           label: `${item.name} - ${item.number}`,
           id: item._id,
+          frameId: item.frameId,
         }));
+        setProfessionsList(temp);
         setProfessionsForSelect(temp);
+        // console.log(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/Frame/find`)
+      .then((response) => {
+        const temp = response.data.map((item) => ({
+          label: `${item.name}`,
+          id: item._id,
+        }));
+        setFramesForSelect(temp);
         // console.log(response.data);
       })
       .catch((error) => {
@@ -170,6 +205,7 @@ const requestTable = (props) => {
     chosenOgda,
     chosenHativa,
     chosenGdod,
+    frame,
     professions,
     data.statusesValue
   );
@@ -400,11 +436,36 @@ const requestTable = (props) => {
   //   setgdod({ ...gdod, [evt.target.name]: evt.target.value });
   // }
 
-  function handleChange5(evt) {
-    const { value } = evt.target;
-    console.log(evt.target.value);
-    settyprofessions({ ...professions, [evt.target.name]: evt.target.value });
-  }
+  const getTableName = () => {
+    let name = "בקשות המערכת";
+    if (props.titleTable != undefined && props.titleTable != "") {
+      if (props.titleTable === "RequestTable") {
+        if (user.admin == "1") {
+          name = `בקשות המערכת - מסגרת ${userFrame?.name}`;
+        } else if (user.admin == "4") {
+          name = "בקשות המערכת שלי";
+        } else {
+          name = "בקשות המערכת";
+        }
+      } else if (props.titleTable === "RequestTableSummary") {
+        if (user.admin == "1") {
+          name = `סיכום הסמכות - מסגרת ${userFrame?.name}`;
+        } else {
+          name = "סיכום הסמכות";
+        }
+      } else if (props.titleTable === "RequestTableDateAppointmnet") {
+        if (user.admin == "1") {
+          name = `הוראת זימון - מסגרת ${userFrame?.name}`;
+        } else {
+          name = "הוראת זימון";
+        }
+      }
+    } else {
+      name = "בקשות המערכת";
+    }
+
+    return name;
+  };
 
   function handleChange6(evt) {
     const { value } = evt.target;
@@ -414,12 +475,7 @@ const requestTable = (props) => {
   const filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
   const filteredHativas = hativas.filter((hativa) => hativa.ogdaId === chosenOgda);
   const filteredGdods = gdods.filter((gdod) => gdod.hativaId === chosenHativa);
-  const tableTittle =
-    user.admin == "4"
-      ? "הבקשות שלי"
-      : user.admin == "1"
-      ? `בקשות המערכת - מסגרת ${userFrame?.name}`
-      : "בקשות המערכת";
+  const tableTittle = getTableName();
 
   const table = () => (
     <MDBox pt={6} pb={3}>
@@ -588,6 +644,40 @@ const requestTable = (props) => {
                     <option value="999">לא הוסמך</option>
                   </Input>
                 </Col> */}
+                </Row>
+                <Row
+                  style={{
+                    marginTop: "1rem",
+                    marginBottom: "1rem",
+                  }}
+                >
+                  <Col
+                    style={{
+                      justifyContent: "right",
+                      alignContent: "right",
+                      textAlign: "right",
+                    }}
+                  >
+                    <h6 style={{}}>מסגרת</h6>
+                    <Autocomplete
+                      disablePortal
+                      id="frame"
+                      name="frame"
+                      options={framesForSelect}
+                      value={frame.id}
+                      selectOnFocus
+                      onChange={(event, newValue) => {
+                        // console.log(newValue);
+                        setFrame({ ...frame, frame: newValue != null ? newValue : "" });
+                        settyprofessions({
+                          ...professions,
+                          professions: "",
+                        });
+                      }} // sx={{ width: 300 }}
+                      renderInput={(params) => <TextField {...params} label="בחר" />}
+                      disabled={professions.professions != "" && professions != "בחר"}
+                    />
+                  </Col>
                   <Col
                     style={{
                       justifyContent: "right",
@@ -601,53 +691,59 @@ const requestTable = (props) => {
                       id="professions"
                       name="professions"
                       options={professionsForSelect}
-                      value={professions.id}
+                      value={professions?.id}
                       selectOnFocus
                       onChange={(event, newValue) => {
                         // console.log(newValue);
-                        settyprofessions({ ...professions, professions: newValue });
+                        settyprofessions({
+                          ...professions,
+                          professions: newValue != null ? newValue : "",
+                        });
                       }} // sx={{ width: 300 }}
                       renderInput={(params) => <TextField {...params} label="בחר" />}
                     />
                   </Col>
                 </Row>
-                {!(user.admin == "0" && props.requestType == "50") && (
+                {props.requestType.length !== 0 && (
                   <Row>
                     <Col>
-                      {statusesArr.map((status, index) => (
-                        <MDButton
-                          sx={{
-                            marginRight: 2,
-                          }}
-                          color={status.color}
-                          variant={
-                            data.statuses.findIndex((obj) => obj.value == status.value) != -1
-                              ? "contained"
-                              : "outlined"
-                          }
-                          onClick={() => {
-                            console.log(`status clicked: ${status.name}`);
-                            console.log(data.statuses);
-                            const statusesIndex = data.statuses.findIndex(
-                              (obj) => obj.value == status.value
-                            );
-                            const arr = data.statuses;
-                            if (statusesIndex != -1) {
-                              arr.splice(statusesIndex, 1);
-                            } else {
-                              arr.push(status);
-                            }
-                            setData({
-                              ...data,
-                              statuses: arr,
-                              statusesValue: arr.map((item) => item.value),
-                            });
-                          }}
-                          value={status.value}
-                        >
-                          {status.name}
-                        </MDButton>
-                      ))}
+                      {statusesArr.map(
+                        (status, index) =>
+                          props.requestType.findIndex((s) => s == status.value) != -1 && (
+                            <MDButton
+                              sx={{
+                                marginRight: 2,
+                              }}
+                              color={status.color}
+                              variant={
+                                data.statuses.findIndex((obj) => obj.value == status.value) != -1
+                                  ? "contained"
+                                  : "outlined"
+                              }
+                              onClick={() => {
+                                // console.log(`status clicked: ${status.name}`);
+                                // console.log(data.statuses);
+                                const statusesIndex = data.statuses.findIndex(
+                                  (obj) => obj.value == status.value
+                                );
+                                const arr = data.statuses;
+                                if (statusesIndex != -1) {
+                                  arr.splice(statusesIndex, 1);
+                                } else {
+                                  arr.push(status);
+                                }
+                                setData({
+                                  ...data,
+                                  statuses: arr,
+                                  statusesValue: arr.map((item) => item.value),
+                                });
+                              }}
+                              value={status.value}
+                            >
+                              {status.name}
+                            </MDButton>
+                          )
+                      )}
                     </Col>
                   </Row>
                 )}

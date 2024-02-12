@@ -12,7 +12,7 @@ exports.find = (req, res) => {
 exports.getAllRequestID = async (req, res) => {
   Request.find({}, "requestID")
     .then((request) => {
-      console.log(request);
+      // console.log(request);
       const requestIDs = request.map((r) => r.requestID);
 
       return res.json(requestIDs);
@@ -80,14 +80,14 @@ exports.getRequestFullData = (req, res) => {
   ];
   Request.aggregate(piple)
     .then((cf) => {
-      // // console.log(chart);
+      // // // console.log(chart);
       // const final = chart.map((val) =>
       // 	val.items.map((item) => {
-      // 		// console.log(item);
+      // 		// // console.log(item);
       // 		return item;
       // 	})
       // ); //? disconcerting the item we grouped so we only get it as an a pure array
-      // console.log(final);
+      // // console.log(final);
       // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
       res.json(cf); //? removing all unnecessary arrays from the original array
     })
@@ -156,14 +156,14 @@ exports.getRequestFullDataID = (req, res) => {
   ];
   Request.aggregate(piple)
     .then((cf) => {
-      // // console.log(chart);
+      // // // console.log(chart);
       // const final = chart.map((val) =>
       // 	val.items.map((item) => {
-      // 		// console.log(item);
+      // 		// // console.log(item);
       // 		return item;
       // 	})
       // ); //? disconcerting the item we grouped so we only get it as an a pure array
-      // console.log(final);
+      // // console.log(final);
       // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
       res.json(cf); //? removing all unnecessary arrays from the original array
     })
@@ -231,14 +231,14 @@ exports.getRequestFullDataByFrame = (req, res) => {
   ];
   Request.aggregate(piple)
     .then((cf) => {
-      // // console.log(chart);
+      // // // console.log(chart);
       // const final = chart.map((val) =>
       // 	val.items.map((item) => {
-      // 		// console.log(item);
+      // 		// // console.log(item);
       // 		return item;
       // 	})
       // ); //? disconcerting the item we grouped so we only get it as an a pure array
-      // console.log(final);
+      // // console.log(final);
       // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
       res.json(cf); //? removing all unnecessary arrays from the original array
     })
@@ -246,7 +246,7 @@ exports.getRequestFullDataByFrame = (req, res) => {
 };
 
 exports.getRequestFullDataByStatusByFrame = (req, res) => {
-  const array = [req.params.status];
+  const array = req.body.status;
   const frameId = req.params.frame;
 
   const piple = [
@@ -313,14 +313,14 @@ exports.getRequestFullDataByStatusByFrame = (req, res) => {
   ];
   Request.aggregate(piple)
     .then((cf) => {
-      // // console.log(chart);
+      // // // console.log(chart);
       // const final = chart.map((val) =>
       // 	val.items.map((item) => {
-      // 		// console.log(item);
+      // 		// // console.log(item);
       // 		return item;
       // 	})
       // ); //? disconcerting the item we grouped so we only get it as an a pure array
-      // console.log(final);
+      // // console.log(final);
       // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
       res.json(cf); //? removing all unnecessary arrays from the original array
     })
@@ -328,8 +328,9 @@ exports.getRequestFullDataByStatusByFrame = (req, res) => {
 };
 
 exports.getRequestFullDataByStatus = (req, res) => {
-  const array = [req.params.status];
-
+  const array = req.body.status;
+  // // console.log(array);
+  // // console.log(req.body.status);
   const piple = [
     {
       $match: {
@@ -389,14 +390,14 @@ exports.getRequestFullDataByStatus = (req, res) => {
   ];
   Request.aggregate(piple)
     .then((cf) => {
-      // // console.log(chart);
+      // // // console.log(chart);
       // const final = chart.map((val) =>
       // 	val.items.map((item) => {
-      // 		// console.log(item);
+      // 		// // console.log(item);
       // 		return item;
       // 	})
       // ); //? disconcerting the item we grouped so we only get it as an a pure array
-      // console.log(final);
+      // // console.log(final);
       // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
       res.json(cf); //? removing all unnecessary arrays from the original array
     })
@@ -412,14 +413,14 @@ exports.getDashboardData = (req, res) => {
   const status = req.body.status; //array
 
   const professionId = req.body.professionId; //string
-  console.log(gdodId);
+  // console.log(gdodId);
 
   const todaysDate = new Date();
-  console.log(req.body);
+  // console.log(req.body);
   let pipeline = [];
 
   if (!(gdodId == undefined || gdodId.length === 0 || gdodId == "בחר")) {
-    console.log("Enterd to the gdodId filter");
+    // console.log("Enterd to the gdodId filter");
     pipeline.push({
       $match: {
         gdodId: { $in: gdodId },
@@ -428,7 +429,7 @@ exports.getDashboardData = (req, res) => {
   }
 
   if (!(professionId == undefined || professionId == "")) {
-    console.log("Enterd to the professionId filter");
+    // console.log("Enterd to the professionId filter");
     pipeline.push({
       $match: {
         professionId: professionId,
@@ -437,7 +438,7 @@ exports.getDashboardData = (req, res) => {
   }
 
   if (!(status == undefined || status.length === 0)) {
-    console.log("Enterd to the status filter");
+    // console.log("Enterd to the status filter");
     pipeline.push({
       $match: {
         status: { $in: status },
@@ -446,7 +447,7 @@ exports.getDashboardData = (req, res) => {
   }
 
   //! --------------DATA AFTER ALL FILTERS----------------------
-  console.log("--------------DATA AFTER ALL FILTERS----------------------");
+  // console.log("--------------DATA AFTER ALL FILTERS----------------------");
   pipeline.push(
     {
       $addFields: {
@@ -579,18 +580,18 @@ exports.getDashboardData = (req, res) => {
       },
     }
   );
-  console.log(pipeline);
+  // console.log(pipeline);
   Request.aggregate(pipeline)
     .then((cf) => {
-      console.log(cf);
-      // // console.log(chart);
+      // console.log(cf);
+      // // // console.log(chart);
       // const final = chart.map((val) =>
       // 	val.items.map((item) => {
-      // 		// console.log(item);
+      // 		// // console.log(item);
       // 		return item;
       // 	})
       // ); //? disconcerting the item we grouped so we only get it as an a pure array
-      // console.log(final);
+      // // console.log(final);
       // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
       res.json(cf); //? removing all unnecessary arrays from the original array
     })
@@ -610,7 +611,7 @@ exports.getDashboardDataGraph = (req, res) => {
   let pipeline = [];
 
   if (!(gdodId == undefined || gdodId.length === 0)) {
-    console.log("Enterd to the gdodId filter");
+    // console.log("Enterd to the gdodId filter");
     pipeline.push({
       $match: {
         gdodId: { $in: gdodId },
@@ -619,7 +620,7 @@ exports.getDashboardDataGraph = (req, res) => {
   }
 
   if (!(professionId == undefined || professionId == "")) {
-    console.log("Enterd to the professionId filter");
+    // console.log("Enterd to the professionId filter");
     pipeline.push({
       $match: {
         professionId: professionId,
@@ -628,7 +629,7 @@ exports.getDashboardDataGraph = (req, res) => {
   }
 
   if (!(status == undefined || status.length === 0)) {
-    console.log("Enterd to the status filter");
+    // console.log("Enterd to the status filter");
     pipeline.push({
       $match: {
         status: { $in: status },
@@ -637,56 +638,80 @@ exports.getDashboardDataGraph = (req, res) => {
   }
 
   //! --------------DATA AFTER ALL FILTERS----------------------
-  console.log("--------------DATA AFTER ALL FILTERS----------------------");
+  // console.log("--------------DATA AFTER ALL FILTERS----------------------");
   pipeline.push(
-    // Group by professionId and count the number of requests per profession
     {
-      $group: {
-        _id: "$professionId",
-        professionRequests: { $sum: 1 },
+      $addFields: {
+        professionId: {
+          $cond: {
+            if: { $eq: ["$professionId", ""] },
+            then: "",
+            else: { $toObjectId: "$professionId" },
+          },
+        },
+        stageId: {
+          $cond: {
+            if: { $eq: ["$stageId", ""] },
+            then: "",
+            else: { $toObjectId: "$stageId" },
+          },
+        },
       },
     },
-    // Sort by the number of requests in descending order
-    { $sort: { professionRequests: -1 } },
-    // Limit to the top 10 professions
-    { $limit: 10 },
-    // Lookup to get information about each profession
     {
       $lookup: {
         from: "professions",
-        localField: "_id",
+        localField: "professionId",
         foreignField: "_id",
-        as: "profession",
+        as: "professionData",
       },
     },
-    // Unwind the profession array to get individual profession documents
-    { $unwind: "$profession" },
-    // Project to reshape the output document
     {
-      $project: {
-        _id: 0,
-        profession: {
-          _id: 1,
-          name: "$profession.name",
-          number: "$profession.number",
-          frameId: "$profession.frameId",
-          stages: "$profession.stages",
-          requestCount: "$professionRequests",
-        },
+      $lookup: {
+        from: "stages",
+        localField: "stageId",
+        foreignField: "_id",
+        as: "stageData",
       },
-    }
+    },
+    { $unwind: { path: "$professionData", preserveNullAndEmptyArrays: true } },
+    { $unwind: { path: "$stageData", preserveNullAndEmptyArrays: true } },
+    {
+      $group: {
+        _id: { profession: "$professionId", stage: "$stageId" },
+        professionCount: { $sum: 1 },
+        professionName: { $first: "$professionData.name" },
+        stageName: { $first: "$stageData.name" },
+      },
+    },
+    {
+      $group: {
+        _id: "$_id.profession",
+        stages: {
+          $push: {
+            stageID: "$_id.stage",
+            stageName: "$stageName",
+            stageCount: "$professionCount",
+          },
+        },
+        professionName: { $first: "$professionName" },
+        professionCount: { $sum: "$professionCount" },
+      },
+    },
+    { $sort: { professionCount: -1 } },
+    { $limit: 10 }
   );
   Request.aggregate(pipeline)
     .then((cf) => {
-      console.log(cf);
-      // // console.log(chart);
+      // // console.log(cf);
+      // // // console.log(chart);
       // const final = chart.map((val) =>
       // 	val.items.map((item) => {
-      // 		// console.log(item);
+      // 		// // console.log(item);
       // 		return item;
       // 	})
       // ); //? disconcerting the item we grouped so we only get it as an a pure array
-      // console.log(final);
+      // // console.log(final);
       // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
       res.json(cf); //? removing all unnecessary arrays from the original array
     })
@@ -777,8 +802,8 @@ exports.create = (req, res) => {
 };
 
 exports.update = (req, res) => {
-  // console.log(req.params.id);
-  // console.log(req.body);
+  // // console.log(req.params.id);
+  // // console.log(req.body);
   Request.findById(req.params.id).then((request) => {
     request.requestID = req.body.requestID;
     request.fullName = req.body.fullName;

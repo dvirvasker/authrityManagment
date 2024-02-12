@@ -53,7 +53,17 @@ const { user } = isAuthenticated();
 // import logoInvesion from "assets/images/small-logos/logo-invision.svg";
 
 // export default function data(merhavAmlah, typetakala, sourceHoliya, urgents, statusre, typeclass) {
-export default function data(requestType, pikods, ogda, hativa, gdod, professions, statusre) {
+
+export default function data(
+  requestType,
+  pikods,
+  ogda,
+  hativa,
+  gdod,
+  frame,
+  professions,
+  statusre
+) {
   // const Project = ({ image, name }) => (
   //   <MDBox display="flex" alignItems="center" lineHeight={1}>
   //     <MDAvatar src={image} name={name} size="sm" variant="rounded" />
@@ -95,7 +105,7 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
     const beforfilter = originaldata;
     // console.log(beforfilter);
     let filter1 = [];
-    console.log(pikods);
+    // console.log(pikods);
     if (pikods == "בחר" || pikods == undefined || pikods == "") {
       filter1 = beforfilter;
     } else {
@@ -103,7 +113,7 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
     }
 
     let filter2 = [];
-    console.log(ogda);
+    // console.log(ogda);
 
     if (ogda == "בחר" || ogda == undefined || ogda == "") {
       filter2 = filter1;
@@ -112,7 +122,7 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
     }
 
     let filter3 = [];
-    console.log(hativa);
+    // console.log(hativa);
 
     if (hativa == "בחר" || hativa == undefined || hativa == "") {
       filter3 = filter2;
@@ -121,7 +131,7 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
     }
 
     let filter4 = [];
-    console.log(gdod);
+    // console.log(gdod);
 
     if (gdod == "בחר" || gdod == undefined || gdod == "") {
       filter4 = filter3;
@@ -138,23 +148,43 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
 
     let filter6 = [];
 
-    console.log(professions);
-    console.log(
-      professions.professions == "בחר" ||
-        professions.professions == undefined ||
-        professions.professions == null
-    );
+    // console.log(frame);
+    // console.log(
+    //   frame.frame == "בחר" || frame.frame == undefined || frame.frame == null || frame.frame == ""
+    // );
     if (
-      professions.professions == "בחר" ||
-      professions.professions == undefined ||
-      professions.professions == null
+      frame.frame == "בחר" ||
+      frame.frame == undefined ||
+      frame.frame == null ||
+      frame.frame == ""
     ) {
       filter6 = filter5;
     } else {
-      filter6 = filter5.filter((el) => el.professionId == professions.professions.id);
+      filter6 = filter5.filter((el) => el.professionId_n[0].frameId == frame.frame.id);
     }
-    console.log(filter6);
-    setRequestDB(filter6);
+    // console.log(filter6);
+
+    let filter7 = [];
+
+    // console.log(professions);
+    // console.log(
+    //   professions.professions == "בחר" ||
+    //     professions.professions == undefined ||
+    //     professions.professions == null ||
+    //     professions.professions == ""
+    // );
+    if (
+      professions.professions == "בחר" ||
+      professions.professions == undefined ||
+      professions.professions == null ||
+      professions.professions == ""
+    ) {
+      filter7 = filter6;
+    } else {
+      filter7 = filter6.filter((el) => el.professionId == professions.professions.id);
+    }
+    // console.log(filter7);
+    setRequestDB(filter7);
   };
 
   useEffect(async () => {
@@ -227,7 +257,8 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
       requestType == "all" ||
       requestType == undefined ||
       requestType == "" ||
-      requestType == null
+      requestType == null ||
+      requestType.length == 0
     ) {
       if (user.admin == "4") {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumber}`;
@@ -236,16 +267,16 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
       } else {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData`;
       }
-    } else if (requestType == "50") {
-      if (user.admin == "1" && requestType == "50") {
-        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatusByFrame/${requestType}/${user.frame}`;
+    } else if (requestType.length != 0) {
+      if (user.admin == "1") {
+        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatusByFrame/${user.frame}`;
       } else {
-        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatus/${requestType}`;
+        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatus`;
       }
     }
-    // console.log(`axiosStr ${axiosStr}`);
+    // console.log(requestType);
     axios
-      .get(axiosStr)
+      .post(axiosStr, { status: requestType })
       .then((response) => {
         if (Object.keys(bankData).length !== 0) {
           response.data.forEach((r) => {
@@ -262,7 +293,7 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
             r.pikodName = pikodT.name;
             // console.log(r);
           });
-          console.log(response.data);
+          // console.log(response.data);
           setRequestDB(response.data);
           setOriginaldata(response.data);
         }
@@ -350,10 +381,10 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
     // timeZoneName: 'short', // or 'long'
   };
 
-  const dbRows = requestDB.map((cf, index) => {
-    console.log(cf.professionId_n);
+  const dbRows = requestDB.map((cf, index) =>
+    // console.log(cf.professionId_n);
     // console.log(cf);
-    return {
+    ({
       // updatedDate: new Date(cf.updatedAt).toLocaleDateString(undefined, options).split(", ")[0],
       requestID: cf.requestID,
       fullNameCreator: cf.fullNameCreator,
@@ -410,8 +441,8 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
           </MDButton>
         </Link>
       ),
-    };
-  });
+    })
+  );
   // console.log(`isError ${isError}`);
   // הרשאת המשתמש.
   // 0 – קה"ד
