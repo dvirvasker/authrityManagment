@@ -357,7 +357,16 @@ export default function RequestFormDB() {
     let flag = true;
     const ErrorReason = [];
 
-    if (reportData.status == 25 && reportData.requiredTasks.length === 0) {
+    if (reportData.standInCritia == "") {
+      flag = false;
+      ErrorReason.push("אנא מלא את השדה עמידה בקריטריונים");
+    }
+
+    if (
+      reportData.status == 25 &&
+      reportData.standInCritia == "true" &&
+      reportData.requiredTasks.length === 0
+    ) {
       flag = false;
       ErrorReason.push("אנא בחר מטלה אחת לפחות");
     }
