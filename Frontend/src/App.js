@@ -54,6 +54,7 @@ import rtlPlugin from "stylis-plugin-rtl";
 // Material Dashboard 2 React routes
 import AdminRoutes from "routes/AdminRoutes";
 import SemiAdminRoutes from "routes/SemiAdminRoutes";
+import ManheRoutes from "routes/ManheRoutes";
 import { default as UserRoutes, default as routes } from "routes/userRoutes";
 
 // Material Dashboard 2 React contexts
@@ -253,10 +254,10 @@ export default function App() {
                   routes={
                     user.user.admin === "0"
                       ? AdminRoutes
-                      : user.user.admin === "1" ||
-                        user.user.admin === "2" ||
-                        user.user.admin === "3"
+                      : user.user.admin === "1" || user.user.admin === "3"
                       ? SemiAdminRoutes
+                      : user.user.admin === "2"
+                      ? ManheRoutes
                       : UserRoutes
                   }
                   onMouseEnter={handleOnMouseEnter}
@@ -294,7 +295,13 @@ export default function App() {
                 </Routes>
               ) : user.user.admin === "1" || user.user.admin === "2" || user.user.admin === "3" ? (
                 <Routes>
-                  {getRoutes(SemiAdminRoutes)}
+                  {user.user.admin === "2" ? getRoutes(ManheRoutes) : getRoutes(SemiAdminRoutes)}
+
+                  {user.user.admin && (
+                    <Route path="/authentication/admin/edituser">
+                      <Route path=":id" element={<EditUser />} />
+                    </Route>
+                  )}
 
                   <Route path="/Requests/">
                     <Route path=":id" element={<RequestFormDB />} />
