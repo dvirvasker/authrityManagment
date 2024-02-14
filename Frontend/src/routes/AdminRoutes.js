@@ -79,7 +79,7 @@ const AdminRoutes = [
   // },
   {
     type: "collapse",
-    name: "dashboard",
+    name: "דשבורד",
     key: "dashboard",
     icon: <Icon fontSize="small">dashboard</Icon>,
     route: "/dashboard",
