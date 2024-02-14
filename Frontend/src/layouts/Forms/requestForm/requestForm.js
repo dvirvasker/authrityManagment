@@ -670,63 +670,68 @@ export default function RequestForm() {
 
   const dataFiles = files.map(
     (el, i) => (
-      // {
-      //   return
-      <Draggable key={el.id} draggableId={el.name} index={i}>
-        {
-          (provided) => (
-            // {
-            //   return
-            <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps}>
-              <FormGroup>
-                <MDBox
-                  bgColor="light"
-                  borderRadius="lg"
-                  opacity={5}
-                  shadow="lg"
-                  variant="contained"
-                  p={1}
-                >
-                  <MDAlert color="mekatnar">
-                    <MDButton
-                      dir="ltr"
-                      iconOnly
-                      variant="text"
-                      // onClick={deleteFile1(el.id)}
-                      onClick={() => {
-                        if (i > -1) {
-                          setFiles((currentFile) =>
-                            files.filter((oneFile, oneIndex) => oneIndex !== i)
-                          );
-                        }
-                      }}
-                      // onClick={handleDelete}
-                      // onClick={handleRemove}
-
-                      // onClick={() => fileRemove(el)}
-                    >
-                      <Icon fontSize="small">delete</Icon>&nbsp;
-                    </MDButton>
-                    <MDBox>
-                      <MDTypography variant="h6" color="white">
-                        {el.name}
-                      </MDTypography>
-                      <MDTypography variant="body2" color="white">
-                        {el.size} MB
-                      </MDTypography>
-                    </MDBox>
-                  </MDAlert>
-                </MDBox>
-              </FormGroup>
-            </div>
-          )
-
-          // }
-        }
-      </Draggable>
+      <div style={{ margin: "10px", boxShadow: "8px 8px 8px lightblue" }}>
+        <FormGroup>
+          <MDAlert color="mekatnar">
+            <MDButton
+              dir="ltr"
+              iconOnly
+              variant="text"
+              // onClick={deleteFile1(el.id)}
+              onClick={() => {
+                if (i > -1) {
+                  setFiles((currentFile) => files.filter((oneFile, oneIndex) => oneIndex !== i));
+                }
+              }}
+            >
+              <Icon fontSize="small">delete</Icon>&nbsp;
+            </MDButton>
+            <MDBox>
+              <MDTypography variant="h6" color="white">
+                {el.name}
+              </MDTypography>
+              <MDTypography variant="body2" color="white">
+                {el.size} MB
+              </MDTypography>
+            </MDBox>
+          </MDAlert>
+        </FormGroup>
+      </div>
     )
     // }
   );
+
+  const dataRecommandationFile = recommandationFile.map((el, i) => (
+    <div style={{ margin: "10px", boxShadow: "8px 8px 8px lightblue" }}>
+      <FormGroup>
+        <MDAlert color="mekatnar">
+          <MDButton
+            dir="ltr"
+            iconOnly
+            variant="text"
+            // onClick={deleteFile1(el.id)}
+            onClick={() => {
+              if (i > -1) {
+                setRecommandationFile((currentFile) =>
+                  recommandationFile.filter((oneFile, oneIndex) => oneIndex !== i)
+                );
+              }
+            }}
+          >
+            <Icon fontSize="small">delete</Icon>&nbsp;
+          </MDButton>
+          <MDBox>
+            <MDTypography variant="h6" color="white">
+              {el.name}
+            </MDTypography>
+            <MDTypography variant="body2" color="white">
+              {el.size} MB
+            </MDTypography>
+          </MDBox>
+        </MDAlert>
+      </FormGroup>
+    </div>
+  ));
 
   const SendFormData = (event) => {
     event.preventDefault();
@@ -1468,7 +1473,11 @@ export default function RequestForm() {
                           setData({
                             ...data,
                             professionId: newValue != null ? newValue : "",
-                            stageId: "",
+                            stageId:
+                              (newValue != "" || newValue != null) &&
+                              newValue.stagesData.length === 1
+                                ? newValue.stagesData[0]._id
+                                : "",
                             tasks: [],
                           });
                           settemptasks({});
@@ -1542,9 +1551,9 @@ export default function RequestForm() {
                     </FormGroup>
                   )}
                 <FormGroup>
-                  <h5 style={{}}>העלאת קבצים</h5>
+                  <h5 style={{}}>חוות דעת והמלצות</h5>
                   <MDTypography variant="caption" fontWeight="medium" color="error" mt={1}>
-                    אנא מלא את שדות המלצת בוחן האוגדה או הכנס את קובץ המלצת הבוחן למערכת{" "}
+                    יש לצרף מסמך המלצה וחוות דעת (רס"ן לפחות) או להזין את חוות הדעת בשדות המתאימים{" "}
                   </MDTypography>
                   <Row
                     style={{
@@ -1559,7 +1568,7 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>המלצת בוחן האוגדה - העלאת קובץ</h6>
+                      <h6 style={{}}>העלאת קובץ</h6>
                       <Input
                         type="file"
                         name="recommandationFile"
@@ -1574,7 +1583,7 @@ export default function RequestForm() {
                         onChange={handleFileEvent}
                         // disabled={fileLimit}
                       />
-
+                      {recommandationFile.length === 0 ? null : dataRecommandationFile}
                       <FormText color="muted">
                         ניתן להעלאות קבצי .doc .docx .jpeg .jpg .png .pdf.
                       </FormText>
@@ -1714,7 +1723,7 @@ export default function RequestForm() {
                         onChange={handleFileEvent}
                         // disabled={fileLimit}
                       />
-
+                      {files.length === 0 ? null : dataFiles}
                       <FormText color="muted">
                         ניתן להעלאות קבצי .doc .docx .jpeg .jpg .png .pdf.
                       </FormText>

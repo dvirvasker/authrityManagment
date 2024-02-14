@@ -162,7 +162,6 @@ const requestTable = (props) => {
           id: item._id,
         }));
         setFramesForSelect(temp);
-        // console.log(response.data);
       })
       .catch((error) => {
         console.log(error);
@@ -516,21 +515,24 @@ const requestTable = (props) => {
               </MDTypography>
               <Grid container justifyContent="flex-end">
                 {/* <Link to="/UploadEcxelFile"> */}
-                <Grid item xs={2} md={1} xl={0.5}>
-                  <MDButton
-                    variant="gradient"
-                    onClick={() => setToAddFile(true)}
-                    // onClick={() => {
-                    //   // setIsInfoPressed(true);
-                    //   // setpressedID(hozla._id);
-                    // }}
-                    circular="true"
-                    iconOnly="true"
-                    size="medium"
-                  >
-                    <Icon>add</Icon>
-                  </MDButton>
-                </Grid>
+                {props.requestType.findIndex((s) => s === "50") && (
+                  <Grid item xs={2} md={1} xl={0.5}>
+                    <MDButton
+                      variant="gradient"
+                      onClick={() => setToAddFile(true)}
+                      // onClick={() => {
+                      //   // setIsInfoPressed(true);
+                      //   // setpressedID(hozla._id);
+                      // }}
+                      circular="true"
+                      iconOnly="true"
+                      size="medium"
+                    >
+                      <Icon>add</Icon>
+                    </MDButton>
+                  </Grid>
+                )}
+
                 <Grid item xs={2} md={1} xl={0.5}>
                   <MDButton
                     circular="true"

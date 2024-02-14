@@ -152,7 +152,11 @@ export default function RequestFormDB() {
   const [recomendationfilesFromDB, setRecomendationFilesFromDB] = useState([]);
   const [extraFilesFromDB, setExtraFilesFromDB] = useState([]);
 
-  const [requiredTasksArray, setRequiredTasksArray] = useState(["מבחן מעשי", "מבחן עיוני"]);
+  const [requiredTasksArray, setRequiredTasksArray] = useState([
+    "מבחן בטיחות",
+    "מבחן מעשי",
+    "מבחן עיוני",
+  ]);
   const [temptasks, settemptasks] = useState({});
   const [tempRequiredTasks, settempRequiredTasks] = useState({});
   const inputRef = React.useRef(null);
@@ -1178,7 +1182,7 @@ export default function RequestFormDB() {
                   </FormGroup>
                 )}
                 <FormGroup>
-                  <h5 style={{}}>העלאת קבצים</h5>
+                  <h5 style={{}}>חוות דעת והמלצות</h5>
                   <FormGroup>
                     {showFileRecomendation === false ? (
                       <MDButton color="mekatnar" variant="outlined" onClick={getFilesRecomendation}>
@@ -1478,7 +1482,7 @@ export default function RequestFormDB() {
                               name="requiredTasks"
                               value={rl}
                               checked={
-                                tempRequiredTasks[rl] ||
+                                rl === "מבחן בטיחות" ||
                                 reportData.requiredTasks?.includes(rl) ||
                                 false
                               }
