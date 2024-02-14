@@ -388,7 +388,8 @@ export default function data(
       // updatedDate: new Date(cf.updatedAt).toLocaleDateString(undefined, options).split(", ")[0],
       requestID: cf.requestID,
       fullNameCreator: cf.fullNameCreator,
-      fullName: cf.fullName,
+      firstName: cf.firstName,
+      lastName: cf.lastName,
       personalnumberCreator: cf.personalnumberCreator,
       personalnumber: cf.personalnumber,
       gdod: cf.gdodName,
@@ -467,8 +468,13 @@ export default function data(
               align: "center",
             },
             {
-              Header: "שם מלא מתמודד לקידום מקצועי",
-              accessor: "fullName",
+              Header: "שם פרטי מתמודד לקידום מקצועי",
+              accessor: "firstName",
+              align: "center",
+            },
+            {
+              Header: "שם משפחה מתמודד לקידום מקצועי",
+              accessor: "lastName",
               align: "center",
             },
             {
@@ -530,8 +536,13 @@ export default function data(
               align: "center",
             },
             {
-              Header: "שם מלא מתמודד לקידום מקצועי",
-              accessor: "fullName",
+              Header: "שם פרטי מתמודד לקידום מקצועי",
+              accessor: "firstName",
+              align: "center",
+            },
+            {
+              Header: "שם משפחה מתמודד לקידום מקצועי",
+              accessor: "lastName",
               align: "center",
             },
             {
@@ -592,8 +603,13 @@ export default function data(
               align: "center",
             },
             {
-              Header: "שם מלא מתמודד לקידום מקצועי",
-              accessor: "fullName",
+              Header: "שם פרטי מתמודד לקידום מקצועי",
+              accessor: "firstName",
+              align: "center",
+            },
+            {
+              Header: "שם משפחה מתמודד לקידום מקצועי",
+              accessor: "lastName",
               align: "center",
             },
             {

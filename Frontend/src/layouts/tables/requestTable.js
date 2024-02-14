@@ -301,9 +301,13 @@ const requestTable = (props) => {
             tempdata_to_excel[i].personalnumberCreator)
         : (tempdata_to_excel[i].personalnumberCreator_m = " ");
 
-      tempdata_to_excel[i].fullName
-        ? (tempdata_to_excel[i].fullName_m = tempdata_to_excel[i].fullName)
-        : (tempdata_to_excel[i].fullName_m = " ");
+      tempdata_to_excel[i].firstName
+        ? (tempdata_to_excel[i].firstName_m = tempdata_to_excel[i].firstName)
+        : (tempdata_to_excel[i].firstName_m = " ");
+
+      tempdata_to_excel[i].lastName
+        ? (tempdata_to_excel[i].lastName_m = tempdata_to_excel[i].lastName)
+        : (tempdata_to_excel[i].lastName_m = " ");
 
       tempdata_to_excel[i].personalnumber
         ? (tempdata_to_excel[i].personalnumber_m = tempdata_to_excel[i].personalnumber)
@@ -357,7 +361,8 @@ const requestTable = (props) => {
       delete tempdata_to_excel[i].requestID;
 
       delete tempdata_to_excel[i].fullNameCreator;
-      delete tempdata_to_excel[i].fullName;
+      delete tempdata_to_excel[i].firstName;
+      delete tempdata_to_excel[i].lastName;
       delete tempdata_to_excel[i].personalnumberCreator;
       delete tempdata_to_excel[i].personalnumber;
 
@@ -400,7 +405,8 @@ const requestTable = (props) => {
       fullNameCreator_m: "שם מגיש בקשה",
       personalnumberCreator_m: "מספר אישי מגיש הבקשה",
 
-      fullName_m: "שם מלא מתמודד לקידום מקצועי",
+      firstName_m: "שם פרטי מתמודד לקידום מקצועי",
+      lastName_m: "שם משפחה מתמודד לקידום מקצועי",
       personalnumber_m: "מ.א. מתמודד לקידום מקצועי",
 
       pikod_m: "פיקוד",

@@ -165,6 +165,38 @@ export default function RequestFormDB() {
   const filteredHativas = hativas.filter((hativa) => hativa.ogdaId === chosenOgda);
   const filteredGdods = gdods.filter((gdod) => gdod.hativaId === chosenHativa);
 
+  const rankOption = [
+    { id: "טוראי", value: "טוראי" },
+    { id: `רב"ט`, value: `רב"ט` },
+    { id: `סמל`, value: `סמל` },
+    { id: `סמ"ר`, value: `סמ"ר` },
+    { id: `רס"ל`, value: `רס"ל` },
+    { id: `רס"ר`, value: `רס"ר` },
+    { id: `רס"ם`, value: `רס"ם` },
+    { id: `רס"ב`, value: `רס"ב` },
+    { id: `רנ"ג`, value: `רנ"ג` },
+    { id: `קר"ף`, value: `קר"ף` },
+    { id: `סג"מ`, value: `סג"מ` },
+    { id: `סגן`, value: `סגן` },
+    { id: `סרן`, value: `סרן` },
+    { id: `רס"ן`, value: `רס"ן` },
+    { id: `סא"ל`, value: `סא"ל` },
+    { id: `אל"מ`, value: `אל"מ` },
+    { id: `תא"ל`, value: `תא"ל` },
+    { id: `אלוף`, value: `אלוף` },
+    { id: `קמ"א`, value: `קמ"א` },
+    { id: `קא"ב`, value: `קא"ב` },
+    { id: `קא"מ`, value: `קא"מ` },
+  ];
+
+  const stageOption = [
+    { id: "07", value: "07" },
+    { id: "09", value: "09" },
+    { id: "10", value: "10" },
+    { id: "11", value: "11" },
+    { id: "12", value: "12" },
+  ];
+
   useEffect(() => {
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
@@ -572,7 +604,12 @@ export default function RequestFormDB() {
       NavigateToReferrer: false,
     });
     const requestData = {
-      fullName: reportData.fullName,
+      firstName: reportData.firstName,
+      lastName: reportData.lastName,
+      rank: data.rank,
+      existingProfessionId: data.existingProfessionId.id,
+      existingStageId: data.existingStageId,
+      declaration: data.declaration,
       fullNameCreator: reportData.fullNameCreator,
       requestID: reportData.requestID,
       personalnumber: reportData.personalnumber,
@@ -870,6 +907,7 @@ export default function RequestFormDB() {
                 role="form"
               >
                 <FormGroup>
+                  <h6 style={{ fontWeight: "bold" }}>פרטי מגיש הבקשה</h6>
                   <Row
                     style={{
                       marginBottom: "1rem",
@@ -882,7 +920,7 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>שם מגיש בקשה</h6>
+                      <h6 style={{}}>שם</h6>
                       <Input
                         placeholder="שם מגיש בקשה"
                         type="string"
@@ -899,7 +937,7 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>מספר אישי מגיש הבקשה</h6>
+                      <h6 style={{}}>מספר אישי</h6>
                       <Input
                         placeholder="מספר אישי מגיש הבקשה"
                         type="string"
@@ -910,6 +948,7 @@ export default function RequestFormDB() {
                       />
                     </Col>
                   </Row>
+                  <h6 style={{ fontWeight: "bold" }}>מתמודד לקידום מקצועי</h6>
                   <Row
                     style={{
                       marginTop: "1rem",
@@ -923,12 +962,12 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>שם מתמודד לקידום מקצועי</h6>
+                      <h6 style={{}}>שם פרטי</h6>
                       <Input
-                        placeholder="שם מתמודד לקידום מקצועי"
+                        placeholder="שם פרטי"
                         type="string"
-                        name="fullName"
-                        value={reportData.fullName}
+                        name="firstName"
+                        value={reportData.firstName}
                         onChange={handleChange}
                         disabled
                       />
@@ -940,7 +979,48 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>מ.א. מתמודד לקידום מקצועי</h6>
+                      <h6 style={{}}>שם משפחה</h6>
+                      <Input
+                        placeholder="שם משפחה"
+                        type="string"
+                        name="lastName"
+                        value={reportData.lastName}
+                        onChange={handleChange}
+                        disabled
+                      />
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>דרגה</h6>
+                      <Input
+                        placeholder="דרגה"
+                        type="select"
+                        name="rank"
+                        value={reportData.rank}
+                        onChange={handleChange}
+                        disabled
+                      >
+                        <option value="בחר">בחר</option>
+                        {rankOption.map((rank) => (
+                          <>
+                            <option value={rank.id}>{rank.value}</option>
+                          </>
+                        ))}
+                      </Input>
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>מ.א.</h6>
                       <Input
                         placeholder="מ.א. מתמודד לקידום מקצועי"
                         type="string"
@@ -973,6 +1053,56 @@ export default function RequestFormDB() {
                         <option value="72">72</option>
                         <option value="82">82</option>
                         <option value="97">97</option>
+                      </Input>
+                    </Col>
+                  </Row>
+                </FormGroup>
+                <FormGroup>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>מקצוע קיים</h6>
+                      <Input
+                        placeholder="מקצוע קיים"
+                        type="string"
+                        name="existingProfessionId"
+                        value={reportData.existingProfessionId}
+                        onChange={handleChange}
+                        disabled
+                      />
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>שלב מקצוע</h6>
+                      <Input
+                        placeholder="שלב מקצוע"
+                        type="select"
+                        name="existingStageId"
+                        value={reportData.existingStageId}
+                        onChange={handleChange}
+                        disabled
+                      >
+                        <option value="בחר">בחר</option>
+                        {stageOption.map((rank) => (
+                          <>
+                            <option value={rank.id}>{rank.value}</option>
+                          </>
+                        ))}
                       </Input>
                     </Col>
                   </Row>
@@ -1181,6 +1311,29 @@ export default function RequestFormDB() {
                     </Row>
                   </FormGroup>
                 )}
+                <FormGroup>
+                  <h6 style={{ fontWeight: "bold" }}>הצהרת מתמודד לקידום המקצועי</h6>
+                  <Col
+                    style={{
+                      justifyContent: "right",
+                      alignContent: "right",
+                      marginTop: "1rem",
+                      textAlign: "right",
+                    }}
+                  >
+                    <h6 style={{}}>
+                      <Input
+                        type="checkbox"
+                        name="tasks"
+                        // value={data.declaration}
+                        checked={reportData.declaration}
+                        disabled
+                        // onChange={() => setData({ ...data, declaration: !data.declaration })}
+                      />
+                      המתמודד לקידום מקצועי מכיר שההכשרה אינה מזכה בשעות לגמו"ש
+                    </h6>
+                  </Col>
+                </FormGroup>
                 <FormGroup>
                   <h5 style={{}}>חוות דעת והמלצות</h5>
                   <FormGroup>

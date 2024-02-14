@@ -719,12 +719,19 @@ exports.getDashboardDataGraph = (req, res) => {
 };
 
 exports.create = (req, res) => {
+  console.log(req.body);
   const requestID = req.body.requestID;
-  const fullName = req.body.fullName;
+  const firstName = req.body.firstName;
+  const lastName = req.body.lastName;
+  const rank = req.body.rank;
   const fullNameCreator = req.body.fullNameCreator;
   const personalnumber = req.body.personalnumber;
   const personalnumberCreator = req.body.personalnumberCreator;
   const medicalProfile = Number(req.body.medicalProfile);
+
+  const existingProfessionId = req.body.existingProfessionId;
+  const existingStageId = req.body.existingStageId;
+  const declaration = req.body.declaration;
 
   const gdodId = req.body.gdodId;
   const professionId = req.body.professionId;
@@ -756,11 +763,16 @@ exports.create = (req, res) => {
 
   const request = new Request({
     requestID,
-    fullName,
+    firstName,
+    lastName,
+    rank,
     personalnumber,
     medicalProfile,
     personalnumberCreator,
     fullNameCreator,
+    existingProfessionId,
+    existingStageId,
+    declaration,
 
     gdodId,
     professionId,
@@ -806,8 +818,14 @@ exports.update = (req, res) => {
   // // console.log(req.body);
   Request.findById(req.params.id).then((request) => {
     request.requestID = req.body.requestID;
-    request.fullName = req.body.fullName;
-    request.personalnumberCreator = req.body.personalnumberCreator;
+    request.firstName = req.body.firstName;
+    request.lastName = req.body.lastName;
+    request.rank = req.body.rank;
+
+    (request.existingProfessionId = req.body.existingProfessionId),
+      (request.existingStageId = req.body.existingStageId),
+      (request.declaration = req.body.declaration),
+      (request.personalnumberCreator = req.body.personalnumberCreator);
     request.fullNameCreator = req.body.fullNameCreator;
     request.personalnumber = req.body.personalnumber;
     request.medicalProfile = Number(req.body.medicalProfile);
