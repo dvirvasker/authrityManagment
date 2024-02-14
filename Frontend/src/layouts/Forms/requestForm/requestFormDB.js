@@ -152,11 +152,7 @@ export default function RequestFormDB() {
   const [recomendationfilesFromDB, setRecomendationFilesFromDB] = useState([]);
   const [extraFilesFromDB, setExtraFilesFromDB] = useState([]);
 
-  const [requiredTasksArray, setRequiredTasksArray] = useState([
-    "מבחן בטיחות",
-    "מבחן מעשי",
-    "מבחן עיוני",
-  ]);
+  const [requiredTasksArray, setRequiredTasksArray] = useState(["מבחן מעשי", "מבחן עיוני"]);
   const [temptasks, settemptasks] = useState({});
   const [tempRequiredTasks, settempRequiredTasks] = useState({});
   const inputRef = React.useRef(null);
@@ -606,10 +602,10 @@ export default function RequestFormDB() {
     const requestData = {
       firstName: reportData.firstName,
       lastName: reportData.lastName,
-      rank: data.rank,
-      existingProfessionId: data.existingProfessionId.id,
-      existingStageId: data.existingStageId,
-      declaration: data.declaration,
+      rank: reportData.rank,
+      existingProfessionId: reportData.existingProfessionId,
+      existingStageId: reportData.existingStageId,
+      declaration: reportData.declaration,
       fullNameCreator: reportData.fullNameCreator,
       requestID: reportData.requestID,
       personalnumber: reportData.personalnumber,
@@ -1634,11 +1630,7 @@ export default function RequestFormDB() {
                               type="checkbox"
                               name="requiredTasks"
                               value={rl}
-                              checked={
-                                rl === "מבחן בטיחות" ||
-                                reportData.requiredTasks?.includes(rl) ||
-                                false
-                              }
+                              checked={reportData.requiredTasks?.includes(rl) || false}
                               onChange={() => handleCheckboxChange(rl)}
                               disabled={
                                 !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||

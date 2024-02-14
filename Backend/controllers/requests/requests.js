@@ -821,11 +821,11 @@ exports.update = (req, res) => {
     request.firstName = req.body.firstName;
     request.lastName = req.body.lastName;
     request.rank = req.body.rank;
+    request.declaration = req.body.declaration;
 
-    (request.existingProfessionId = req.body.existingProfessionId),
-      (request.existingStageId = req.body.existingStageId),
-      (request.declaration = req.body.declaration),
-      (request.personalnumberCreator = req.body.personalnumberCreator);
+    request.existingProfessionId = req.body.existingProfessionId;
+    request.existingStageId = req.body.existingStageId;
+    request.personalnumberCreator = req.body.personalnumberCreator;
     request.fullNameCreator = req.body.fullNameCreator;
     request.personalnumber = req.body.personalnumber;
     request.medicalProfile = Number(req.body.medicalProfile);
