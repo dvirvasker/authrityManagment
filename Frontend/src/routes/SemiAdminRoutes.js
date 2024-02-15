@@ -64,7 +64,7 @@ const SemiAdminRoutes = [
     key: "RequestTable",
     icon: <Icon fontSize="small">topic</Icon>,
     route: "/RequestTable",
-    component: <RequestTable />,
+    component: <RequestTable requestType={["25", "888"]} titleTable="RequestTable" />,
   },
   {
     type: "collapse",
@@ -72,7 +72,15 @@ const SemiAdminRoutes = [
     key: "RequestTableDateAppointmnet",
     icon: <Icon fontSize="small">edit_calendar</Icon>,
     route: "/RequestTableDateAppointmnet",
-    component: <RequestTable requestType="50" />,
+    component: <RequestTable requestType={["50"]} titleTable="RequestTableDateAppointmnet" />,
+  },
+  {
+    type: "collapse",
+    name: "סיכום הסמכות",
+    key: "RequestTableSummary",
+    icon: <Icon fontSize="small">description</Icon>,
+    route: "/RequestTableSummary",
+    component: <RequestTable requestType={["75", "100", "999"]} titleTable="RequestTableSummary" />,
   },
 ];
 export default SemiAdminRoutes;

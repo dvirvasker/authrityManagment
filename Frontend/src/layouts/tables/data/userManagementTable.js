@@ -67,10 +67,10 @@ export default function data() {
       .get(`http://localhost:5000/authrityManagmentAPI/usersLevel`)
       .then((response) => {
         // console.log(response.data);
-        if (user.user.admin === "0") {
+        if (user.user.admin === "0" || user.user.admin === "2") {
           setRequestDB(response.data);
         } else {
-          setRequestDB(response.data.filter((u) => u.admin !== "0"));
+          setRequestDB(response.data.filter((u) => u.admin !== "0" && u.admin !== "2"));
         }
       })
       .catch((error) => {
@@ -137,10 +137,10 @@ export default function data() {
       typeName = "מנחה הכשרות חילי";
       color = "warning";
     } else if (admin === "3") {
-      typeName = "מנחה פיתוח המקצועיות";
+      typeName = `רמ"ד פיתוח המקצועיות`;
       color = "info";
     } else if (admin === "4") {
-      typeName = 'קצין כ"א';
+      typeName = "נציג יחידה";
       color = "mekatnar";
     }
     return [typeName, color];

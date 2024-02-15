@@ -435,16 +435,10 @@ function EditUser() {
               sx={{ height: 50, minWidth: 150 }}
             >
               <MenuItem value="0">קה"ד</MenuItem>
-              <MenuItem disabled value="1">
-                מפקד מסגרת
-              </MenuItem>
-              <MenuItem disabled value="2">
-                מנחה הכשרות חילי
-              </MenuItem>
-              <MenuItem disabled value="3">
-                מנחה פיתוח המקצועיות
-              </MenuItem>
-              <MenuItem value="4">קצין כ"א</MenuItem>
+              <MenuItem value="1">מפקד מסגרת</MenuItem>
+              <MenuItem value="2">מנחה הכשרות חילי</MenuItem>
+              <MenuItem value="3">רמ"ד פיתוח המקצועיות</MenuItem>
+              <MenuItem value="4">נציג יחידה</MenuItem>
             </Select>
           </FormControl>
 

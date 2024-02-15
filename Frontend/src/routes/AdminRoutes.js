@@ -45,8 +45,9 @@ Coded by www.creative-tim.com
 import Dashboard from "layouts/dashboard";
 import HomePage from "layouts/home";
 // import RequiredProjects from "layouts/requiedProjects";
-import RequestTable from "layouts/tables/requestTable";
+import AuthrityDashborad2 from "layouts/dashboard/authrityDashborad";
 import AuthrityDashborad from "layouts/dashboard/authrityDashboradFrontend";
+import RequestTable from "layouts/tables/requestTable";
 // import SoldierKevaTable from "layouts/tables/soldierKevaTable";
 // import SoldierHalalTable from "layouts/tables/soliderHalalTable";
 import AdminManagementTable from "layouts/tables/userManagementTable";
@@ -54,6 +55,7 @@ import AdminManagementTable from "layouts/tables/userManagementTable";
 import Icon from "@mui/material/Icon";
 //my components
 // import AdminHome from "layouts/Forms/AdminHome";
+import Notifications from "layouts/notifications";
 import Overview from "layouts/profile";
 import AboutPage from "views/aboutpage/AboutPage";
 // import Error404 from "views/Error404";
@@ -67,6 +69,14 @@ const AdminRoutes = [
   //   route: "/HomePage",
   //   component: <HomePage userView="" />,
   // },
+  // {
+  //   type: "collapse",
+  //   name: "דשבורד",
+  //   key: "dashboard",
+  //   icon: <Icon fontSize="small">dashboard</Icon>,
+  //   route: "/dashboard",
+  //   component: <AuthrityDashborad />,
+  // },
   {
     type: "collapse",
     name: "דשבורד",
@@ -75,13 +85,21 @@ const AdminRoutes = [
     route: "/dashboard",
     component: <AuthrityDashborad />,
   },
+  // {
+  //   type: "collapse",
+  //   name: "dashboardBackend",
+  //   key: "dashboardBackend",
+  //   icon: <Icon fontSize="small">dashboard</Icon>,
+  //   route: "/dashboardBackend",
+  //   component: <AuthrityDashborad2 />,
+  // },
   {
     type: "collapse",
     name: "בקשות המערכת",
     key: "RequestTable",
     icon: <Icon fontSize="small">topic</Icon>,
     route: "/RequestTable",
-    component: <RequestTable />,
+    component: <RequestTable requestType={["25", "888"]} titleTable="RequestTable" />,
   },
   {
     type: "collapse",
@@ -89,7 +107,15 @@ const AdminRoutes = [
     key: "RequestTableDateAppointmnet",
     icon: <Icon fontSize="small">edit_calendar</Icon>,
     route: "/RequestTableDateAppointmnet",
-    component: <RequestTable requestType="50" />,
+    component: <RequestTable requestType={["50"]} titleTable="RequestTableDateAppointmnet" />,
+  },
+  {
+    type: "collapse",
+    name: "סיכום הסמכות",
+    key: "RequestTableSummary",
+    icon: <Icon fontSize="small">description</Icon>,
+    route: "/RequestTableSummary",
+    component: <RequestTable requestType={["75", "100", "999"]} titleTable="RequestTableSummary" />,
   },
   {
     type: "divider",

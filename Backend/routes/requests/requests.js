@@ -29,14 +29,14 @@ router.post("/getDashboardDataGraph", getDashboardDataGraph);
 router.get("/getAllRequestID", getAllRequestID);
 router.get("/getRequestFullData", getRequestFullData);
 
-router.get(
-  "/getRequestFullDataByStatusByFrame/:status/:frame",
+router.post(
+  "/getRequestFullDataByStatusByFrame/:frame",
   getRequestFullDataByStatusByFrame
 );
+router.post("/getRequestFullDataByStatus", getRequestFullDataByStatus);
 
 router.get("/getRequestFullDataByFrame/:id", getRequestFullDataByFrame);
 router.get("/getRequestFullDataID/:id", getRequestFullDataID);
-router.get("/getRequestFullDataByStatus/:status", getRequestFullDataByStatus);
 router.get("/find", find);
 router.get("/find/:id", findById);
 

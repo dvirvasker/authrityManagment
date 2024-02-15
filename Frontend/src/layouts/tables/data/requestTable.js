@@ -53,7 +53,18 @@ const { user } = isAuthenticated();
 // import logoInvesion from "assets/images/small-logos/logo-invision.svg";
 
 // export default function data(merhavAmlah, typetakala, sourceHoliya, urgents, statusre, typeclass) {
-export default function data(requestType, pikods, ogda, hativa, gdod, professions, statusre) {
+
+export default function data(
+  requestType,
+  pikods,
+  ogda,
+  hativa,
+  gdod,
+  frame,
+  professions,
+  statusre,
+  titleTable
+) {
   // const Project = ({ image, name }) => (
   //   <MDBox display="flex" alignItems="center" lineHeight={1}>
   //     <MDAvatar src={image} name={name} size="sm" variant="rounded" />
@@ -95,7 +106,7 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
     const beforfilter = originaldata;
     // console.log(beforfilter);
     let filter1 = [];
-    console.log(pikods);
+    // console.log(pikods);
     if (pikods == "בחר" || pikods == undefined || pikods == "") {
       filter1 = beforfilter;
     } else {
@@ -103,7 +114,7 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
     }
 
     let filter2 = [];
-    console.log(ogda);
+    // console.log(ogda);
 
     if (ogda == "בחר" || ogda == undefined || ogda == "") {
       filter2 = filter1;
@@ -112,7 +123,7 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
     }
 
     let filter3 = [];
-    console.log(hativa);
+    // console.log(hativa);
 
     if (hativa == "בחר" || hativa == undefined || hativa == "") {
       filter3 = filter2;
@@ -121,7 +132,7 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
     }
 
     let filter4 = [];
-    console.log(gdod);
+    // console.log(gdod);
 
     if (gdod == "בחר" || gdod == undefined || gdod == "") {
       filter4 = filter3;
@@ -138,23 +149,43 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
 
     let filter6 = [];
 
-    console.log(professions);
-    console.log(
-      professions.professions == "בחר" ||
-        professions.professions == undefined ||
-        professions.professions == null
-    );
+    // console.log(frame);
+    // console.log(
+    //   frame.frame == "בחר" || frame.frame == undefined || frame.frame == null || frame.frame == ""
+    // );
     if (
-      professions.professions == "בחר" ||
-      professions.professions == undefined ||
-      professions.professions == null
+      frame.frame == "בחר" ||
+      frame.frame == undefined ||
+      frame.frame == null ||
+      frame.frame == ""
     ) {
       filter6 = filter5;
     } else {
-      filter6 = filter5.filter((el) => el.professionId == professions.professions.id);
+      filter6 = filter5.filter((el) => el.professionId_n[0].frameId == frame.frame.id);
     }
-    console.log(filter6);
-    setRequestDB(filter6);
+    // console.log(filter6);
+
+    let filter7 = [];
+
+    // console.log(professions);
+    // console.log(
+    //   professions.professions == "בחר" ||
+    //     professions.professions == undefined ||
+    //     professions.professions == null ||
+    //     professions.professions == ""
+    // );
+    if (
+      professions.professions == "בחר" ||
+      professions.professions == undefined ||
+      professions.professions == null ||
+      professions.professions == ""
+    ) {
+      filter7 = filter6;
+    } else {
+      filter7 = filter6.filter((el) => el.professionId == professions.professions.id);
+    }
+    // console.log(filter7);
+    setRequestDB(filter7);
   };
 
   useEffect(async () => {
@@ -223,54 +254,92 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
     const familysIDarray = [];
     // console.log(`params.id ${params.id}`);
     let axiosStr = "http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData";
+    let axiosType = "get";
     if (
       requestType == "all" ||
       requestType == undefined ||
       requestType == "" ||
-      requestType == null
+      requestType == null ||
+      requestType.length == 0
     ) {
       if (user.admin == "4") {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumber}`;
+        axiosType = "get";
       } else if (user.admin == "1") {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByFrame/${user.frame}`;
+        axiosType = "get";
       } else {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData`;
+        axiosType = "get";
       }
-    } else if (requestType == "50") {
-      if (user.admin == "1" && requestType == "50") {
-        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatusByFrame/${requestType}/${user.frame}`;
+    } else if (requestType.length != 0) {
+      if (user.admin == "1") {
+        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatusByFrame/${user.frame}`;
+        axiosType = "post";
       } else {
-        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatus/${requestType}`;
+        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatus`;
+        axiosType = "post";
       }
     }
-    // console.log(`axiosStr ${axiosStr}`);
-    axios
-      .get(axiosStr)
-      .then((response) => {
-        if (Object.keys(bankData).length !== 0) {
-          response.data.forEach((r) => {
-            const gdodT = bankData.Unit_bank.gdods[r.gdodId];
-            r.gdodName = gdodT.name;
-            r.hativaId = gdodT.hativaId;
-            const hativaT = bankData.Unit_bank.hativas[r.hativaId];
-            r.hativaName = hativaT.name;
-            r.ogdaId = hativaT.ogdaId;
-            const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
-            r.ogdaName = ogdaT.name;
-            r.pikodId = ogdaT.pikodId;
-            const pikodT = bankData.Unit_bank.pikods[r.pikodId];
-            r.pikodName = pikodT.name;
-            // console.log(r);
-          });
-          console.log(response.data);
-          setRequestDB(response.data);
-          setOriginaldata(response.data);
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-        setIsError(true);
-      });
+    console.log(axiosStr);
+    console.log(requestType);
+    if (axiosType === "post") {
+      axios
+        .post(axiosStr, { status: requestType })
+        .then((response) => {
+          if (Object.keys(bankData).length !== 0) {
+            response.data.forEach((r) => {
+              const gdodT = bankData.Unit_bank.gdods[r.gdodId];
+              r.gdodName = gdodT.name;
+              r.hativaId = gdodT.hativaId;
+              const hativaT = bankData.Unit_bank.hativas[r.hativaId];
+              r.hativaName = hativaT.name;
+              r.ogdaId = hativaT.ogdaId;
+              const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
+              r.ogdaName = ogdaT.name;
+              r.pikodId = ogdaT.pikodId;
+              const pikodT = bankData.Unit_bank.pikods[r.pikodId];
+              r.pikodName = pikodT.name;
+              // console.log(r);
+            });
+            // console.log(response.data);
+            setRequestDB(response.data);
+            setOriginaldata(response.data);
+          }
+        })
+        .catch((error) => {
+          console.log(error);
+          setIsError(true);
+        });
+    } else if (axiosType === "get") {
+      axios
+        .get(axiosStr, { status: requestType })
+        .then((response) => {
+          if (Object.keys(bankData).length !== 0) {
+            response.data.forEach((r) => {
+              const gdodT = bankData.Unit_bank.gdods[r.gdodId];
+              r.gdodName = gdodT.name;
+              r.hativaId = gdodT.hativaId;
+              const hativaT = bankData.Unit_bank.hativas[r.hativaId];
+              r.hativaName = hativaT.name;
+              r.ogdaId = hativaT.ogdaId;
+              const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
+              r.ogdaName = ogdaT.name;
+              r.pikodId = ogdaT.pikodId;
+              const pikodT = bankData.Unit_bank.pikods[r.pikodId];
+              r.pikodName = pikodT.name;
+              // console.log(r);
+            });
+            // console.log(response.data);
+            setRequestDB(response.data);
+            setOriginaldata(response.data);
+          }
+        })
+        .catch((error) => {
+          console.log(error);
+          setIsError(true);
+        });
+    }
 
     // axios
     //   .get(`http://localhost:5000/authrityManagmentAPI/relationship/`)
@@ -321,7 +390,7 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
     //   .catch((error) => {
     //     console.log(error);
     //   });
-  }, [bankData, requestType]);
+  }, [bankData, requestType, titleTable]);
 
   const getname = (idnum, arr) => {
     for (let i = 0; i < arr.length; i++) {
@@ -350,14 +419,15 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
     // timeZoneName: 'short', // or 'long'
   };
 
-  const dbRows = requestDB.map((cf, index) => {
-    console.log(cf.professionId_n);
+  const dbRows = requestDB.map((cf, index) =>
+    // console.log(cf.professionId_n);
     // console.log(cf);
-    return {
+    ({
       // updatedDate: new Date(cf.updatedAt).toLocaleDateString(undefined, options).split(", ")[0],
       requestID: cf.requestID,
       fullNameCreator: cf.fullNameCreator,
-      fullName: cf.fullName,
+      firstName: cf.firstName,
+      lastName: cf.lastName,
       personalnumberCreator: cf.personalnumberCreator,
       personalnumber: cf.personalnumber,
       gdod: cf.gdodName,
@@ -410,15 +480,15 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
           </MDButton>
         </Link>
       ),
-    };
-  });
+    })
+  );
   // console.log(`isError ${isError}`);
   // הרשאת המשתמש.
   // 0 – קה"ד
   // 1 – מפקד מסגרת
   // 2 – מנחה הכשרות חילי
-  // 3 – מנחה פיתוח המקצועיות
-  // 4 – קצין כ"א
+  // 3 – רמ"ד פיתוח המקצועיות
+  // 4 – נציג יחידה
 
   return {
     //* the tables headers
@@ -436,8 +506,13 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
               align: "center",
             },
             {
-              Header: "שם מלא מתמודד לקידום מקצועי",
-              accessor: "fullName",
+              Header: "שם פרטי מתמודד לקידום מקצועי",
+              accessor: "firstName",
+              align: "center",
+            },
+            {
+              Header: "שם משפחה מתמודד לקידום מקצועי",
+              accessor: "lastName",
               align: "center",
             },
             {
@@ -470,11 +545,11 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
               accessor: "stageId",
               align: "center",
             },
-            {
-              Header: "סטטוס הבקשה",
-              accessor: "status",
-              align: "center",
-            },
+            // {
+            //   Header: "סטטוס הבקשה",
+            //   accessor: "status",
+            //   align: "center",
+            // },
             {
               Header: "תאריך זימון",
               accessor: "appointmentDate",
@@ -499,8 +574,13 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
               align: "center",
             },
             {
-              Header: "שם מלא מתמודד לקידום מקצועי",
-              accessor: "fullName",
+              Header: "שם פרטי מתמודד לקידום מקצועי",
+              accessor: "firstName",
+              align: "center",
+            },
+            {
+              Header: "שם משפחה מתמודד לקידום מקצועי",
+              accessor: "lastName",
               align: "center",
             },
             {
@@ -561,8 +641,13 @@ export default function data(requestType, pikods, ogda, hativa, gdod, profession
               align: "center",
             },
             {
-              Header: "שם מלא מתמודד לקידום מקצועי",
-              accessor: "fullName",
+              Header: "שם פרטי מתמודד לקידום מקצועי",
+              accessor: "firstName",
+              align: "center",
+            },
+            {
+              Header: "שם משפחה מתמודד לקידום מקצועי",
+              accessor: "lastName",
               align: "center",
             },
             {

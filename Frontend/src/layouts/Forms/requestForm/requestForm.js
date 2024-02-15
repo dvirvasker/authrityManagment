@@ -79,6 +79,7 @@ import {
   InputGroupText,
   Label,
   Row,
+  FormFeedback,
 } from "reactstrap";
 
 // Material Dashboard 2 React Components
@@ -94,6 +95,7 @@ import {
   Typography,
 } from "@mui/material";
 import MDAlert from "components/MDAlert";
+// import Rank from "const/Rank";
 import { DropzoneAreaBase } from "material-ui-dropzone";
 import { DropzoneArea } from "react-mui-dropzone";
 
@@ -103,6 +105,38 @@ import { singleFileUpload } from "Data/api";
 // user and auth import
 import { authenticate, isAuthenticated, signin } from "auth/index";
 const { user } = isAuthenticated();
+
+const rankOption = [
+  { id: "טוראי", value: "טוראי" },
+  { id: `רב"ט`, value: `רב"ט` },
+  { id: `סמל`, value: `סמל` },
+  { id: `סמ"ר`, value: `סמ"ר` },
+  { id: `רס"ל`, value: `רס"ל` },
+  { id: `רס"ר`, value: `רס"ר` },
+  { id: `רס"ם`, value: `רס"ם` },
+  { id: `רס"ב`, value: `רס"ב` },
+  { id: `רנ"ג`, value: `רנ"ג` },
+  { id: `קר"ף`, value: `קר"ף` },
+  { id: `סג"מ`, value: `סג"מ` },
+  { id: `סגן`, value: `סגן` },
+  { id: `סרן`, value: `סרן` },
+  { id: `רס"ן`, value: `רס"ן` },
+  { id: `סא"ל`, value: `סא"ל` },
+  { id: `אל"מ`, value: `אל"מ` },
+  { id: `תא"ל`, value: `תא"ל` },
+  { id: `אלוף`, value: `אלוף` },
+  { id: `קמ"א`, value: `קמ"א` },
+  { id: `קא"ב`, value: `קא"ב` },
+  { id: `קא"מ`, value: `קא"מ` },
+];
+
+const stageOption = [
+  { id: "07", value: "07" },
+  { id: "09", value: "09" },
+  { id: "10", value: "10" },
+  { id: "11", value: "11" },
+  { id: "12", value: "12" },
+];
 
 // console.log("Hozla Print Request Form");
 // console.log(user);
@@ -186,12 +220,16 @@ export default function RequestForm() {
   const [data, setData] = useState({
     requestID: "",
     fullNameCreator: `${user.firstName} ${user.lastName}`,
-    fullName: "",
+    firstName: "",
+    lastName: "",
     personalnumberCreator: user.personalnumber,
+    rank: "",
 
     personalnumber: "",
 
     medicalProfile: 97,
+    existingProfessionId: "",
+    existingStageId: "",
 
     gdodId: "",
     professionId: "",
@@ -205,6 +243,7 @@ export default function RequestForm() {
     signatureRole: "",
     signatureRank: "",
     signaturePersonalnumber: "",
+    declaration: false,
 
     files: [],
 
@@ -537,9 +576,17 @@ export default function RequestForm() {
     let flag = true;
     const ErrorReason = [];
 
-    if (data.fullName == "") {
+    if (data.firstName == "") {
       flag = false;
-      ErrorReason.push("אנא הכנס שם מלא");
+      ErrorReason.push("אנא הכנס שם פרטי");
+    }
+    if (data.lastName == "") {
+      flag = false;
+      ErrorReason.push("אנא הכנס שם משפחה");
+    }
+    if (data.rank == "") {
+      flag = false;
+      ErrorReason.push("אנא הכנס דרגה");
     }
     const c = data.personalnumber.charAt(0);
 
@@ -638,6 +685,10 @@ export default function RequestForm() {
       flag = false;
       ErrorReason.push("יש להשלים את פרטי החוות דעת");
     }
+    if (data.declaration === false) {
+      flag = false;
+      ErrorReason.push("אנא סמן את הצהרת מתמודד לקידום המקצועי ");
+    }
 
     if (
       recommandationFile.length == 0 &&
@@ -670,63 +721,68 @@ export default function RequestForm() {
 
   const dataFiles = files.map(
     (el, i) => (
-      // {
-      //   return
-      <Draggable key={el.id} draggableId={el.name} index={i}>
-        {
-          (provided) => (
-            // {
-            //   return
-            <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps}>
-              <FormGroup>
-                <MDBox
-                  bgColor="light"
-                  borderRadius="lg"
-                  opacity={5}
-                  shadow="lg"
-                  variant="contained"
-                  p={1}
-                >
-                  <MDAlert color="mekatnar">
-                    <MDButton
-                      dir="ltr"
-                      iconOnly
-                      variant="text"
-                      // onClick={deleteFile1(el.id)}
-                      onClick={() => {
-                        if (i > -1) {
-                          setFiles((currentFile) =>
-                            files.filter((oneFile, oneIndex) => oneIndex !== i)
-                          );
-                        }
-                      }}
-                      // onClick={handleDelete}
-                      // onClick={handleRemove}
-
-                      // onClick={() => fileRemove(el)}
-                    >
-                      <Icon fontSize="small">delete</Icon>&nbsp;
-                    </MDButton>
-                    <MDBox>
-                      <MDTypography variant="h6" color="white">
-                        {el.name}
-                      </MDTypography>
-                      <MDTypography variant="body2" color="white">
-                        {el.size} MB
-                      </MDTypography>
-                    </MDBox>
-                  </MDAlert>
-                </MDBox>
-              </FormGroup>
-            </div>
-          )
-
-          // }
-        }
-      </Draggable>
+      <div style={{ margin: "10px", boxShadow: "8px 8px 8px lightblue" }}>
+        <FormGroup>
+          <MDAlert color="mekatnar">
+            <MDButton
+              dir="ltr"
+              iconOnly
+              variant="text"
+              // onClick={deleteFile1(el.id)}
+              onClick={() => {
+                if (i > -1) {
+                  setFiles((currentFile) => files.filter((oneFile, oneIndex) => oneIndex !== i));
+                }
+              }}
+            >
+              <Icon fontSize="small">delete</Icon>&nbsp;
+            </MDButton>
+            <MDBox>
+              <MDTypography variant="h6" color="white">
+                {el.name}
+              </MDTypography>
+              <MDTypography variant="body2" color="white">
+                {el.size} MB
+              </MDTypography>
+            </MDBox>
+          </MDAlert>
+        </FormGroup>
+      </div>
     )
     // }
   );
+
+  const dataRecommandationFile = recommandationFile.map((el, i) => (
+    <div style={{ margin: "10px", boxShadow: "8px 8px 8px lightblue" }}>
+      <FormGroup>
+        <MDAlert color="mekatnar">
+          <MDButton
+            dir="ltr"
+            iconOnly
+            variant="text"
+            // onClick={deleteFile1(el.id)}
+            onClick={() => {
+              if (i > -1) {
+                setRecommandationFile((currentFile) =>
+                  recommandationFile.filter((oneFile, oneIndex) => oneIndex !== i)
+                );
+              }
+            }}
+          >
+            <Icon fontSize="small">delete</Icon>&nbsp;
+          </MDButton>
+          <MDBox>
+            <MDTypography variant="h6" color="white">
+              {el.name}
+            </MDTypography>
+            <MDTypography variant="body2" color="white">
+              {el.size} MB
+            </MDTypography>
+          </MDBox>
+        </MDAlert>
+      </FormGroup>
+    </div>
+  ));
 
   const SendFormData = (event) => {
     event.preventDefault();
@@ -764,7 +820,12 @@ export default function RequestForm() {
             .post("http://localhost:5000/authrityManagmentAPI/multipleFiles", formFilesData, {})
             .then((resFiles) => {
               const requestData = {
-                fullName: data.fullName,
+                firstName: data.firstName,
+                lastName: data.lastName,
+                rank: data.rank,
+                existingProfessionId: data.existingProfessionId,
+                existingStageId: data.existingStageId,
+                declaration: data.declaration,
                 fullNameCreator: data.fullNameCreator,
                 personalnumberCreator: data.personalnumberCreator,
                 requestID: msd,
@@ -856,7 +917,12 @@ export default function RequestForm() {
         )
         .then((resRecommandationFiles) => {
           const requestData = {
-            fullName: data.fullName,
+            firstName: data.firstName,
+            lastName: data.lastName,
+            rank: data.rank,
+            existingProfessionId: data.existingProfessionId,
+            existingStageId: data.existingStageId,
+            declaration: data.declaration,
             fullNameCreator: data.fullNameCreator,
             personalnumberCreator: data.personalnumberCreator,
             requestID: msd,
@@ -933,7 +999,12 @@ export default function RequestForm() {
         .post("http://localhost:5000/authrityManagmentAPI/multipleFiles", formFilesData, {})
         .then((resFiles) => {
           const requestData = {
-            fullName: data.fullName,
+            firstName: data.firstName,
+            lastName: data.lastName,
+            rank: data.rank,
+            existingProfessionId: data.existingProfessionId,
+            existingStageId: data.existingStageId,
+            declaration: data.declaration,
             fullNameCreator: data.fullNameCreator,
             personalnumberCreator: data.personalnumberCreator,
             requestID: msd,
@@ -1007,7 +1078,12 @@ export default function RequestForm() {
         });
     } else {
       const requestData = {
-        fullName: data.fullName,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        rank: data.rank,
+        existingProfessionId: data.existingProfessionId,
+        existingStageId: data.existingStageId,
+        declaration: data.declaration,
         fullNameCreator: data.fullNameCreator,
         personalnumberCreator: data.personalnumberCreator,
         requestID: msd,
@@ -1214,6 +1290,7 @@ export default function RequestForm() {
                 role="form"
               >
                 <FormGroup>
+                  <h6 style={{ fontWeight: "bold" }}>פרטי מגיש הבקשה</h6>
                   <Row
                     style={{
                       marginBottom: "1rem",
@@ -1226,9 +1303,9 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>שם מגיש בקשה</h6>
+                      <h6 style={{}}>שם</h6>
                       <Input
-                        placeholder="שם מגיש בקשה"
+                        placeholder="שם"
                         type="string"
                         name="fullNameCreator"
                         value={data.fullNameCreator}
@@ -1242,17 +1319,19 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>מספר אישי מגיש הבקשה</h6>
+                      <h6 style={{}}>מספר אישי</h6>
                       <Input
-                        placeholder="מספר אישי מגיש הבקשה"
+                        placeholder="מספר אישי"
                         type="string"
                         name="personalnumberCreator"
                         value={data.personalnumberCreator}
                         onChange={handleChange}
                         maxlength="8"
                       />
+                      <h6>s\m\c\o נא להזין מספר אישי עם קידומת</h6>
                     </Col>
                   </Row>
+                  <h6 style={{ fontWeight: "bold" }}> פרטי מתמודד לקידום מקצועי</h6>
                   <Row
                     style={{
                       marginTop: "1rem",
@@ -1266,12 +1345,12 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>שם מתמודד לקידום מקצועי</h6>
+                      <h6 style={{}}>שם פרטי</h6>
                       <Input
-                        placeholder="שם מתמודד לקידום מקצועי"
+                        placeholder="שם פרטי"
                         type="string"
-                        name="fullName"
-                        value={data.fullName}
+                        name="firstName"
+                        value={data.firstName}
                         onChange={handleChange}
                       />
                     </Col>
@@ -1282,7 +1361,46 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>מ.א. מתמודד לקידום מקצועי</h6>
+                      <h6 style={{}}>שם משפחה</h6>
+                      <Input
+                        placeholder="שם משפחה"
+                        type="string"
+                        name="lastName"
+                        value={data.lastName}
+                        onChange={handleChange}
+                      />
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>דרגה</h6>
+                      <Input
+                        placeholder="דרגה"
+                        type="select"
+                        name="rank"
+                        value={data.rank}
+                        onChange={handleChange}
+                      >
+                        <option value="בחר">בחר</option>
+                        {rankOption.map((rank) => (
+                          <>
+                            <option value={rank.id}>{rank.value}</option>
+                          </>
+                        ))}
+                      </Input>
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>מ.א.</h6>
                       <Input
                         placeholder="מ.א. מתמודד לקידום מקצועי"
                         type="string"
@@ -1314,6 +1432,71 @@ export default function RequestForm() {
                         <option value="72">72</option>
                         <option value="82">82</option>
                         <option value="97">97</option>
+                      </Input>
+                    </Col>
+                  </Row>
+                </FormGroup>
+                <FormGroup>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>מקצוע קיים</h6>
+                      <Input
+                        laceholder="מקצוע קיים"
+                        type="string"
+                        name="existingProfessionId"
+                        value={data.existingProfessionId}
+                        onChange={handleChange}
+                      />
+                      {/* <Autocomplete
+                        disablePortal
+                        id="existingProfessionId"
+                        name="existingProfessionId"
+                        options={professionIdList}
+                        value={data.existingProfessionId}
+                        selectOnFocus
+                        onChange={(event, newValue) => {
+                          // console.log(newValue);
+                          setData({
+                            ...data,
+                            existingProfessionId: newValue != null ? newValue : "",
+                            existingStageId: "",
+                          });
+                        }} // sx={{ width: 300 }}
+                        renderInput={(params) => <TextField {...params} label="בחר" />}
+                      /> */}
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>שלב מקצוע</h6>
+                      <Input
+                        placeholder="שלב מקצוע"
+                        type="select"
+                        name="existingStageId"
+                        value={data.existingStageId}
+                        onChange={handleChange}
+                      >
+                        <option value="בחר">בחר</option>
+                        {stageOption.map((rank) => (
+                          <>
+                            <option value={rank.id}>{rank.value}</option>
+                          </>
+                        ))}
                       </Input>
                     </Col>
                   </Row>
@@ -1468,7 +1651,12 @@ export default function RequestForm() {
                           setData({
                             ...data,
                             professionId: newValue != null ? newValue : "",
-                            stageId: "",
+                            stageId:
+                              newValue !== "" &&
+                              newValue !== null &&
+                              newValue.stagesData.length === 1
+                                ? newValue.stagesData[0]._id
+                                : "",
                             tasks: [],
                           });
                           settemptasks({});
@@ -1542,9 +1730,31 @@ export default function RequestForm() {
                     </FormGroup>
                   )}
                 <FormGroup>
-                  <h5 style={{}}>העלאת קבצים</h5>
+                  <h6 style={{ fontWeight: "bold" }}>הצהרת מתמודד לקידום המקצועי</h6>
+                  <Col
+                    style={{
+                      justifyContent: "right",
+                      alignContent: "right",
+                      marginTop: "1rem",
+                      textAlign: "right",
+                    }}
+                  >
+                    <h6 style={{}}>
+                      <Input
+                        type="checkbox"
+                        name="tasks"
+                        // value={data.declaration}
+                        checked={data.declaration}
+                        onChange={() => setData({ ...data, declaration: !data.declaration })}
+                      />
+                      המתמודד לקידום מקצועי מכיר שההכשרה אינה מזכה בשעות לגמו"ש
+                    </h6>
+                  </Col>
+                </FormGroup>
+                <FormGroup>
+                  <h5 style={{}}>חוות דעת והמלצות</h5>
                   <MDTypography variant="caption" fontWeight="medium" color="error" mt={1}>
-                    אנא מלא את שדות המלצת בוחן האוגדה או הכנס את קובץ המלצת הבוחן למערכת{" "}
+                    יש לצרף מסמך המלצה וחוות דעת (רס"ן לפחות) או להזין את חוות הדעת בשדות המתאימים{" "}
                   </MDTypography>
                   <Row
                     style={{
@@ -1559,7 +1769,7 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>המלצת בוחן האוגדה - העלאת קובץ</h6>
+                      <h6 style={{}}>העלאת קובץ</h6>
                       <Input
                         type="file"
                         name="recommandationFile"
@@ -1574,7 +1784,7 @@ export default function RequestForm() {
                         onChange={handleFileEvent}
                         // disabled={fileLimit}
                       />
-
+                      {recommandationFile.length === 0 ? null : dataRecommandationFile}
                       <FormText color="muted">
                         ניתן להעלאות קבצי .doc .docx .jpeg .jpg .png .pdf.
                       </FormText>
@@ -1714,7 +1924,7 @@ export default function RequestForm() {
                         onChange={handleFileEvent}
                         // disabled={fileLimit}
                       />
-
+                      {files.length === 0 ? null : dataFiles}
                       <FormText color="muted">
                         ניתן להעלאות קבצי .doc .docx .jpeg .jpg .png .pdf.
                       </FormText>
