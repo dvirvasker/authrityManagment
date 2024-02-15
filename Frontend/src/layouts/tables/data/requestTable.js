@@ -62,7 +62,8 @@ export default function data(
   gdod,
   frame,
   professions,
-  statusre
+  statusre,
+  titleTable
 ) {
   // const Project = ({ image, name }) => (
   //   <MDBox display="flex" alignItems="center" lineHeight={1}>
@@ -253,6 +254,7 @@ export default function data(
     const familysIDarray = [];
     // console.log(`params.id ${params.id}`);
     let axiosStr = "http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData";
+    let axiosType = "get";
     if (
       requestType == "all" ||
       requestType == undefined ||
@@ -262,46 +264,82 @@ export default function data(
     ) {
       if (user.admin == "4") {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumber}`;
+        axiosType = "get";
       } else if (user.admin == "1") {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByFrame/${user.frame}`;
+        axiosType = "get";
       } else {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData`;
+        axiosType = "get";
       }
     } else if (requestType.length != 0) {
       if (user.admin == "1") {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatusByFrame/${user.frame}`;
+        axiosType = "post";
       } else {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatus`;
+        axiosType = "post";
       }
     }
-    // console.log(requestType);
-    axios
-      .post(axiosStr, { status: requestType })
-      .then((response) => {
-        if (Object.keys(bankData).length !== 0) {
-          response.data.forEach((r) => {
-            const gdodT = bankData.Unit_bank.gdods[r.gdodId];
-            r.gdodName = gdodT.name;
-            r.hativaId = gdodT.hativaId;
-            const hativaT = bankData.Unit_bank.hativas[r.hativaId];
-            r.hativaName = hativaT.name;
-            r.ogdaId = hativaT.ogdaId;
-            const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
-            r.ogdaName = ogdaT.name;
-            r.pikodId = ogdaT.pikodId;
-            const pikodT = bankData.Unit_bank.pikods[r.pikodId];
-            r.pikodName = pikodT.name;
-            // console.log(r);
-          });
-          // console.log(response.data);
-          setRequestDB(response.data);
-          setOriginaldata(response.data);
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-        setIsError(true);
-      });
+    console.log(axiosStr);
+    console.log(requestType);
+    if (axiosType === "post") {
+      axios
+        .post(axiosStr, { status: requestType })
+        .then((response) => {
+          if (Object.keys(bankData).length !== 0) {
+            response.data.forEach((r) => {
+              const gdodT = bankData.Unit_bank.gdods[r.gdodId];
+              r.gdodName = gdodT.name;
+              r.hativaId = gdodT.hativaId;
+              const hativaT = bankData.Unit_bank.hativas[r.hativaId];
+              r.hativaName = hativaT.name;
+              r.ogdaId = hativaT.ogdaId;
+              const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
+              r.ogdaName = ogdaT.name;
+              r.pikodId = ogdaT.pikodId;
+              const pikodT = bankData.Unit_bank.pikods[r.pikodId];
+              r.pikodName = pikodT.name;
+              // console.log(r);
+            });
+            // console.log(response.data);
+            setRequestDB(response.data);
+            setOriginaldata(response.data);
+          }
+        })
+        .catch((error) => {
+          console.log(error);
+          setIsError(true);
+        });
+    } else if (axiosType === "get") {
+      axios
+        .get(axiosStr, { status: requestType })
+        .then((response) => {
+          if (Object.keys(bankData).length !== 0) {
+            response.data.forEach((r) => {
+              const gdodT = bankData.Unit_bank.gdods[r.gdodId];
+              r.gdodName = gdodT.name;
+              r.hativaId = gdodT.hativaId;
+              const hativaT = bankData.Unit_bank.hativas[r.hativaId];
+              r.hativaName = hativaT.name;
+              r.ogdaId = hativaT.ogdaId;
+              const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
+              r.ogdaName = ogdaT.name;
+              r.pikodId = ogdaT.pikodId;
+              const pikodT = bankData.Unit_bank.pikods[r.pikodId];
+              r.pikodName = pikodT.name;
+              // console.log(r);
+            });
+            // console.log(response.data);
+            setRequestDB(response.data);
+            setOriginaldata(response.data);
+          }
+        })
+        .catch((error) => {
+          console.log(error);
+          setIsError(true);
+        });
+    }
 
     // axios
     //   .get(`http://localhost:5000/authrityManagmentAPI/relationship/`)
@@ -352,7 +390,7 @@ export default function data(
     //   .catch((error) => {
     //     console.log(error);
     //   });
-  }, [bankData, requestType]);
+  }, [bankData, requestType, titleTable]);
 
   const getname = (idnum, arr) => {
     for (let i = 0; i < arr.length; i++) {

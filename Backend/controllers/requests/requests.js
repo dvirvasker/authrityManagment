@@ -96,6 +96,7 @@ exports.getRequestFullData = (req, res) => {
 
 exports.getRequestFullDataID = (req, res) => {
   const array = [req.params.id];
+  console.log(req.params);
 
   const piple = [
     {
