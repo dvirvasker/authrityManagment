@@ -128,7 +128,7 @@ export default function RequestFormDB() {
     NavigateToReferrer: false,
   });
 
-  const [reportData, setReportData] = useState({});
+  const [reportData, setReportData] = useState({ requiredTasks: ["מבחן בטיחות"] });
   const [professionIdList, setProfessionIdList] = useState([]);
   const [currentProfessionId, setCurrentProfessionId] = useState({
     label: "",
@@ -154,7 +154,7 @@ export default function RequestFormDB() {
 
   const [requiredTasksArray, setRequiredTasksArray] = useState([ "מבחן בטיחות" ,"מבחן מעשי", "מבחן עיוני"]);
   const [temptasks, settemptasks] = useState({});
-  const [tempRequiredTasks, settempRequiredTasks] = useState({});
+  const [tempRequiredTasks, settempRequiredTasks] = useState({"מבחן בטיחות": true});
   const inputRef = React.useRef(null);
 
   const filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
@@ -231,7 +231,7 @@ export default function RequestFormDB() {
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/Request/find/${params.id}`)
       .then((response2) => {
-        setReportData(response2.data);
+        setReportData({...response2.data, requiredTasks:["מבחן בטיחות"]});
         console.log(response2.data.gdodId);
         professionIdTemp = response2.data.professionId;
         if (
@@ -371,6 +371,7 @@ export default function RequestFormDB() {
         [evt.target.name]: value,
         appointmentDate: null,
         doneSafetyTest: "",
+        
         donePracticalTest: "",
         doneTheoreticTest: "",
         isQualified: "",
@@ -394,11 +395,13 @@ export default function RequestFormDB() {
       flag = false;
       ErrorReason.push("אנא מלא את השדה עמידה בקריטריונים");
     }
-
+    console.log(reportData.status == 25)
+    console.log(reportData.standInCritia == "true")
+    console.log(reportData.requiredTasks.length == 0)
     if (
       reportData.status == 25 &&
       reportData.standInCritia == "true" &&
-      reportData.requiredTasks.length === 0 
+      reportData.requiredTasks.length == 0
     ) {
       flag = false;
       ErrorReason.push(" אנא בחר מטלה אחת לפחות ");
@@ -488,21 +491,44 @@ export default function RequestFormDB() {
     }
   };
 
+  // const handleCheckboxChange = (itemId) => {
+  //   // console.log(itemId);
+  //   // console.log(data.tasks.indexOf(itemId));
+  //   // console.log(data.tasks.indexOf(itemId));
+  //   // console.log(data.tasks.indexOf(itemId) != -1);
+  //   const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !tempRequiredTasks[itemId] };
+  //   console.log(updatedCheckedItems);
+  //   console.log(reportData.requiredTasks);
+  //   settempRequiredTasks(updatedCheckedItems);
+  //   if (reportData.requiredTasks.indexOf(itemId) != -1) {
+  //     reportData.requiredTasks.splice(reportData.requiredTasks.indexOf(itemId), 1);
+  //   } else {
+  //     reportData.requiredTasks.push(itemId);
+  //   }
+  // };
+
   const handleCheckboxChange = (itemId) => {
-    // console.log(itemId);
-    // console.log(data.tasks.indexOf(itemId));
-    // console.log(data.tasks.indexOf(itemId));
-    // console.log(data.tasks.indexOf(itemId) != -1);
-    const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !tempRequiredTasks[itemId] };
-    console.log(updatedCheckedItems);
-    console.log(reportData.requiredTasks);
+    // Check if the itemId exists in tempRequiredTasks
+    const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
+    
+    // Toggle the value of the checkbox item
+    const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
+    
+    // Update the state with the updatedCheckedItems
     settempRequiredTasks(updatedCheckedItems);
-    if (reportData.requiredTasks.indexOf(itemId) != -1) {
-      reportData.requiredTasks.splice(reportData.requiredTasks.indexOf(itemId), 1);
+  
+    // Check if the itemId is in the reportData.requiredTasks array
+    const index = reportData.requiredTasks.indexOf(itemId);
+    
+    if (index !== -1) {
+      // If the itemId is found, remove it from the array
+      reportData.requiredTasks.splice(index, 1);
     } else {
+      // If the itemId is not found, add it to the array
       reportData.requiredTasks.push(itemId);
     }
   };
+
 
   function getNewStatus() {
     /* //? status options:
@@ -1729,7 +1755,7 @@ export default function RequestFormDB() {
                         color="mekatnar"
                         fontWeight="medium"
                       >
-                        ביצוע השלמה{" "}
+                        ניהול הסמכת מתמודד לקידום מקצועי 'חרבות ברזל'{" "}
                       </MDTypography>
                     </MDBox>
                     <FormGroup>
