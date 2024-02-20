@@ -39,6 +39,7 @@ const requestSchema = new mongoose.Schema(
 
     appointmentDate: { type: Date },
 
+    doneSafetyTest: { type: String, default: "" },
     donePracticalTest: { type: String, default: "" },
     doneTheoreticTest: { type: String, default: "" },
     isQualified: { type: String, default: "" },

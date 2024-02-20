@@ -152,7 +152,7 @@ export default function RequestFormDB() {
   const [recomendationfilesFromDB, setRecomendationFilesFromDB] = useState([]);
   const [extraFilesFromDB, setExtraFilesFromDB] = useState([]);
 
-  const [requiredTasksArray, setRequiredTasksArray] = useState(["מבחן מעשי", "מבחן עיוני"]);
+  const [requiredTasksArray, setRequiredTasksArray] = useState([ "מבחן בטיחות" ,"מבחן מעשי", "מבחן עיוני"]);
   const [temptasks, settemptasks] = useState({});
   const [tempRequiredTasks, settempRequiredTasks] = useState({});
   const inputRef = React.useRef(null);
@@ -370,6 +370,7 @@ export default function RequestFormDB() {
         ...reportData,
         [evt.target.name]: value,
         appointmentDate: null,
+        doneSafetyTest: "",
         donePracticalTest: "",
         doneTheoreticTest: "",
         isQualified: "",
@@ -388,7 +389,7 @@ export default function RequestFormDB() {
   const CheckFormData = () => {
     let flag = true;
     const ErrorReason = [];
-
+    console.log(reportData)
     if (reportData.standInCritia == "") {
       flag = false;
       ErrorReason.push("אנא מלא את השדה עמידה בקריטריונים");
@@ -397,10 +398,14 @@ export default function RequestFormDB() {
     if (
       reportData.status == 25 &&
       reportData.standInCritia == "true" &&
-      reportData.requiredTasks.length === 0
+      reportData.requiredTasks.length === 0 
     ) {
       flag = false;
-      ErrorReason.push("אנא בחר מטלה אחת לפחות");
+      ErrorReason.push(" אנא בחר מטלה אחת לפחות ");
+    }
+    if(reportData.appointmentDate == "" || reportData.appointmentDate == null){
+      flag = false;
+      ErrorReason.push(" אנא מלא תאריך");
     }
     // if (data.fullName == "") {
     //   flag = false;
@@ -526,6 +531,9 @@ export default function RequestFormDB() {
       if (
         // document.getElementById("selalm").options[document.getElementById("selalm").selectedIndex]
         //   .value == "true" &&
+        document.getElementById("doneSafetyTest").options[
+          document.getElementById("doneSafetyTest").selectedIndex
+        ].value == "done" ||
         document.getElementById("donePracticalTest").options[
           document.getElementById("donePracticalTest").selectedIndex
         ].value == "done" ||
@@ -631,6 +639,7 @@ export default function RequestFormDB() {
 
       appointmentDate: reportData.appointmentDate,
 
+      doneSafetyTest: reportData.doneSafetyTest,
       donePracticalTest: reportData.donePracticalTest,
       doneTheoreticTest: reportData.doneTheoreticTest,
 
@@ -640,6 +649,7 @@ export default function RequestFormDB() {
       note: reportData.note,
     };
     console.log(requestData);
+    if(requestData.appointmentDate != null){
     axios
       .put(`http://localhost:5000/authrityManagmentAPI/Request/update/${params.id}`, requestData)
       .then((response) => {
@@ -653,9 +663,10 @@ export default function RequestFormDB() {
             type: getWorkStuts(response.data.status)[0],
             requestID: response.data.requestID,
             reportIDdb: params.id,
+
           })
           .then(() => {
-            if (response.data.status == 50 && response.data.appointmentDate != null) {
+            if (response.data.status == 50) {
               axios
                 .post(`http://localhost:5000/authrityManagmentAPI/sendemail/appointmentDateMail`, {
                   mail: [
@@ -665,7 +676,7 @@ export default function RequestFormDB() {
                   ],
                   requestID: response.data.requestID,
                   reportIDdb: params.id,
-                  chosenDate: response.data.appointmentDate
+                  chosenDate: requestData.appointmentDate
                     .split("T")[0]
                     .split("-")
                     .reverse()
@@ -700,6 +711,7 @@ export default function RequestFormDB() {
           NavigateToReferrer: false,
         });
       });
+    }
   };
 
   const handleCloseSuccsecModal = () => {
@@ -1281,6 +1293,7 @@ export default function RequestFormDB() {
                       </Col>
                     )}
                   </Row>
+                  
                 </FormGroup>
                 {reportData.tasks?.length !== 0 && (
                   <FormGroup>
@@ -1630,12 +1643,13 @@ export default function RequestFormDB() {
                               type="checkbox"
                               name="requiredTasks"
                               value={rl}
-                              checked={reportData.requiredTasks?.includes(rl) || false}
+                              // checked={reportData.requiredTasks?.includes(rl) || false}
                               onChange={() => handleCheckboxChange(rl)}
                               disabled={
                                 !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
                                 reportData.status != 25
                               }
+                              defaultChecked={rl==="מבחן בטיחות"}
                             />
                             {rl}
                           </h6>
@@ -1643,6 +1657,31 @@ export default function RequestFormDB() {
                       </Col>
                     </Row>
                   </Row>
+                  <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>תאריך זימון</h6>
+                          <Input
+                            // placeholder={textPlaceHolderInputs[5]}
+                            name="appointmentDate"
+                            type="date"
+                            min={new Date().toISOString().split("T")[0]}
+                            value={
+                              reportData.appointmentDate != null
+                                ? reportData.appointmentDate?.split("T")[0]
+                                : reportData.appointmentDate
+                            }
+                            onChange={handleChange}
+                            disabled={
+                              !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                              reportData.status != 25
+                            }
+                          />
+                        </Col>
                   <Row
                     style={{
                       marginTop: "1rem",
@@ -1700,33 +1739,7 @@ export default function RequestFormDB() {
                           marginBottom: "1rem",
                         }}
                       >
-                        <Col
-                          style={{
-                            justifyContent: "right",
-                            alignContent: "right",
-                            textAlign: "right",
-                          }}
-                        >
-                          <h6 style={{}}>תאריך זימון</h6>
-                          <Input
-                            // placeholder={textPlaceHolderInputs[5]}
-                            name="appointmentDate"
-                            type="date"
-                            min={new Date().toISOString().split("T")[0]}
-                            value={
-                              reportData.appointmentDate != null
-                                ? reportData.appointmentDate?.split("T")[0]
-                                : reportData.appointmentDate
-                            }
-                            onChange={handleChange}
-                            disabled={
-                              !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
-                              reportData.status == 100 ||
-                              reportData.status == 888 ||
-                              reportData.status == 999
-                            }
-                          />
-                        </Col>
+                        
                         <MDBox
                           sx={{
                             justifyContent: "center",
@@ -1737,6 +1750,37 @@ export default function RequestFormDB() {
                         >
                           <h6 style={{ fontWeight: "bold" }}>השלמת מטלות נדרשות </h6>{" "}
                         </MDBox>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>מבחן בטיחות</h6>
+                          <Input
+                            // placeholder={textPlaceHolderInputs[5]}
+                            name="doneSafetyTest"
+                            id="doneSafetyTest"
+                            type="select"
+                            value={reportData.doneSafetyTest}
+                            onChange={handleChange}
+                            disabled={!(user.admin == 0 || user.admin == 1)}
+                          >
+                            <option defult value="">
+                              בחר
+                            </option>
+                            <option defult value="done">
+                              ביצע
+                            </option>
+                            <option defult value="notDone">
+                              לא ביצע
+                            </option>
+                            <option defult value="irrelevant">
+                              לא רלוונטי
+                            </option>
+                          </Input>
+                        </Col>
                         <Col
                           style={{
                             justifyContent: "right",
