@@ -43,6 +43,7 @@ import DataTable from "examples/Tables/DataTable";
 // Data
 
 import { Autocomplete, Dialog, DialogContent, Icon, TextField } from "@mui/material";
+import Tooltip from "@mui/material/Tooltip";
 import requestTableData from "layouts/tables/data/requestTable";
 import soldierKevaTableData from "layouts/tables/data/soldierKevaTable";
 import { useEffect, useMemo, useState } from "react";
@@ -522,33 +523,38 @@ const requestTable = (props) => {
               </MDTypography>
               <Grid container justifyContent="flex-end">
                 {/* <Link to="/UploadEcxelFile"> */}
-                {/* {props.requestType.findIndex((s) => s === "50") && ( */}
-                <Grid item xs={2} md={1} xl={0.5}>
-                  <MDButton
-                    variant="gradient"
-                    onClick={() => setToAddFile(true)}
-                    // onClick={() => {
-                    //   // setIsInfoPressed(true);
-                    //   // setpressedID(hozla._id);
-                    // }}
-                    circular="true"
-                    iconOnly="true"
-                    size="medium"
-                  >
-                    <Icon>add</Icon>
-                  </MDButton>
-                </Grid>
-                {/* )} */}
+                {props.requestType === "all" ||
+                  (props.requestType.findIndex((s) => s === "50") && (
+                    <Grid item xs={2} md={1} xl={0.5}>
+                      <Tooltip title="הוסף בקשה חדשה" arrow>
+                        <MDButton
+                          variant="gradient"
+                          onClick={() => setToAddFile(true)}
+                          // onClick={() => {
+                          //   // setIsInfoPressed(true);
+                          //   // setpressedID(hozla._id);
+                          // }}
+                          circular="true"
+                          iconOnly="true"
+                          size="medium"
+                        >
+                          <Icon>add</Icon>
+                        </MDButton>
+                      </Tooltip>
+                    </Grid>
+                  ))}
 
                 <Grid item xs={2} md={1} xl={0.5}>
-                  <MDButton
-                    circular="true"
-                    iconOnly="true"
-                    size="medium"
-                    onClick={FixDataAndExportToExcel}
-                  >
-                    <Icon>download</Icon>
-                  </MDButton>
+                  <Tooltip title="הורדת קובץ אקסל" arrow>
+                    <MDButton
+                      circular="true"
+                      iconOnly="true"
+                      size="medium"
+                      onClick={FixDataAndExportToExcel}
+                    >
+                      <Icon>download</Icon>
+                    </MDButton>
+                  </Tooltip>
                 </Grid>
                 {/* </Link> */}
               </Grid>

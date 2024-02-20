@@ -590,16 +590,7 @@ export default function RequestForm() {
     }
     const c = data.personalnumber.charAt(0);
 
-    if (
-      data.personalnumber == "" ||
-      data.personalnumber.length < 8 ||
-      !(
-        c.toLowerCase() === "s" ||
-        c.toLowerCase() === "c" ||
-        c.toLowerCase() === "o" ||
-        c.toLowerCase() === "m"
-      )
-    ) {
+    if (data.personalnumber == "" || data.personalnumber.length < 7) {
       flag = false;
       ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
     }
@@ -1328,7 +1319,9 @@ export default function RequestForm() {
                         onChange={handleChange}
                         maxlength="8"
                       />
-                      <h6>s\m\c\o נא להזין מספר אישי עם קידומת</h6>
+                      <h6 style={{ color: "gray", fontWeight: "unset" }}>
+                        s\m\c\o נא להזין מספר אישי עם קידומת
+                      </h6>
                     </Col>
                   </Row>
                   <h6 style={{ fontWeight: "bold" }}> פרטי מתמודד לקידום מקצועי</h6>
