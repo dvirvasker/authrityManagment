@@ -1303,6 +1303,20 @@ export default function RequestFormDB() {
                         {reportData.tasks?.map((rl) => (
                           <h6 style={{}}>{rl}</h6>
                         ))}
+                        {/* {console.log(reportData.tasks)} */}
+                        {/* {console.log(currentProfessionId?.stagesData[0]?.tasks)} */}
+                        {currentProfessionId?.stagesData[0]?.tasks?.map((rl) => (
+                          <h6 style={{}}>
+                            <Input
+                              type="checkbox"
+                              name="tasks"
+                              value={rl}
+                              checked={reportData?.tasks?.indexOf(rl) != -1 || false}
+                              disabled
+                            />
+                            {rl}
+                          </h6>
+                        ))}
                       </Col>
                     </Row>
                   </FormGroup>

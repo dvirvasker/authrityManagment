@@ -53,8 +53,8 @@ import rtlPlugin from "stylis-plugin-rtl";
 
 // Material Dashboard 2 React routes
 import AdminRoutes from "routes/AdminRoutes";
-import SemiAdminRoutes from "routes/SemiAdminRoutes";
 import ManheRoutes from "routes/ManheRoutes";
+import SemiAdminRoutes from "routes/SemiAdminRoutes";
 import { default as UserRoutes, default as routes } from "routes/userRoutes";
 
 // Material Dashboard 2 React contexts
@@ -86,6 +86,7 @@ import RequestFormDB from "layouts/Forms/requestForm/requestFormDB";
 // import SoldierHalalFormDB from "layouts/Forms/SoliderHalalForms/SoliderHalalFormDB";
 import EditUser from "layouts/authentication/editUser/editUser";
 import ForgetPassword from "layouts/authentication/forget-password/forgetPassword";
+import user3Routes from "routes/user3Routes";
 // import AboutPage from "views/aboutpage/AboutPage";
 
 export default function App() {
@@ -254,8 +255,10 @@ export default function App() {
                   routes={
                     user.user.admin === "0"
                       ? AdminRoutes
-                      : user.user.admin === "1" || user.user.admin === "3"
+                      : user.user.admin === "1"
                       ? SemiAdminRoutes
+                      : user.user.admin === "3"
+                      ? user3Routes
                       : user.user.admin === "2"
                       ? ManheRoutes
                       : UserRoutes
@@ -295,9 +298,13 @@ export default function App() {
                 </Routes>
               ) : user.user.admin === "1" || user.user.admin === "2" || user.user.admin === "3" ? (
                 <Routes>
-                  {user.user.admin === "2" ? getRoutes(ManheRoutes) : getRoutes(SemiAdminRoutes)}
+                  {user.user.admin === "2"
+                    ? getRoutes(ManheRoutes)
+                    : user.user.admin === "3"
+                    ? getRoutes(user3Routes)
+                    : getRoutes(SemiAdminRoutes)}
 
-                  {user.user.admin && (
+                  {user.user.admin === "2" && (
                     <Route path="/authentication/admin/edituser">
                       <Route path=":id" element={<EditUser />} />
                     </Route>
