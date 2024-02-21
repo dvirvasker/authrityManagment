@@ -235,8 +235,11 @@ export default function data(
       stutus = "ממתין לזימון";
       color = "warning";
     } else if (value == 75) {
-      stutus = "ביצע מבחן";
+      stutus = "נקבע זימון";
       color = "primary";
+    } else if (value == 85) {
+      stutus = "ביצע מבחן";
+      color = "info";
     } else if (value == 100) {
       stutus = "הוסמך";
       color = "success";
