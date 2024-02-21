@@ -128,7 +128,7 @@ export default function RequestFormDB() {
     NavigateToReferrer: false,
   });
 
-  const [reportData, setReportData] = useState({});
+  const [reportData, setReportData] = useState({ requiredTasks: ["מבחן בטיחות"] });
   const [professionIdList, setProfessionIdList] = useState([]);
   const [currentProfessionId, setCurrentProfessionId] = useState({
     label: "",
@@ -152,9 +152,13 @@ export default function RequestFormDB() {
   const [recomendationfilesFromDB, setRecomendationFilesFromDB] = useState([]);
   const [extraFilesFromDB, setExtraFilesFromDB] = useState([]);
 
-  const [requiredTasksArray, setRequiredTasksArray] = useState(["מבחן מעשי", "מבחן עיוני"]);
+  const [requiredTasksArray, setRequiredTasksArray] = useState([
+    "מבחן בטיחות",
+    "מבחן מעשי",
+    "מבחן עיוני",
+  ]);
   const [temptasks, settemptasks] = useState({});
-  const [tempRequiredTasks, settempRequiredTasks] = useState({});
+  const [tempRequiredTasks, settempRequiredTasks] = useState({ "מבחן בטיחות": true });
   const inputRef = React.useRef(null);
 
   const filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
@@ -231,14 +235,16 @@ export default function RequestFormDB() {
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/Request/find/${params.id}`)
       .then((response2) => {
-        setReportData(response2.data);
-        console.log(response2.data.gdodId);
+        if (response2.data.status == 25) {
+          setReportData({ ...response2.data, requiredTasks: ["מבחן בטיחות"] });
+        } else {
+          setReportData({ ...response2.data });
+        }
         professionIdTemp = response2.data.professionId;
         if (
           Object.keys(bankData).length !== 0 &&
           (response2.data.gdodId != undefined || response2.data.gdodId != "")
         ) {
-          console.log(response2.data.gdodId);
           const gdod = bankData.Unit_bank.gdods[response2.data.gdodId];
           // console.log(gdod);
           // console.log(gdod);
@@ -371,6 +377,8 @@ export default function RequestFormDB() {
         [evt.target.name]: value,
         requiredTasks: [],
         appointmentDate: null,
+        doneSafetyTest: "",
+
         donePracticalTest: "",
         doneTheoreticTest: "",
         isQualified: "",
@@ -398,11 +406,12 @@ export default function RequestFormDB() {
     if (
       reportData.status == 25 &&
       reportData.standInCritia == "true" &&
-      reportData.requiredTasks.length === 0
+      reportData.requiredTasks.length == 0
     ) {
       flag = false;
-      ErrorReason.push("אנא בחר מטלה אחת לפחות");
+      ErrorReason.push(" אנא בחר מטלה אחת לפחות ");
     }
+
     // if (data.fullName == "") {
     //   flag = false;
     //   ErrorReason.push("אנא הכנס שם מלא");
@@ -485,13 +494,10 @@ export default function RequestFormDB() {
   };
 
   const handleCheckboxChange = (itemId) => {
-    // console.log(itemId);
-    // console.log(data.tasks.indexOf(itemId));
-    // console.log(data.tasks.indexOf(itemId));
-    // console.log(data.tasks.indexOf(itemId) != -1);
-    const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !tempRequiredTasks[itemId] };
-    console.log(updatedCheckedItems);
-    console.log(reportData.requiredTasks);
+
+    const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
+    const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
+
     settempRequiredTasks(updatedCheckedItems);
     if (reportData.requiredTasks.indexOf(itemId) != -1) {
       reportData.requiredTasks.splice(reportData.requiredTasks.indexOf(itemId), 1);
@@ -499,6 +505,28 @@ export default function RequestFormDB() {
       reportData.requiredTasks.push(itemId);
     }
   };
+  //remade function but not sure if works on army so left the last one
+  // const handleCheckboxChange = (itemId) => {
+  //   // Check if the itemId exists in tempRequiredTasks
+  //   const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
+
+  //   // Toggle the value of the checkbox item
+  //   const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
+
+  //   // Update the state with the updatedCheckedItems
+  //   settempRequiredTasks(updatedCheckedItems);
+
+  //   // Check if the itemId is in the reportData.requiredTasks array
+  //   const index = reportData.requiredTasks.indexOf(itemId);
+
+  //   if (index !== -1) {
+  //     // If the itemId is found, remove it from the array
+  //     reportData.requiredTasks.splice(index, 1);
+  //   } else {
+  //     // If the itemId is not found, add it to the array
+  //     reportData.requiredTasks.push(itemId);
+  //   }
+  // };
 
   function getNewStatus() {
     // ! status options:
@@ -520,6 +548,9 @@ export default function RequestFormDB() {
     ) {
       // ? status here is that we stand in the critia and also.... - 75, 85, 100, 999
       if (
+        document.getElementById("doneSafetyTest")?.options[
+          document.getElementById("doneSafetyTest")?.selectedIndex
+        ]?.value == "done" ||
         document.getElementById("donePracticalTest")?.options[
           document.getElementById("donePracticalTest")?.selectedIndex
         ]?.value == "done" ||
@@ -636,6 +667,7 @@ export default function RequestFormDB() {
 
       appointmentDate: reportData.appointmentDate,
 
+      doneSafetyTest: reportData.doneSafetyTest,
       donePracticalTest: reportData.donePracticalTest,
       doneTheoreticTest: reportData.doneTheoreticTest,
 
@@ -644,7 +676,6 @@ export default function RequestFormDB() {
 
       note: reportData.note,
     };
-    console.log(requestData);
     axios
       .put(`http://localhost:5000/authrityManagmentAPI/Request/update/${params.id}`, requestData)
       .then((response) => {
@@ -1718,6 +1749,31 @@ export default function RequestFormDB() {
                       </Col>
                     </Row>
                   </Row>
+                  <Col
+                    style={{
+                      justifyContent: "right",
+                      alignContent: "right",
+                      textAlign: "right",
+                    }}
+                  >
+                    <h6 style={{}}>תאריך זימון</h6>
+                    <Input
+                      // placeholder={textPlaceHolderInputs[5]}
+                      name="appointmentDate"
+                      type="date"
+                      min={new Date().toISOString().split("T")[0]}
+                      value={
+                        reportData.appointmentDate != null
+                          ? reportData.appointmentDate?.split("T")[0]
+                          : reportData.appointmentDate
+                      }
+                      onChange={handleChange}
+                      disabled={
+                        !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                        reportData.status != 25
+                      }
+                    />
+                  </Col>
                   <Row
                     style={{
                       marginTop: "1rem",
@@ -1753,26 +1809,75 @@ export default function RequestFormDB() {
                   reportData.status == 100 ||
                   reportData.status == 999) &&
                   reportData.standInCritia == "true" && (
-                    <>
-                      <MDBox
-                        sx={{
-                          justifyContent: "center",
-                          alignContent: "center",
-                          textAlign: "center",
+                  <>
+                    <MDBox
+                      sx={{
+                        justifyContent: "center",
+                        alignContent: "center",
+                        textAlign: "center",
+                      }}
+                      my={2}
+                    >
+                      <MDTypography
+                        alignItems="center"
+                        component="h1"
+                        color="mekatnar"
+                        fontWeight="medium"
+                      >
+                        ניהול הסמכת מתמודד לקידום מקצועי 'חרבות ברזל'{" "}
+                      </MDTypography>
+                    </MDBox>
+                    <FormGroup>
+                      <Row
+                        style={{
+                          marginTop: "1rem",
+                          marginBottom: "1rem",
+
                         }}
                         my={2}
                       >
-                        <MDTypography
-                          alignItems="center"
-                          component="h1"
-                          color="mekatnar"
-                          fontWeight="medium"
+                        <MDBox
+                          sx={{
+                            justifyContent: "center",
+                            alignContent: "center",
+                            textAlign: "center",
+                          }}
+                          my={2}
                         >
-                          ביצוע השלמה{" "}
-                        </MDTypography>
-                      </MDBox>
-                      <FormGroup>
-                        <Row
+                          <h6 style={{ fontWeight: "bold" }}>השלמת מטלות נדרשות </h6>{" "}
+                        </MDBox>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>מבחן בטיחות</h6>
+                          <Input
+                            // placeholder={textPlaceHolderInputs[5]}
+                            name="doneSafetyTest"
+                            id="doneSafetyTest"
+                            type="select"
+                            value={reportData.doneSafetyTest}
+                            onChange={handleChange}
+                            disabled={!(user.admin == 0 || user.admin == 1)}
+                          >
+                            <option defult value="">
+                              בחר
+                            </option>
+                            <option defult value="done">
+                              ביצע
+                            </option>
+                            <option defult value="notDone">
+                              לא ביצע
+                            </option>
+                            <option defult value="irrelevant">
+                              לא רלוונטי
+                            </option>
+                          </Input>
+                        </Col>
+                        <Col
                           style={{
                             marginTop: "1rem",
                             marginBottom: "1rem",
