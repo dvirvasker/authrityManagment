@@ -39,6 +39,7 @@ const requestSchema = new mongoose.Schema(
 
     appointmentDate: { type: Date },
 
+    doneSafetyTest: { type: String, default: "" },
     donePracticalTest: { type: String, default: "" },
     doneTheoreticTest: { type: String, default: "" },
     isQualified: { type: String, default: "" },
@@ -47,7 +48,8 @@ const requestSchema = new mongoose.Schema(
     //! status options:
     //? 25 - 20 ממתין להתייחסות בה"ד
     //? 50 - ממתין לזימון
-    //? 75 - ביצע מבחן
+    //? 75 -  נקבע זימון
+    //? 85 - ביצע מבחן
     //? 100 - הוסמך
     //? 888 - לא עומד בקריטריונים
     //? 999 - לא הוסמך
