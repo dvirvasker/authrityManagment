@@ -496,7 +496,7 @@ export default function data(
   return {
     //* the tables headers
     columns:
-      requestType == "50"
+      requestType[0] == "50"
         ? [
             {
               Header: "מספר אסמכתא",
