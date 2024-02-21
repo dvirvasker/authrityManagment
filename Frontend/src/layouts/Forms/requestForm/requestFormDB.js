@@ -494,7 +494,6 @@ export default function RequestFormDB() {
   };
 
   const handleCheckboxChange = (itemId) => {
-
     const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
     const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
 
@@ -505,7 +504,7 @@ export default function RequestFormDB() {
       reportData.requiredTasks.push(itemId);
     }
   };
-  //remade function but not sure if works on army so left the last one
+  // remade function but not sure if works on army so left the last one
   // const handleCheckboxChange = (itemId) => {
   //   // Check if the itemId exists in tempRequiredTasks
   //   const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
@@ -1809,80 +1808,73 @@ export default function RequestFormDB() {
                   reportData.status == 100 ||
                   reportData.status == 999) &&
                   reportData.standInCritia == "true" && (
-                  <>
-                    <MDBox
-                      sx={{
-                        justifyContent: "center",
-                        alignContent: "center",
-                        textAlign: "center",
-                      }}
-                      my={2}
-                    >
-                      <MDTypography
-                        alignItems="center"
-                        component="h1"
-                        color="mekatnar"
-                        fontWeight="medium"
-                      >
-                        ניהול הסמכת מתמודד לקידום מקצועי 'חרבות ברזל'{" "}
-                      </MDTypography>
-                    </MDBox>
-                    <FormGroup>
-                      <Row
-                        style={{
-                          marginTop: "1rem",
-                          marginBottom: "1rem",
-
+                    <>
+                      <MDBox
+                        sx={{
+                          justifyContent: "center",
+                          alignContent: "center",
+                          textAlign: "center",
                         }}
                         my={2}
                       >
-                        <MDBox
-                          sx={{
-                            justifyContent: "center",
-                            alignContent: "center",
-                            textAlign: "center",
-                          }}
-                          my={2}
+                        <MDTypography
+                          alignItems="center"
+                          component="h1"
+                          color="mekatnar"
+                          fontWeight="medium"
                         >
-                          <h6 style={{ fontWeight: "bold" }}>השלמת מטלות נדרשות </h6>{" "}
-                        </MDBox>
-                        <Col
-                          style={{
-                            justifyContent: "right",
-                            alignContent: "right",
-                            textAlign: "right",
-                          }}
-                        >
-                          <h6 style={{}}>מבחן בטיחות</h6>
-                          <Input
-                            // placeholder={textPlaceHolderInputs[5]}
-                            name="doneSafetyTest"
-                            id="doneSafetyTest"
-                            type="select"
-                            value={reportData.doneSafetyTest}
-                            onChange={handleChange}
-                            disabled={!(user.admin == 0 || user.admin == 1)}
-                          >
-                            <option defult value="">
-                              בחר
-                            </option>
-                            <option defult value="done">
-                              ביצע
-                            </option>
-                            <option defult value="notDone">
-                              לא ביצע
-                            </option>
-                            <option defult value="irrelevant">
-                              לא רלוונטי
-                            </option>
-                          </Input>
-                        </Col>
-                        <Col
+                          ניהול הסמכת מתמודד לקידום מקצועי 'חרבות ברזל'{" "}
+                        </MDTypography>
+                      </MDBox>
+                      <FormGroup>
+                        <Row
                           style={{
                             marginTop: "1rem",
                             marginBottom: "1rem",
                           }}
+                          my={2}
                         >
+                          <MDBox
+                            sx={{
+                              justifyContent: "center",
+                              alignContent: "center",
+                              textAlign: "center",
+                            }}
+                            my={2}
+                          >
+                            <h6 style={{ fontWeight: "bold" }}>השלמת מטלות נדרשות </h6>{" "}
+                          </MDBox>
+                          <Col
+                            style={{
+                              justifyContent: "right",
+                              alignContent: "right",
+                              textAlign: "right",
+                            }}
+                          >
+                            <h6 style={{}}>מבחן בטיחות</h6>
+                            <Input
+                              // placeholder={textPlaceHolderInputs[5]}
+                              name="doneSafetyTest"
+                              id="doneSafetyTest"
+                              type="select"
+                              value={reportData.doneSafetyTest}
+                              onChange={handleChange}
+                              disabled={!(user.admin == 0 || user.admin == 1)}
+                            >
+                              <option defult value="">
+                                בחר
+                              </option>
+                              <option defult value="done">
+                                ביצע
+                              </option>
+                              <option defult value="notDone">
+                                לא ביצע
+                              </option>
+                              <option defult value="irrelevant">
+                                לא רלוונטי
+                              </option>
+                            </Input>
+                          </Col>
                           <Col
                             style={{
                               justifyContent: "right",
