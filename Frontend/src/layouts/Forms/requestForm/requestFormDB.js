@@ -369,6 +369,7 @@ export default function RequestFormDB() {
       setReportData({
         ...reportData,
         [evt.target.name]: value,
+        requiredTasks: [],
         appointmentDate: null,
         donePracticalTest: "",
         doneTheoreticTest: "",
@@ -500,90 +501,94 @@ export default function RequestFormDB() {
   };
 
   function getNewStatus() {
-    /* //? status options:
-    ? 25 - 20 ממתין להתייחסות בה"ד
-    ? 50 - ממתין לזימון
-    ? 75 - ביצע מבחן
-    ? 100 - הוסמך
-    ? 888 - לא עומד בקריטריונים
-    ? 999 - לא הוסמך
-    */
+    // ! status options:
+    // ? 25 - 20 ממתין להתייחסות בה"ד
+    // ? 50 - ממתין לזימון
+    // ? 75 -  נקבע זימון
+    // ? 85 - ביצע מבחן
+    // ? 100 - הוסמך
+    // ? 888 - לא עומד בקריטריונים
+    // ? 999 - לא הוסמך
     let status = 25;
-
-    if (reportData.status == 25) {
+    // ? status here can be 25, 50, 75, 85, 100, 888, 999
+    if (
+      // document.getElementById("selalm").options[document.getElementById("selalm").selectedIndex]
+      //   .value == "true" &&
+      document.getElementById("standInCritia")?.options[
+        document.getElementById("standInCritia")?.selectedIndex
+      ]?.value == "true"
+    ) {
+      // ? status here is that we stand in the critia and also.... - 75, 85, 100, 999
       if (
-        // document.getElementById("selalm").options[document.getElementById("selalm").selectedIndex]
-        //   .value == "true" &&
-        document.getElementById("standInCritia").options[
-          document.getElementById("standInCritia").selectedIndex
-        ].value == "true"
+        document.getElementById("donePracticalTest")?.options[
+          document.getElementById("donePracticalTest")?.selectedIndex
+        ]?.value == "done" ||
+        document.getElementById("doneTheoreticTest")?.options[
+          document.getElementById("doneTheoreticTest")?.selectedIndex
+        ]?.value == "done"
       ) {
-        status = 50;
+        // ? status here is that we done a test so at least - 85, 100, 999
+        if (
+          document.getElementById("isQualified")?.options[
+            document.getElementById("isQualified")?.selectedIndex
+          ]?.value == "true"
+        ) {
+          // ? status here is that we are qualified - 100
+          status = 100;
+        } else if (
+          document.getElementById("isQualified")?.options[
+            document.getElementById("isQualified")?.selectedIndex
+          ]?.value == "false"
+        ) {
+          // ? status here is that we are NOT qualified - 999
+          status = 999;
+        } else {
+          // ? status here is that we just done the test - 85
+          status = 85;
+        }
+      } else {
+        if (
+          document.getElementById("isQualified")?.options[
+            document.getElementById("isQualified")?.selectedIndex
+          ]?.value == "true"
+        ) {
+          // ? status here is that we are qualified - 100
+          status = 100;
+        } else if (
+          document.getElementById("isQualified")?.options[
+            document.getElementById("isQualified")?.selectedIndex
+          ]?.value == "false"
+        ) {
+          // ? status here is that we are NOT qualified - 999
+          status = 999;
+        } else {
+          // ? status here is that we stand in the critia - 50
+          status = 50;
+          if (reportData.appointmentDate != null) {
+            // ? status here is that we have an appointment date - 75 (at least)
+            status = 75;
+          }
+        }
+      }
+    } else {
+      // ? status here is that we do not stand in the critia - 888
+      if (
+        document.getElementById("isQualified")?.options[
+          document.getElementById("isQualified")?.selectedIndex
+        ]?.value == "true"
+      ) {
+        // ? status here is that we are qualified - 100
+        status = 100;
+      } else if (
+        document.getElementById("isQualified")?.options[
+          document.getElementById("isQualified")?.selectedIndex
+        ]?.value == "false"
+      ) {
+        // ? status here is that we are NOT qualified - 999
+        status = 999;
       } else {
         status = 888;
       }
-    } else if (reportData.status == 50) {
-      if (
-        // document.getElementById("selalm").options[document.getElementById("selalm").selectedIndex]
-        //   .value == "true" &&
-        document.getElementById("donePracticalTest").options[
-          document.getElementById("donePracticalTest").selectedIndex
-        ].value == "done" ||
-        document.getElementById("doneTheoreticTest").options[
-          document.getElementById("doneTheoreticTest").selectedIndex
-        ].value == "done"
-        //  &&
-        // document.getElementById("selroad").options[document.getElementById("selroad").selectedIndex]
-        //   .value == "true"
-      ) {
-        if (
-          document.getElementById("isQualified").options[
-            document.getElementById("isQualified").selectedIndex
-          ].value == "true"
-        ) {
-          status = 100;
-        } else if (
-          document.getElementById("isQualified").options[
-            document.getElementById("isQualified").selectedIndex
-          ].value == "false"
-        ) {
-          status = 999;
-        } else {
-          status = 75;
-        }
-      } else {
-        status = 50;
-      }
-    } else if (reportData.status == 75) {
-      if (
-        document.getElementById("isQualified").options[
-          document.getElementById("isQualified").selectedIndex
-        ].value == "true"
-      ) {
-        status = 100;
-      } else if (
-        document.getElementById("isQualified").options[
-          document.getElementById("isQualified").selectedIndex
-        ].value == "false"
-      ) {
-        status = 999;
-      }
-    } else if (reportData.status == 100 || reportData.status == 999) {
-      if (
-        document.getElementById("isQualified").options[
-          document.getElementById("isQualified").selectedIndex
-        ].value == "true"
-      ) {
-        status = 100;
-      } else if (
-        document.getElementById("isQualified").options[
-          document.getElementById("isQualified").selectedIndex
-        ].value == "false"
-      ) {
-        status = 999;
-      }
-    } else {
-      status = reportData.status;
     }
     console.log(`getNewStatus - status: ${status}`);
     return status;
@@ -828,8 +833,11 @@ export default function RequestFormDB() {
       stutus = "ממתין לזימון";
       color = "warning";
     } else if (value == 75) {
-      stutus = "ביצע מבחן";
+      stutus = "נקבע זימון";
       color = "primary";
+    } else if (value == 85) {
+      stutus = "ביצע מבחן";
+      color = "info";
     } else if (value == 100) {
       stutus = "הוסמך";
       color = "success";
@@ -854,6 +862,40 @@ export default function RequestFormDB() {
       </MDBox>
     </MDBox>
   );
+
+  const isDisabled = (inputName) => {
+    /*
+    ! ---------edit all----------
+    ? 0 – קה"ד
+    ? 1 – מפקד מסגרת
+
+    ! ---------edit (תאריך זימון,התייחסות בה"ד 20), others only view----------
+    ? 2 – מנחה הכשרות חילי
+
+    ! ---------no edit only view----------
+    ? 3 – רמ"ד פיתוח המקצועיות
+    ? 4 – נציג יחידה
+     */
+    let flag = false;
+    if (user.admin == 0 || user.admin == 1) {
+      flag = false;
+    } else if (user.admin == 2) {
+      if (
+        inputName === "standInCritia" ||
+        inputName === "requiredTasks" ||
+        inputName === "note" ||
+        inputName === "appointmentDate"
+      ) {
+        flag = false;
+      } else {
+        flag = true;
+      }
+    } else if (user.admin == 3 || user.admin == 4) {
+      flag = true;
+    }
+
+    return flag;
+  };
 
   const requestFormDB = () => (
     <Container className="" dir="rtl">
@@ -1300,12 +1342,27 @@ export default function RequestFormDB() {
                       >
                         {/* TODO-add by array from aggregation */}
                         <h6 style={{}}>ביצוע מטלות</h6>
-                        {reportData.tasks?.map((rl) => (
+                        {/* {reportData.tasks?.map((rl) => (
                           <h6 style={{}}>{rl}</h6>
                         ))}
-                        {/* {console.log(reportData.tasks)} */}
-                        {/* {console.log(currentProfessionId?.stagesData[0]?.tasks)} */}
-                        {currentProfessionId?.stagesData[0]?.tasks?.map((rl) => (
+                        {console.log(reportData.tasks)}
+                        {console.log(
+                          currentProfessionId?.stagesData[
+                            currentProfessionId?.stagesData?.indexOf(reportData.stageId)
+                          ]?.tasks
+                        )}
+                        {console.log(
+                          currentProfessionId?.stagesData?.findIndex(
+                            (item) => item._id == reportData.stageId
+                          )
+                        )} */}
+                        {/* {console.log(reportData.stageId)} */}
+                        {/* {console.log(currentProfessionId?.stagesData)} */}
+                        {currentProfessionId?.stagesData[
+                          currentProfessionId?.stagesData?.findIndex(
+                            (item) => item._id == reportData.stageId
+                          )
+                        ]?.tasks?.map((rl) => (
                           <h6 style={{}}>
                             <Input
                               type="checkbox"
@@ -1606,12 +1663,13 @@ export default function RequestFormDB() {
                         type="select"
                         value={reportData.standInCritia}
                         onChange={handleChange}
-                        disabled={
-                          !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
-                          reportData.status != 25
-                        }
+                        // disabled={
+                        //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                        //   reportData.status != 25
+                        // }
+                        disabled={isDisabled("standInCritia")}
                       >
-                        <option defult value="">
+                        <option disabled defult value="">
                           בחר
                         </option>
                         <option defult value="true">
@@ -1646,9 +1704,12 @@ export default function RequestFormDB() {
                               value={rl}
                               checked={reportData.requiredTasks?.includes(rl) || false}
                               onChange={() => handleCheckboxChange(rl)}
+                              // disabled={
+                              //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                              //   reportData.status != 25
+                              // }
                               disabled={
-                                !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
-                                reportData.status != 25
+                                isDisabled("requiredTasks") || reportData.standInCritia != "true"
                               }
                             />
                             {rl}
@@ -1677,183 +1738,190 @@ export default function RequestFormDB() {
                         type="textarea"
                         value={reportData.note}
                         onChange={handleChange}
-                        disabled={
-                          !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
-                          reportData.status != 25
-                        }
+                        // disabled={
+                        //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                        //   reportData.status != 25
+                        // }
+                        disabled={isDisabled("note")}
                       />
                     </Col>
                   </Row>
                 </FormGroup>
                 {(reportData.status == 50 ||
                   reportData.status == 75 ||
+                  reportData.status == 85 ||
                   reportData.status == 100 ||
-                  reportData.status == 999) && (
-                  <>
-                    <MDBox
-                      sx={{
-                        justifyContent: "center",
-                        alignContent: "center",
-                        textAlign: "center",
-                      }}
-                      my={2}
-                    >
-                      <MDTypography
-                        alignItems="center"
-                        component="h1"
-                        color="mekatnar"
-                        fontWeight="medium"
-                      >
-                        ביצוע השלמה{" "}
-                      </MDTypography>
-                    </MDBox>
-                    <FormGroup>
-                      <Row
-                        style={{
-                          marginTop: "1rem",
-                          marginBottom: "1rem",
+                  reportData.status == 999) &&
+                  reportData.standInCritia == "true" && (
+                    <>
+                      <MDBox
+                        sx={{
+                          justifyContent: "center",
+                          alignContent: "center",
+                          textAlign: "center",
                         }}
+                        my={2}
                       >
-                        <Col
+                        <MDTypography
+                          alignItems="center"
+                          component="h1"
+                          color="mekatnar"
+                          fontWeight="medium"
+                        >
+                          ביצוע השלמה{" "}
+                        </MDTypography>
+                      </MDBox>
+                      <FormGroup>
+                        <Row
                           style={{
-                            justifyContent: "right",
-                            alignContent: "right",
-                            textAlign: "right",
+                            marginTop: "1rem",
+                            marginBottom: "1rem",
                           }}
                         >
-                          <h6 style={{}}>תאריך זימון</h6>
-                          <Input
-                            // placeholder={textPlaceHolderInputs[5]}
-                            name="appointmentDate"
-                            type="date"
-                            min={new Date().toISOString().split("T")[0]}
-                            value={
-                              reportData.appointmentDate != null
-                                ? reportData.appointmentDate?.split("T")[0]
-                                : reportData.appointmentDate
-                            }
-                            onChange={handleChange}
-                            disabled={
-                              !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
-                              reportData.status == 100 ||
-                              reportData.status == 888 ||
-                              reportData.status == 999
-                            }
-                          />
-                        </Col>
-                        <MDBox
-                          sx={{
-                            justifyContent: "center",
-                            alignContent: "center",
-                            textAlign: "center",
-                          }}
-                          my={2}
-                        >
-                          <h6 style={{ fontWeight: "bold" }}>השלמת מטלות נדרשות </h6>{" "}
-                        </MDBox>
-                        <Col
-                          style={{
-                            justifyContent: "right",
-                            alignContent: "right",
-                            textAlign: "right",
-                          }}
-                        >
-                          <h6 style={{}}>מבחן מעשי</h6>
-                          <Input
-                            // placeholder={textPlaceHolderInputs[5]}
-                            name="donePracticalTest"
-                            id="donePracticalTest"
-                            type="select"
-                            value={reportData.donePracticalTest}
-                            onChange={handleChange}
-                            disabled={!(user.admin == 0 || user.admin == 1)}
+                          <Col
+                            style={{
+                              justifyContent: "right",
+                              alignContent: "right",
+                              textAlign: "right",
+                            }}
                           >
-                            <option defult value="">
-                              בחר
-                            </option>
-                            <option defult value="done">
-                              ביצע
-                            </option>
-                            <option defult value="notDone">
-                              לא ביצע
-                            </option>
-                            <option defult value="irrelevant">
-                              לא רלוונטי
-                            </option>
-                          </Input>
-                        </Col>
-                        <Col
+                            <h6 style={{}}>תאריך זימון</h6>
+                            <Input
+                              // placeholder={textPlaceHolderInputs[5]}
+                              name="appointmentDate"
+                              type="date"
+                              min={new Date().toISOString().split("T")[0]}
+                              value={
+                                reportData.appointmentDate != null
+                                  ? reportData.appointmentDate?.split("T")[0]
+                                  : reportData.appointmentDate
+                              }
+                              onChange={handleChange}
+                              // disabled={
+                              //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                              //   reportData.status == 100 ||
+                              //   reportData.status == 888 ||
+                              //   reportData.status == 999
+                              // }
+                              disabled={isDisabled("appointmentDate")}
+                            />
+                          </Col>
+                          <MDBox
+                            sx={{
+                              justifyContent: "center",
+                              alignContent: "center",
+                              textAlign: "center",
+                            }}
+                            my={2}
+                          >
+                            <h6 style={{ fontWeight: "bold" }}>השלמת מטלות נדרשות </h6>{" "}
+                          </MDBox>
+                          <Col
+                            style={{
+                              justifyContent: "right",
+                              alignContent: "right",
+                              textAlign: "right",
+                            }}
+                          >
+                            <h6 style={{}}>מבחן מעשי</h6>
+                            <Input
+                              // placeholder={textPlaceHolderInputs[5]}
+                              name="donePracticalTest"
+                              id="donePracticalTest"
+                              type="select"
+                              value={reportData.donePracticalTest}
+                              onChange={handleChange}
+                              // disabled={!(user.admin == 0 || user.admin == 1)}
+                              disabled={isDisabled("donePracticalTest")}
+                            >
+                              <option disabled defult value="">
+                                בחר
+                              </option>
+                              <option defult value="done">
+                                ביצע
+                              </option>
+                              <option defult value="notDone">
+                                לא ביצע
+                              </option>
+                              <option defult value="irrelevant">
+                                לא רלוונטי
+                              </option>
+                            </Input>
+                          </Col>
+                          <Col
+                            style={{
+                              justifyContent: "right",
+                              alignContent: "right",
+                              textAlign: "right",
+                            }}
+                          >
+                            <h6 style={{}}>מבחן עיוני</h6>
+                            <Input
+                              // placeholder={textPlaceHolderInputs[5]}
+                              name="doneTheoreticTest"
+                              id="doneTheoreticTest"
+                              type="select"
+                              value={reportData.doneTheoreticTest}
+                              onChange={handleChange}
+                              disabled={isDisabled("doneTheoreticTest")}
+                              // disabled={!(user.admin == 0 || user.admin == 1)}
+                            >
+                              <option disabled defult value="">
+                                בחר
+                              </option>
+                              <option defult value="done">
+                                ביצע
+                              </option>
+                              <option defult value="notDone">
+                                לא ביצע
+                              </option>
+                              <option defult value="irrelevant">
+                                לא רלוונטי
+                              </option>
+                            </Input>
+                          </Col>
+                        </Row>
+                      </FormGroup>
+                      <FormGroup>
+                        <Row
                           style={{
-                            justifyContent: "right",
-                            alignContent: "right",
-                            textAlign: "right",
+                            marginTop: "1rem",
+                            marginBottom: "1rem",
                           }}
                         >
-                          <h6 style={{}}>מבחן עיוני</h6>
-                          <Input
-                            // placeholder={textPlaceHolderInputs[5]}
-                            name="doneTheoreticTest"
-                            id="doneTheoreticTest"
-                            type="select"
-                            value={reportData.doneTheoreticTest}
-                            onChange={handleChange}
-                            disabled={!(user.admin == 0 || user.admin == 1)}
+                          <Col
+                            style={{
+                              justifyContent: "center",
+                              alignContent: "center",
+                              textAlign: "center",
+                            }}
                           >
-                            <option defult value="">
-                              בחר
-                            </option>
-                            <option defult value="done">
-                              ביצע
-                            </option>
-                            <option defult value="notDone">
-                              לא ביצע
-                            </option>
-                            <option defult value="irrelevant">
-                              לא רלוונטי
-                            </option>
-                          </Input>
-                        </Col>
-                      </Row>
-                    </FormGroup>
-                    <FormGroup>
-                      <Row
-                        style={{
-                          marginTop: "1rem",
-                          marginBottom: "1rem",
-                        }}
-                      >
-                        <Col
-                          style={{
-                            justifyContent: "center",
-                            alignContent: "center",
-                            textAlign: "center",
-                          }}
-                        >
-                          <h6 style={{ fontWeight: "bold" }}>סטטוס הסמכה</h6>
-                          <Input
-                            // placeholder={textPlaceHolderInputs[5]}
-                            name="isQualified"
-                            id="isQualified"
-                            type="select"
-                            value={reportData.isQualified}
-                            onChange={handleChange}
-                            disabled={!(user.admin == 0 || user.admin == 1)}
-                          >
-                            <option defult value="">
-                              בחר
-                            </option>
-                            <option defult value="true">
-                              הוסמך{" "}
-                            </option>
-                            <option defult value="false">
-                              לא הוסמך{" "}
-                            </option>
-                          </Input>
-                        </Col>
-                      </Row>
-                    </FormGroup>
-                  </>
-                )}
+                            <h6 style={{ fontWeight: "bold" }}>סטטוס הסמכה</h6>
+                            <Input
+                              // placeholder={textPlaceHolderInputs[5]}
+                              name="isQualified"
+                              id="isQualified"
+                              type="select"
+                              value={reportData.isQualified}
+                              onChange={handleChange}
+                              // disabled={!(user.admin == 0 || user.admin == 1)}
+                              disabled={isDisabled("isQualified")}
+                            >
+                              <option disabled defult value="">
+                                בחר
+                              </option>
+                              <option defult value="true">
+                                הוסמך{" "}
+                              </option>
+                              <option defult value="false">
+                                לא הוסמך{" "}
+                              </option>
+                            </Input>
+                          </Col>
+                        </Row>
+                      </FormGroup>
+                    </>
+                  )}
                 <FormGroup>
                   <Row
                     style={{
