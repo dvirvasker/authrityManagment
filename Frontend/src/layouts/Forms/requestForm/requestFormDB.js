@@ -390,14 +390,12 @@ export default function RequestFormDB() {
   const CheckFormData = () => {
     let flag = true;
     const ErrorReason = [];
-    console.log(reportData)
+
     if (reportData.standInCritia == "") {
       flag = false;
       ErrorReason.push("אנא מלא את השדה עמידה בקריטריונים");
     }
-    console.log(reportData.status == 25)
-    console.log(reportData.standInCritia == "true")
-    console.log(reportData.requiredTasks.length == 0)
+
     if (
       reportData.status == 25 &&
       reportData.standInCritia == "true" &&
@@ -406,10 +404,7 @@ export default function RequestFormDB() {
       flag = false;
       ErrorReason.push(" אנא בחר מטלה אחת לפחות ");
     }
-    if(reportData.appointmentDate == "" || reportData.appointmentDate == null){
-      flag = false;
-      ErrorReason.push(" אנא מלא תאריך");
-    }
+
     // if (data.fullName == "") {
     //   flag = false;
     //   ErrorReason.push("אנא הכנס שם מלא");
@@ -491,43 +486,44 @@ export default function RequestFormDB() {
     }
   };
 
-  // const handleCheckboxChange = (itemId) => {
-  //   // console.log(itemId);
-  //   // console.log(data.tasks.indexOf(itemId));
-  //   // console.log(data.tasks.indexOf(itemId));
-  //   // console.log(data.tasks.indexOf(itemId) != -1);
-  //   const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !tempRequiredTasks[itemId] };
-  //   console.log(updatedCheckedItems);
-  //   console.log(reportData.requiredTasks);
-  //   settempRequiredTasks(updatedCheckedItems);
-  //   if (reportData.requiredTasks.indexOf(itemId) != -1) {
-  //     reportData.requiredTasks.splice(reportData.requiredTasks.indexOf(itemId), 1);
-  //   } else {
-  //     reportData.requiredTasks.push(itemId);
-  //   }
-  // };
-
   const handleCheckboxChange = (itemId) => {
-    // Check if the itemId exists in tempRequiredTasks
+    // console.log(itemId);
+    // console.log(data.tasks.indexOf(itemId));
+    // console.log(data.tasks.indexOf(itemId));
+    // console.log(data.tasks.indexOf(itemId) != -1);
     const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
-    
-    // Toggle the value of the checkbox item
     const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
-    
-    // Update the state with the updatedCheckedItems
+    // console.log(updatedCheckedItems);
+    // console.log(reportData.requiredTasks);
     settempRequiredTasks(updatedCheckedItems);
-  
-    // Check if the itemId is in the reportData.requiredTasks array
-    const index = reportData.requiredTasks.indexOf(itemId);
-    
-    if (index !== -1) {
-      // If the itemId is found, remove it from the array
-      reportData.requiredTasks.splice(index, 1);
+    if (reportData.requiredTasks.indexOf(itemId) != -1) {
+      reportData.requiredTasks.splice(reportData.requiredTasks.indexOf(itemId), 1);
     } else {
-      // If the itemId is not found, add it to the array
       reportData.requiredTasks.push(itemId);
     }
   };
+
+  // const handleCheckboxChange = (itemId) => {
+  //   // Check if the itemId exists in tempRequiredTasks
+  //   const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
+    
+  //   // Toggle the value of the checkbox item
+  //   const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
+    
+  //   // Update the state with the updatedCheckedItems
+  //   settempRequiredTasks(updatedCheckedItems);
+  
+  //   // Check if the itemId is in the reportData.requiredTasks array
+  //   const index = reportData.requiredTasks.indexOf(itemId);
+    
+  //   if (index !== -1) {
+  //     // If the itemId is found, remove it from the array
+  //     reportData.requiredTasks.splice(index, 1);
+  //   } else {
+  //     // If the itemId is not found, add it to the array
+  //     reportData.requiredTasks.push(itemId);
+  //   }
+  // };
 
 
   function getNewStatus() {
@@ -674,8 +670,6 @@ export default function RequestFormDB() {
 
       note: reportData.note,
     };
-    console.log(requestData);
-    if(requestData.appointmentDate != null){
     axios
       .put(`http://localhost:5000/authrityManagmentAPI/Request/update/${params.id}`, requestData)
       .then((response) => {
@@ -692,9 +686,8 @@ export default function RequestFormDB() {
 
           })
           .then(() => {
-            if (response.data.status == 50) {
-              axios
-                .post(`http://localhost:5000/authrityManagmentAPI/sendemail/appointmentDateMail`, {
+            if (response.data.status == 50 && response.data.appointmentDate != null) {
+              axios.post(`http://localhost:5000/authrityManagmentAPI/sendemail/appointmentDateMail`, {
                   mail: [
                     // `${response.data.personalnumber}@army.idf.il`,
                     // `${response.data.personalnumberCreator}@army.idf.il`,
@@ -702,7 +695,7 @@ export default function RequestFormDB() {
                   ],
                   requestID: response.data.requestID,
                   reportIDdb: params.id,
-                  chosenDate: requestData.appointmentDate
+                  chosenDate: response.data.appointmentDate
                     .split("T")[0]
                     .split("-")
                     .reverse()
@@ -737,7 +730,7 @@ export default function RequestFormDB() {
           NavigateToReferrer: false,
         });
       });
-    }
+    
   };
 
   const handleCloseSuccsecModal = () => {
