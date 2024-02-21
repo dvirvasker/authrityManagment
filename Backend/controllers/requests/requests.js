@@ -756,6 +756,7 @@ exports.create = (req, res) => {
 
   const appointmentDate = req.body.appointmentDate;
 
+  const doneSafetyTest = req.body.doneSafetyTest;
   const donePracticalTest = req.body.donePracticalTest;
   const doneTheoreticTest = req.body.doneTheoreticTest;
 
@@ -798,6 +799,7 @@ exports.create = (req, res) => {
 
     appointmentDate,
 
+    doneSafetyTest,
     donePracticalTest,
     doneTheoreticTest,
 
@@ -854,6 +856,7 @@ exports.update = (req, res) => {
 
     request.appointmentDate = req.body.appointmentDate;
 
+    request.doneSafetyTest = req.body.doneSafetyTest;
     request.donePracticalTest = req.body.donePracticalTest;
     request.doneTheoreticTest = req.body.doneTheoreticTest;
 

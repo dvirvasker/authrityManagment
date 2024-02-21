@@ -128,7 +128,7 @@ export default function RequestFormDB() {
     NavigateToReferrer: false,
   });
 
-  const [reportData, setReportData] = useState({});
+  const [reportData, setReportData] = useState({ requiredTasks: ["מבחן בטיחות"] });
   const [professionIdList, setProfessionIdList] = useState([]);
   const [currentProfessionId, setCurrentProfessionId] = useState({
     label: "",
@@ -152,9 +152,9 @@ export default function RequestFormDB() {
   const [recomendationfilesFromDB, setRecomendationFilesFromDB] = useState([]);
   const [extraFilesFromDB, setExtraFilesFromDB] = useState([]);
 
-  const [requiredTasksArray, setRequiredTasksArray] = useState(["מבחן מעשי", "מבחן עיוני"]);
+  const [requiredTasksArray, setRequiredTasksArray] = useState([ "מבחן בטיחות" ,"מבחן מעשי", "מבחן עיוני"]);
   const [temptasks, settemptasks] = useState({});
-  const [tempRequiredTasks, settempRequiredTasks] = useState({});
+  const [tempRequiredTasks, settempRequiredTasks] = useState({"מבחן בטיחות": true});
   const inputRef = React.useRef(null);
 
   const filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
@@ -231,7 +231,7 @@ export default function RequestFormDB() {
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/Request/find/${params.id}`)
       .then((response2) => {
-        setReportData(response2.data);
+        setReportData({...response2.data, requiredTasks:["מבחן בטיחות"]});
         console.log(response2.data.gdodId);
         professionIdTemp = response2.data.professionId;
         if (
@@ -370,6 +370,8 @@ export default function RequestFormDB() {
         ...reportData,
         [evt.target.name]: value,
         appointmentDate: null,
+        doneSafetyTest: "",
+        
         donePracticalTest: "",
         doneTheoreticTest: "",
         isQualified: "",
@@ -397,11 +399,12 @@ export default function RequestFormDB() {
     if (
       reportData.status == 25 &&
       reportData.standInCritia == "true" &&
-      reportData.requiredTasks.length === 0
+      reportData.requiredTasks.length == 0
     ) {
       flag = false;
-      ErrorReason.push("אנא בחר מטלה אחת לפחות");
+      ErrorReason.push(" אנא בחר מטלה אחת לפחות ");
     }
+
     // if (data.fullName == "") {
     //   flag = false;
     //   ErrorReason.push("אנא הכנס שם מלא");
@@ -488,9 +491,10 @@ export default function RequestFormDB() {
     // console.log(data.tasks.indexOf(itemId));
     // console.log(data.tasks.indexOf(itemId));
     // console.log(data.tasks.indexOf(itemId) != -1);
-    const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !tempRequiredTasks[itemId] };
-    console.log(updatedCheckedItems);
-    console.log(reportData.requiredTasks);
+    const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
+    const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
+    // console.log(updatedCheckedItems);
+    // console.log(reportData.requiredTasks);
     settempRequiredTasks(updatedCheckedItems);
     if (reportData.requiredTasks.indexOf(itemId) != -1) {
       reportData.requiredTasks.splice(reportData.requiredTasks.indexOf(itemId), 1);
@@ -498,6 +502,29 @@ export default function RequestFormDB() {
       reportData.requiredTasks.push(itemId);
     }
   };
+
+  // const handleCheckboxChange = (itemId) => {
+  //   // Check if the itemId exists in tempRequiredTasks
+  //   const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
+    
+  //   // Toggle the value of the checkbox item
+  //   const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
+    
+  //   // Update the state with the updatedCheckedItems
+  //   settempRequiredTasks(updatedCheckedItems);
+  
+  //   // Check if the itemId is in the reportData.requiredTasks array
+  //   const index = reportData.requiredTasks.indexOf(itemId);
+    
+  //   if (index !== -1) {
+  //     // If the itemId is found, remove it from the array
+  //     reportData.requiredTasks.splice(index, 1);
+  //   } else {
+  //     // If the itemId is not found, add it to the array
+  //     reportData.requiredTasks.push(itemId);
+  //   }
+  // };
+
 
   function getNewStatus() {
     /* //? status options:
@@ -526,6 +553,9 @@ export default function RequestFormDB() {
       if (
         // document.getElementById("selalm").options[document.getElementById("selalm").selectedIndex]
         //   .value == "true" &&
+        document.getElementById("doneSafetyTest").options[
+          document.getElementById("doneSafetyTest").selectedIndex
+        ].value == "done" ||
         document.getElementById("donePracticalTest").options[
           document.getElementById("donePracticalTest").selectedIndex
         ].value == "done" ||
@@ -631,6 +661,7 @@ export default function RequestFormDB() {
 
       appointmentDate: reportData.appointmentDate,
 
+      doneSafetyTest: reportData.doneSafetyTest,
       donePracticalTest: reportData.donePracticalTest,
       doneTheoreticTest: reportData.doneTheoreticTest,
 
@@ -639,7 +670,6 @@ export default function RequestFormDB() {
 
       note: reportData.note,
     };
-    console.log(requestData);
     axios
       .put(`http://localhost:5000/authrityManagmentAPI/Request/update/${params.id}`, requestData)
       .then((response) => {
@@ -653,11 +683,11 @@ export default function RequestFormDB() {
             type: getWorkStuts(response.data.status)[0],
             requestID: response.data.requestID,
             reportIDdb: params.id,
+
           })
           .then(() => {
             if (response.data.status == 50 && response.data.appointmentDate != null) {
-              axios
-                .post(`http://localhost:5000/authrityManagmentAPI/sendemail/appointmentDateMail`, {
+              axios.post(`http://localhost:5000/authrityManagmentAPI/sendemail/appointmentDateMail`, {
                   mail: [
                     // `${response.data.personalnumber}@army.idf.il`,
                     // `${response.data.personalnumberCreator}@army.idf.il`,
@@ -700,6 +730,7 @@ export default function RequestFormDB() {
           NavigateToReferrer: false,
         });
       });
+    
   };
 
   const handleCloseSuccsecModal = () => {
@@ -1281,6 +1312,7 @@ export default function RequestFormDB() {
                       </Col>
                     )}
                   </Row>
+                  
                 </FormGroup>
                 {reportData.tasks?.length !== 0 && (
                   <FormGroup>
@@ -1630,12 +1662,13 @@ export default function RequestFormDB() {
                               type="checkbox"
                               name="requiredTasks"
                               value={rl}
-                              checked={reportData.requiredTasks?.includes(rl) || false}
+                              // checked={reportData.requiredTasks?.includes(rl) || false}
                               onChange={() => handleCheckboxChange(rl)}
                               disabled={
                                 !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
                                 reportData.status != 25
                               }
+                              defaultChecked={rl==="מבחן בטיחות"}
                             />
                             {rl}
                           </h6>
@@ -1643,6 +1676,31 @@ export default function RequestFormDB() {
                       </Col>
                     </Row>
                   </Row>
+                  <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>תאריך זימון</h6>
+                          <Input
+                            // placeholder={textPlaceHolderInputs[5]}
+                            name="appointmentDate"
+                            type="date"
+                            min={new Date().toISOString().split("T")[0]}
+                            value={
+                              reportData.appointmentDate != null
+                                ? reportData.appointmentDate?.split("T")[0]
+                                : reportData.appointmentDate
+                            }
+                            onChange={handleChange}
+                            disabled={
+                              !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                              reportData.status != 25
+                            }
+                          />
+                        </Col>
                   <Row
                     style={{
                       marginTop: "1rem",
@@ -1690,7 +1748,7 @@ export default function RequestFormDB() {
                         color="mekatnar"
                         fontWeight="medium"
                       >
-                        ביצוע השלמה{" "}
+                        ניהול הסמכת מתמודד לקידום מקצועי 'חרבות ברזל'{" "}
                       </MDTypography>
                     </MDBox>
                     <FormGroup>
@@ -1700,33 +1758,7 @@ export default function RequestFormDB() {
                           marginBottom: "1rem",
                         }}
                       >
-                        <Col
-                          style={{
-                            justifyContent: "right",
-                            alignContent: "right",
-                            textAlign: "right",
-                          }}
-                        >
-                          <h6 style={{}}>תאריך זימון</h6>
-                          <Input
-                            // placeholder={textPlaceHolderInputs[5]}
-                            name="appointmentDate"
-                            type="date"
-                            min={new Date().toISOString().split("T")[0]}
-                            value={
-                              reportData.appointmentDate != null
-                                ? reportData.appointmentDate?.split("T")[0]
-                                : reportData.appointmentDate
-                            }
-                            onChange={handleChange}
-                            disabled={
-                              !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
-                              reportData.status == 100 ||
-                              reportData.status == 888 ||
-                              reportData.status == 999
-                            }
-                          />
-                        </Col>
+                        
                         <MDBox
                           sx={{
                             justifyContent: "center",
@@ -1737,6 +1769,37 @@ export default function RequestFormDB() {
                         >
                           <h6 style={{ fontWeight: "bold" }}>השלמת מטלות נדרשות </h6>{" "}
                         </MDBox>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>מבחן בטיחות</h6>
+                          <Input
+                            // placeholder={textPlaceHolderInputs[5]}
+                            name="doneSafetyTest"
+                            id="doneSafetyTest"
+                            type="select"
+                            value={reportData.doneSafetyTest}
+                            onChange={handleChange}
+                            disabled={!(user.admin == 0 || user.admin == 1)}
+                          >
+                            <option defult value="">
+                              בחר
+                            </option>
+                            <option defult value="done">
+                              ביצע
+                            </option>
+                            <option defult value="notDone">
+                              לא ביצע
+                            </option>
+                            <option defult value="irrelevant">
+                              לא רלוונטי
+                            </option>
+                          </Input>
+                        </Col>
                         <Col
                           style={{
                             justifyContent: "right",
