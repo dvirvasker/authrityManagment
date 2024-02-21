@@ -152,9 +152,13 @@ export default function RequestFormDB() {
   const [recomendationfilesFromDB, setRecomendationFilesFromDB] = useState([]);
   const [extraFilesFromDB, setExtraFilesFromDB] = useState([]);
 
-  const [requiredTasksArray, setRequiredTasksArray] = useState([ "מבחן בטיחות" ,"מבחן מעשי", "מבחן עיוני"]);
+  const [requiredTasksArray, setRequiredTasksArray] = useState([
+    "מבחן בטיחות",
+    "מבחן מעשי",
+    "מבחן עיוני",
+  ]);
   const [temptasks, settemptasks] = useState({});
-  const [tempRequiredTasks, settempRequiredTasks] = useState({"מבחן בטיחות": true});
+  const [tempRequiredTasks, settempRequiredTasks] = useState({ "מבחן בטיחות": true });
   const inputRef = React.useRef(null);
 
   const filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
@@ -231,14 +235,16 @@ export default function RequestFormDB() {
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/Request/find/${params.id}`)
       .then((response2) => {
-        setReportData({...response2.data, requiredTasks:["מבחן בטיחות"]});
-        console.log(response2.data.gdodId);
+        if (response2.data.status == 25) {
+          setReportData({ ...response2.data, requiredTasks: ["מבחן בטיחות"] });
+        } else {
+          setReportData({ ...response2.data });
+        }
         professionIdTemp = response2.data.professionId;
         if (
           Object.keys(bankData).length !== 0 &&
           (response2.data.gdodId != undefined || response2.data.gdodId != "")
         ) {
-          console.log(response2.data.gdodId);
           const gdod = bankData.Unit_bank.gdods[response2.data.gdodId];
           // console.log(gdod);
           // console.log(gdod);
@@ -371,7 +377,7 @@ export default function RequestFormDB() {
         [evt.target.name]: value,
         appointmentDate: null,
         doneSafetyTest: "",
-        
+
         donePracticalTest: "",
         doneTheoreticTest: "",
         isQualified: "",
@@ -487,14 +493,10 @@ export default function RequestFormDB() {
   };
 
   const handleCheckboxChange = (itemId) => {
-    // console.log(itemId);
-    // console.log(data.tasks.indexOf(itemId));
-    // console.log(data.tasks.indexOf(itemId));
-    // console.log(data.tasks.indexOf(itemId) != -1);
+
     const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
     const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
-    // console.log(updatedCheckedItems);
-    // console.log(reportData.requiredTasks);
+
     settempRequiredTasks(updatedCheckedItems);
     if (reportData.requiredTasks.indexOf(itemId) != -1) {
       reportData.requiredTasks.splice(reportData.requiredTasks.indexOf(itemId), 1);
@@ -502,20 +504,20 @@ export default function RequestFormDB() {
       reportData.requiredTasks.push(itemId);
     }
   };
-
+  //remade function but not sure if works on army so left the last one
   // const handleCheckboxChange = (itemId) => {
   //   // Check if the itemId exists in tempRequiredTasks
   //   const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
-    
+
   //   // Toggle the value of the checkbox item
   //   const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
-    
+
   //   // Update the state with the updatedCheckedItems
   //   settempRequiredTasks(updatedCheckedItems);
-  
+
   //   // Check if the itemId is in the reportData.requiredTasks array
   //   const index = reportData.requiredTasks.indexOf(itemId);
-    
+
   //   if (index !== -1) {
   //     // If the itemId is found, remove it from the array
   //     reportData.requiredTasks.splice(index, 1);
@@ -524,7 +526,6 @@ export default function RequestFormDB() {
   //     reportData.requiredTasks.push(itemId);
   //   }
   // };
-
 
   function getNewStatus() {
     /* //? status options:
@@ -683,11 +684,11 @@ export default function RequestFormDB() {
             type: getWorkStuts(response.data.status)[0],
             requestID: response.data.requestID,
             reportIDdb: params.id,
-
           })
           .then(() => {
             if (response.data.status == 50 && response.data.appointmentDate != null) {
-              axios.post(`http://localhost:5000/authrityManagmentAPI/sendemail/appointmentDateMail`, {
+              axios
+                .post(`http://localhost:5000/authrityManagmentAPI/sendemail/appointmentDateMail`, {
                   mail: [
                     // `${response.data.personalnumber}@army.idf.il`,
                     // `${response.data.personalnumberCreator}@army.idf.il`,
@@ -730,7 +731,6 @@ export default function RequestFormDB() {
           NavigateToReferrer: false,
         });
       });
-    
   };
 
   const handleCloseSuccsecModal = () => {
@@ -1312,7 +1312,6 @@ export default function RequestFormDB() {
                       </Col>
                     )}
                   </Row>
-                  
                 </FormGroup>
                 {reportData.tasks?.length !== 0 && (
                   <FormGroup>
@@ -1657,50 +1656,50 @@ export default function RequestFormDB() {
                         {/* TODO-add by array from aggregation */}
                         <h6 style={{}}>ביצוע מטלות</h6>
                         {requiredTasksArray?.map((rl) => (
-                          <h6 style={{}}>
-                            <Input
-                              type="checkbox"
-                              name="requiredTasks"
-                              value={rl}
-                              // checked={reportData.requiredTasks?.includes(rl) || false}
-                              onChange={() => handleCheckboxChange(rl)}
-                              disabled={
-                                !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
-                                reportData.status != 25
-                              }
-                              defaultChecked={rl==="מבחן בטיחות"}
-                            />
-                            {rl}
-                          </h6>
+                            <h6 style={{}}>
+                              <Input
+                                type="checkbox"
+                                name="requiredTasks"
+                                value={rl}
+                                checked={reportData.requiredTasks?.includes(rl) || false}
+                                onChange={() => handleCheckboxChange(rl)}
+                                disabled={
+                                  !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                                  reportData.status != 25
+                                }
+                                // defaultChecked={rl==="מבחן בטיחות"}
+                              />
+                              {rl}
+                            </h6>
                         ))}
                       </Col>
                     </Row>
                   </Row>
                   <Col
-                          style={{
-                            justifyContent: "right",
-                            alignContent: "right",
-                            textAlign: "right",
-                          }}
-                        >
-                          <h6 style={{}}>תאריך זימון</h6>
-                          <Input
-                            // placeholder={textPlaceHolderInputs[5]}
-                            name="appointmentDate"
-                            type="date"
-                            min={new Date().toISOString().split("T")[0]}
-                            value={
-                              reportData.appointmentDate != null
-                                ? reportData.appointmentDate?.split("T")[0]
-                                : reportData.appointmentDate
-                            }
-                            onChange={handleChange}
-                            disabled={
-                              !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
-                              reportData.status != 25
-                            }
-                          />
-                        </Col>
+                    style={{
+                      justifyContent: "right",
+                      alignContent: "right",
+                      textAlign: "right",
+                    }}
+                  >
+                    <h6 style={{}}>תאריך זימון</h6>
+                    <Input
+                      // placeholder={textPlaceHolderInputs[5]}
+                      name="appointmentDate"
+                      type="date"
+                      min={new Date().toISOString().split("T")[0]}
+                      value={
+                        reportData.appointmentDate != null
+                          ? reportData.appointmentDate?.split("T")[0]
+                          : reportData.appointmentDate
+                      }
+                      onChange={handleChange}
+                      disabled={
+                        !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                        reportData.status != 25
+                      }
+                    />
+                  </Col>
                   <Row
                     style={{
                       marginTop: "1rem",
@@ -1758,7 +1757,6 @@ export default function RequestFormDB() {
                           marginBottom: "1rem",
                         }}
                       >
-                        
                         <MDBox
                           sx={{
                             justifyContent: "center",
