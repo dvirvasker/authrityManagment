@@ -548,11 +548,11 @@ export default function data(
               accessor: "stageId",
               align: "center",
             },
-            // {
-            //   Header: "סטטוס הבקשה",
-            //   accessor: "status",
-            //   align: "center",
-            // },
+            {
+              Header: "סטטוס הבקשה",
+              accessor: "status",
+              align: "center",
+            },
             {
               Header: "תאריך זימון",
               accessor: "appointmentDate",

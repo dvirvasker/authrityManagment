@@ -590,20 +590,20 @@ export default function RequestForm() {
     }
     const c = data.personalnumber.charAt(0);
 
-    if (data.personalnumber == "" || data.personalnumber.length < 7) {
+    if (data.personalnumberCreator == "" || data.personalnumberCreator.length < 7) {
       flag = false;
-      ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
+      ErrorReason.push("1234567 - אנא הזן מספר אישי תקין כדוגמה");
     }
 
     if (data.fullNameCreator == "") {
       flag = false;
       ErrorReason.push("אנא הכנס שם מלא מתמודד לקידום מקצועי");
     }
-    const c3 = data.personalnumberCreator.charAt(0);
+    const c3 = data.personalnumber.charAt(0);
 
     if (
-      data.personalnumberCreator == "" ||
-      data.personalnumberCreator.length < 8 ||
+      data.personalnumber == "" ||
+      data.personalnumber.length < 8 ||
       !(
         c3.toLowerCase() === "s" ||
         c3.toLowerCase() === "c" ||
@@ -680,16 +680,17 @@ export default function RequestForm() {
       flag = false;
       ErrorReason.push("אנא סמן את הצהרת מתמודד לקידום המקצועי ");
     }
+    const c5 = data.signaturePersonalnumber.charAt(0);
 
     if (
       recommandationFile.length == 0 &&
       (data.signaturePersonalnumber == "" ||
         data.signaturePersonalnumber.length < 8 ||
         !(
-          c.toLowerCase() === "s" ||
-          c.toLowerCase() === "c" ||
-          c.toLowerCase() === "o" ||
-          c.toLowerCase() === "m"
+          c5.toLowerCase() === "s" ||
+          c5.toLowerCase() === "c" ||
+          c5.toLowerCase() === "o" ||
+          c5.toLowerCase() === "m"
         ))
     ) {
       flag = false;

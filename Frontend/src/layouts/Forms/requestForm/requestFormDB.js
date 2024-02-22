@@ -1710,6 +1710,34 @@ export default function RequestFormDB() {
                         </option>
                       </Input>
                     </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>תאריך זימון</h6>
+                      <Input
+                        // placeholder={textPlaceHolderInputs[5]}
+                        name="appointmentDate"
+                        type="date"
+                        min={new Date().toISOString().split("T")[0]}
+                        value={
+                          reportData.appointmentDate != null
+                            ? reportData.appointmentDate?.split("T")[0]
+                            : reportData.appointmentDate
+                        }
+                        onChange={handleChange}
+                        // disabled={
+                        //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
+                        //   reportData.status == 100 ||
+                        //   reportData.status == 888 ||
+                        //   reportData.status == 999
+                        // }
+                        disabled={isDisabled("appointmentDate")}
+                      />
+                    </Col>
                     <Row
                       style={{
                         marginTop: "1rem",
@@ -1849,34 +1877,6 @@ export default function RequestFormDB() {
                                 לא רלוונטי
                               </option>
                             </Input>
-                          </Col>
-                          <Col
-                            style={{
-                              justifyContent: "right",
-                              alignContent: "right",
-                              textAlign: "right",
-                            }}
-                          >
-                            <h6 style={{}}>תאריך זימון</h6>
-                            <Input
-                              // placeholder={textPlaceHolderInputs[5]}
-                              name="appointmentDate"
-                              type="date"
-                              min={new Date().toISOString().split("T")[0]}
-                              value={
-                                reportData.appointmentDate != null
-                                  ? reportData.appointmentDate?.split("T")[0]
-                                  : reportData.appointmentDate
-                              }
-                              onChange={handleChange}
-                              // disabled={
-                              //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
-                              //   reportData.status == 100 ||
-                              //   reportData.status == 888 ||
-                              //   reportData.status == 999
-                              // }
-                              disabled={isDisabled("appointmentDate")}
-                            />
                           </Col>
                           <MDBox
                             sx={{
