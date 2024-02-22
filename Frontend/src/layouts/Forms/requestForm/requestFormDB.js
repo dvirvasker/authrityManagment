@@ -404,12 +404,30 @@ export default function RequestFormDB() {
     }
 
     if (
-      reportData.status == 25 &&
+      // reportData.status == 25 &&
       reportData.standInCritia == "true" &&
       reportData.requiredTasks.length == 0
     ) {
       flag = false;
       ErrorReason.push(" אנא בחר מטלה אחת לפחות ");
+    }
+
+    if (reportData.isQualified == "true") {
+      let flagTemp = true;
+      for (let index = 0; index < reportData.requiredTasks.length; index++) {
+        const element = reportData.requiredTasks[index];
+        if (element == "מבחן בטיחות") {
+          if (reportData.doneSafetyTest != "done") flagTemp = false;
+        } else if (element == "מבחן מעשי") {
+          if (reportData.donePracticalTest != "done") flagTemp = false;
+        } else if (element == "מבחן עיוני") {
+          if (reportData.doneTheoreticTest != "done") flagTemp = false;
+        }
+      }
+      if (!flagTemp) {
+        flag = false;
+        ErrorReason.push("לא ניתן למלא את שדה סטטוס ההסמכה במידה ולא בוצעו הבחינות שנדרשו");
+      }
     }
 
     // if (data.fullName == "") {
@@ -1878,16 +1896,6 @@ export default function RequestFormDB() {
                               </option>
                             </Input>
                           </Col>
-                          <MDBox
-                            sx={{
-                              justifyContent: "center",
-                              alignContent: "center",
-                              textAlign: "center",
-                            }}
-                            my={2}
-                          >
-                            <h6 style={{ fontWeight: "bold" }}>השלמת מטלות נדרשות </h6>{" "}
-                          </MDBox>
                           <Col
                             style={{
                               justifyContent: "right",

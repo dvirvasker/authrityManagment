@@ -588,31 +588,30 @@ export default function RequestForm() {
       flag = false;
       ErrorReason.push("אנא הכנס דרגה");
     }
-    const c = data.personalnumber.charAt(0);
+    const c = data.personalnumberCreator.charAt(0);
 
-    if (data.personalnumberCreator == "" || data.personalnumberCreator.length < 7) {
+    if (
+      data.personalnumberCreator == "" ||
+      data.personalnumberCreator.length < 8 ||
+      !(
+        c.toLowerCase() === "s" ||
+        c.toLowerCase() === "c" ||
+        c.toLowerCase() === "o" ||
+        c.toLowerCase() === "m"
+      )
+    ) {
       flag = false;
-      ErrorReason.push("1234567 - אנא הזן מספר אישי תקין כדוגמה");
+      ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
     }
 
     if (data.fullNameCreator == "") {
       flag = false;
       ErrorReason.push("אנא הכנס שם מלא מתמודד לקידום מקצועי");
     }
-    const c3 = data.personalnumber.charAt(0);
 
-    if (
-      data.personalnumber == "" ||
-      data.personalnumber.length < 8 ||
-      !(
-        c3.toLowerCase() === "s" ||
-        c3.toLowerCase() === "c" ||
-        c3.toLowerCase() === "o" ||
-        c3.toLowerCase() === "m"
-      )
-    ) {
+    if (data.personalnumber == "" || data.personalnumber.length != 7) {
       flag = false;
-      ErrorReason.push("אנא הכנס מספר אישי תקין עבור מתמודד לקידום מקצועי כדוגמה - s1234567");
+      ErrorReason.push("אנא הכנס מספר אישי תקין עבור מתמודד לקידום מקצועי כדוגמה - 1234567");
     }
 
     if (data.medicalProfile == "" || data.medicalProfile == 0) {

@@ -139,7 +139,7 @@ function Dashboard() {
   // מכניס את כל היחידות מהבנק
   useMemo(async () => {
     axios
-      .get(`http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData`)
+      .post(`http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData`)
       .then(async (response) => {
         if (response.data.length > 0) {
           if (Object.keys(bankData).length !== 0) {

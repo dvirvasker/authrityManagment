@@ -26,8 +26,8 @@ router.delete("/remove/:id", remove);
 
 router.post("/getDashboardData", getDashboardData);
 router.post("/getDashboardDataGraph", getDashboardDataGraph);
-router.get("/getAllRequestID", getAllRequestID);
-router.get("/getRequestFullData", getRequestFullData);
+router.post("/getAllRequestID", getAllRequestID);
+router.post("/getRequestFullData", getRequestFullData);
 
 router.post(
   "/getRequestFullDataByStatusByFrame/:frame",
@@ -35,7 +35,7 @@ router.post(
 );
 router.post("/getRequestFullDataByStatus", getRequestFullDataByStatus);
 
-router.get("/getRequestFullDataByFrame/:id", getRequestFullDataByFrame);
+router.post("/getRequestFullDataByFrame/:id", getRequestFullDataByFrame);
 router.get("/getRequestFullDataID/:id", getRequestFullDataID);
 router.get("/find", find);
 router.get("/find/:id", findById);

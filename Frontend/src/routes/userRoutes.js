@@ -73,7 +73,7 @@ const routes = [
     key: "RequestTable",
     icon: <Icon fontSize="small">topic</Icon>,
     route: "/RequestTable",
-    component: <RequestTable requestType="all" titleTable="RequestTable" />,
+    component: <RequestTable requestType={[]} titleTable="RequestTable" />,
   },
   // {
   //   type: "collapse",
