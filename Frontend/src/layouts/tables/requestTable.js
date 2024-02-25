@@ -481,9 +481,9 @@ const requestTable = (props) => {
         }
       } else if (props.titleTable === "RequestTableDateAppointmnet") {
         if (user.admin == "1") {
-          name = `הוראת זימון - מסגרת ${userFrame?.name}`;
+          name = `מסך תפעול בה'ד 20 - מסגרת ${userFrame?.name}`;
         } else {
-          name = "הוראת זימון";
+          name = 'מסך תפעול בה"ד 20';
         }
       }
     } else {

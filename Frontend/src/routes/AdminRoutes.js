@@ -103,11 +103,11 @@ const AdminRoutes = [
   },
   {
     type: "collapse",
-    name: "הוראת זימון",
+    name: 'מסך תפעול בה"ד 20',
     key: "RequestTableDateAppointmnet",
     icon: <Icon fontSize="small">edit_calendar</Icon>,
     route: "/RequestTableDateAppointmnet",
-    component: <RequestTable requestType={["50"]} titleTable="RequestTableDateAppointmnet" />,
+    component: <RequestTable requestType={["25", "50"]} titleTable="RequestTableDateAppointmnet" />,
   },
   {
     type: "collapse",
