@@ -1823,8 +1823,7 @@ export default function RequestFormDB() {
                     </Col>
                   </Row>
                 </FormGroup>
-                {(reportData.status == 50 ||
-                  reportData.status == 75 ||
+                {(reportData.status == 75 ||
                   reportData.status == 85 ||
                   reportData.status == 100 ||
                   reportData.status == 999) &&
