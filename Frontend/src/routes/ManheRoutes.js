@@ -73,7 +73,7 @@ const ManheRoutes = [
     key: "RequestTableDateAppointmnet",
     icon: <Icon fontSize="small">edit_calendar</Icon>,
     route: "/RequestTableDateAppointmnet",
-    component: <RequestTable requestType={["50", "75"]} titleTable="RequestTableDateAppointmnet" />,
+    component: <RequestTable requestType={["50"]} titleTable="RequestTableDateAppointmnet" />,
   },
   {
     type: "collapse",
@@ -81,7 +81,9 @@ const ManheRoutes = [
     key: "RequestTableSummary",
     icon: <Icon fontSize="small">description</Icon>,
     route: "/RequestTableSummary",
-    component: <RequestTable requestType={["85", "100", "999"]} titleTable="RequestTableSummary" />,
+    component: (
+      <RequestTable requestType={["75", "85", "100", "999"]} titleTable="RequestTableSummary" />
+    ),
   },
   {
     type: "divider",
