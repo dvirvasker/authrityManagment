@@ -36,7 +36,7 @@ router.post(
 router.post("/getRequestFullDataByStatus", getRequestFullDataByStatus);
 
 router.post("/getRequestFullDataByFrame/:id", getRequestFullDataByFrame);
-router.get("/getRequestFullDataID/:id", getRequestFullDataID);
+router.post("/getRequestFullDataID/:id", getRequestFullDataID);
 router.get("/find", find);
 router.get("/find/:id", findById);
 
