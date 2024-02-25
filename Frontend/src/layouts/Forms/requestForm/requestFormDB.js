@@ -375,7 +375,7 @@ export default function RequestFormDB() {
       setReportData({
         ...reportData,
         [evt.target.name]: value,
-        requiredTasks: [],
+        requiredTasks: value == "true" ? ["מבחן בטיחות"] : [],
         appointmentDate: null,
         doneSafetyTest: "",
 
