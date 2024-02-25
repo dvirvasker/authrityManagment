@@ -86,7 +86,7 @@ const user3Routes = [
   },
   {
     type: "collapse",
-    name: "סיכום הסמכות",
+    name: "מסך ניהול הסמכות",
     key: "RequestTableSummary",
     icon: <Icon fontSize="small">description</Icon>,
     route: "/RequestTableSummary",
