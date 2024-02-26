@@ -475,15 +475,15 @@ const requestTable = (props) => {
         }
       } else if (props.titleTable === "RequestTableSummary") {
         if (user.admin == "1") {
-          name = `סיכום הסמכות - מסגרת ${userFrame?.name}`;
+          name = `מסך ניהול הסמכות - מסגרת ${userFrame?.name}`;
         } else {
-          name = "סיכום הסמכות";
+          name = "מסך ניהול הסמכות";
         }
       } else if (props.titleTable === "RequestTableDateAppointmnet") {
         if (user.admin == "1") {
-          name = `הוראת זימון - מסגרת ${userFrame?.name}`;
+          name = `מסך תפעול בה'ד 20 - מסגרת ${userFrame?.name}`;
         } else {
-          name = "הוראת זימון";
+          name = 'מסך תפעול בה"ד 20';
         }
       }
     } else {

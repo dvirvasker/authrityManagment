@@ -1372,7 +1372,8 @@ export default function RequestFormDB() {
                     )}
                   </Row>
                 </FormGroup>
-                {reportData.tasks?.length !== 0 && (
+                
+                {reportData.tasks?.length !== 0 && reportData.status == 25 &&  (
                   <FormGroup>
                     <Row
                       style={{
@@ -1426,6 +1427,8 @@ export default function RequestFormDB() {
                     </Row>
                   </FormGroup>
                 )}
+                {reportData.status == 25 && (
+                <>
                 <FormGroup>
                   <h6 style={{ fontWeight: "bold" }}>הצהרת מתמודד לקידום המקצועי</h6>
                   <Col
@@ -1672,6 +1675,8 @@ export default function RequestFormDB() {
                     </Col>
                   </Row>
                 </FormGroup>
+                </>
+                )}
                 <MDBox
                   sx={{
                     justifyContent: "center",
