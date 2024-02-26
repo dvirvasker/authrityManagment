@@ -281,6 +281,8 @@ function Dashboard() {
   };
   let numOfAllCreatedRequestToday = 0;
   let numOfAllOpenRequest = 0;
+  let numOf25Precents = 0;
+  let numOf50Precents = 0;
   const statusDataArr = [0, 0, 0, 0, 0, 0];
   const topProfessionsArr = {};
   const stages = {};
@@ -294,6 +296,16 @@ function Dashboard() {
       requestElement.status === "75"
     ) {
       numOfAllOpenRequest += 1;
+    }
+    if (
+      requestElement.status === "25"
+    ) {
+      numOf25Precents+=1;
+    }
+    if (
+      requestElement.status === "50"
+    ) {
+      numOf50Precents+=1;
     }
     const index = statusesNumber[requestElement.status];
     statusDataArr[index] += 1;
@@ -714,7 +726,17 @@ function Dashboard() {
         </Grid>
         {/* </Grid>
         </Grid> */}
-
+        <Grid   sx={{mt:0.5}}container
+        spacing={3}
+  justifyContent="space-around"
+>
+        <Grid item xs={4}>
+          <DefaultInfoCard icon="source" title="בקשות ממתינות להתייחסות" value={numOf25Precents} />
+        </Grid>
+        <Grid item xs={4}>
+          <DefaultInfoCard icon="source" title="בקשות ממתינות להוראת זימון" value={numOf50Precents} />
+        </Grid>
+        </Grid>
         <Grid item xs={6}>
           <VerticalBarChartLabel
             icon={{ color: "mekatnar", component: "assignment" }}
