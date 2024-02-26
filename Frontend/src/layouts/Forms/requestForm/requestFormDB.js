@@ -426,7 +426,7 @@ export default function RequestFormDB() {
       }
       if (!flagTemp) {
         flag = false;
-        ErrorReason.push("לא ניתן למלא את שדה סטטוס ההסמכה במידה ולא בוצעו הבחינות שנדרשו");
+        ErrorReason.push("לא ניתן להזין הסמכה - המתמודד לא ביצע מטלות נדרשות");
       }
     }
 

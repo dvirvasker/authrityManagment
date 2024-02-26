@@ -10,12 +10,12 @@ const {
   usersbyrole,
   getusersandsortbylevel,
   getinspectors,
-  getEmilListSourceHoli,
+  // getEmilListSourceHoli,
 } = require("../../controllers/authentication/user");
 
 router.post("/getuserbyid", getuserbyid);
 router.post("/getinspectors", getinspectors);
-router.post("/user/getEmilListSourceHoli", getEmilListSourceHoli);
+// router.post("/user/getEmilListSourceHoli", getEmilListSourceHoli);
 
 router.post("/getuserbypersonalnumber", getuserbypersonalnumber);
 
