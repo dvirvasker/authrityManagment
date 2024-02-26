@@ -85,6 +85,7 @@ const requestTable = (props) => {
   const [chosenGdod, setChosenGdod] = useState("בחר");
 
   const [userFrame, setUserFrame] = useState({ name: "" });
+  const [userPikod, setUserPikod] = useState({ name: "" });
   const [data, setData] = useState({
     // commanderNotes: "",
     statuses: [],
@@ -177,6 +178,16 @@ const requestTable = (props) => {
         .catch((error) => {
           console.log(error);
         });
+    } else if (user.admin == "5") {
+      axios
+        .get(`http://localhost:5000/authrityManagmentAPI/Pikod/find/${user.pikod}`)
+        .then((response) => {
+          setUserPikod(response.data);
+          setChosenPikod(response.data._id);
+        })
+        .catch((error) => {
+          console.log(error);
+        });
     }
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
@@ -213,6 +224,7 @@ const requestTable = (props) => {
   }, []);
 
   //   const { columns, rows } = authorsTableData();
+  
   const {
     columns: pColumns,
     rows: pRows,
@@ -468,6 +480,8 @@ const requestTable = (props) => {
       if (props.titleTable === "RequestTable") {
         if (user.admin == "1") {
           name = `בקשות המערכת - מסגרת ${userFrame?.name}`;
+        } else if (user.admin == "5") {
+          name = `בקשות המערכת -  ${userPikod?.name}`
         } else if (user.admin == "4") {
           name = "בקשות המערכת שלי";
         } else {
@@ -502,7 +516,7 @@ const requestTable = (props) => {
   const filteredHativas = hativas.filter((hativa) => hativa.ogdaId === chosenOgda);
   const filteredGdods = gdods.filter((gdod) => gdod.hativaId === chosenHativa);
   const tableTittle = getTableName();
-
+  
   const table = () => (
     <MDBox pt={6} pb={3}>
       <Grid container spacing={6}>
@@ -588,7 +602,7 @@ const requestTable = (props) => {
                         // console.log(evt.target.value);
                         setChosenPikod(evt.target.value);
                       }}
-                      disabled={chosenOgda !== "בחר"}
+                      disabled={user.admin=="5"||chosenOgda !== "בחר"}
                     >
                       <option value="בחר">בחר</option>
                       {pikods.map((pikod) => (

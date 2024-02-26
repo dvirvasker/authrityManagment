@@ -911,7 +911,7 @@ export default function RequestFormDB() {
     </MDBox>
   );
 
-  const isDisabled = (inputName) => {
+  const isDisabled = (inputName, status) => {
     /*
     ! ---------edit all----------
     ? 0 – קה"ד
@@ -938,6 +938,17 @@ export default function RequestFormDB() {
       } else {
         flag = true;
       }
+    }else if (user.admin == 5) {
+        if (
+          (inputName === "standInCritia" ||
+          inputName === "requiredTasks" ||
+          inputName === "note") &&
+          status == 25
+        ) {
+          flag = false;
+        } else {
+          flag = true;
+        }
     } else if (user.admin == 3 || user.admin == 4) {
       flag = true;
     }
@@ -1720,7 +1731,7 @@ export default function RequestFormDB() {
                         //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
                         //   reportData.status != 25
                         // }
-                        disabled={isDisabled("standInCritia")}
+                        disabled={isDisabled("standInCritia", reportData.status)}
                       >
                         <option disabled defult value="">
                           בחר
@@ -1758,7 +1769,7 @@ export default function RequestFormDB() {
                         //   reportData.status == 888 ||
                         //   reportData.status == 999
                         // }
-                        disabled={isDisabled("appointmentDate")}
+                        disabled={isDisabled("appointmentDate", reportData.status)}
                       />
                     </Col>
                     <Row
@@ -1790,7 +1801,7 @@ export default function RequestFormDB() {
                               //   reportData.status != 25
                               // }
                               disabled={
-                                isDisabled("requiredTasks") || reportData.standInCritia != "true"
+                                isDisabled("requiredTasks", reportData.status) || reportData.standInCritia != "true"
                               }
                             />
                             {rl}
@@ -1823,7 +1834,7 @@ export default function RequestFormDB() {
                         //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
                         //   reportData.status != 25
                         // }
-                        disabled={isDisabled("note")}
+                        disabled={isDisabled("note", reportData.status)}
                       />
                     </Col>
                   </Row>
@@ -1916,7 +1927,7 @@ export default function RequestFormDB() {
                               value={reportData.donePracticalTest}
                               onChange={handleChange}
                               // disabled={!(user.admin == 0 || user.admin == 1)}
-                              disabled={isDisabled("donePracticalTest")}
+                              disabled={isDisabled("donePracticalTest", reportData.status)}
                             >
                               <option disabled defult value="">
                                 בחר
@@ -1947,7 +1958,7 @@ export default function RequestFormDB() {
                               type="select"
                               value={reportData.doneTheoreticTest}
                               onChange={handleChange}
-                              disabled={isDisabled("doneTheoreticTest")}
+                              disabled={isDisabled("doneTheoreticTest", reportData.status)}
                               // disabled={!(user.admin == 0 || user.admin == 1)}
                             >
                               <option disabled defult value="">
@@ -1989,7 +2000,7 @@ export default function RequestFormDB() {
                               value={reportData.isQualified}
                               onChange={handleChange}
                               // disabled={!(user.admin == 0 || user.admin == 1)}
-                              disabled={isDisabled("isQualified")}
+                              disabled={isDisabled("isQualified", reportData.status)}
                             >
                               <option disabled defult value="">
                                 בחר

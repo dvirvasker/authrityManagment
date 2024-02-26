@@ -245,6 +245,87 @@ exports.getRequestFullDataByFrame = (req, res) => {
     })
     .catch((err) => res.status(400).json("Error: " + err));
 };
+const { getUnitTree } = require("../../on_run_req/getUnitTree");
+let Unit_bank = {};
+
+
+exports.getRequestFullDataByPikod = async(req, res) => {
+  const pikodId = req.params.id;
+  Unit_bank = await getUnitTree();
+  let gdods = Unit_bank.Top[pikodId];
+  const piple = [
+    {
+      $match: {
+        gdodId: {
+          $in: gdods // Checks if the gdodId of the request is present in the object
+        },
+      }
+    },
+    {
+      $addFields: {
+        stageId_id: {
+          $cond: {
+            if: {
+              $eq: ["$stageId", ""],
+            },
+            then: "",
+            else: {
+              $toObjectId: "$stageId",
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "stages",
+        localField: "stageId_id",
+        foreignField: "_id",
+        as: "stageId_n",
+      },
+    },
+    {
+      $addFields: {
+        professionId_id: {
+          $cond: {
+            if: {
+              $eq: ["$professionId", ""],
+            },
+            then: "",
+            else: {
+              $toObjectId: "$professionId",
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "professions",
+        localField: "professionId_id",
+        foreignField: "_id",
+        as: "professionId_n",
+      },
+    },
+    {
+      $sort: { createdAt: -1 },
+    },
+  ];
+  Request.aggregate(piple)
+    .then((cf) => {
+      // // // console.log(chart);
+      // const final = chart.map((val) =>
+      // 	val.items.map((item) => {
+      // 		// // console.log(item);
+      // 		return item;
+      // 	})
+      // ); //? disconcerting the item we grouped so we only get it as an a pure array
+      // // console.log(final);
+      // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
+      res.json(cf); //? removing all unnecessary arrays from the original array
+    })
+    .catch((err) => res.status(400).json("Error: " + err));
+};
 
 exports.getRequestFullDataByStatusByFrame = (req, res) => {
   const array = req.body.status;

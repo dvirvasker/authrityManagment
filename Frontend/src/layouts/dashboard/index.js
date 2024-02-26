@@ -67,6 +67,7 @@ function Dashboard() {
     dateArray: [],
     reports: [],
   });
+  const [userPikod, setUserPikod] = useState({ name: "" });
 
   const [top7ClassReport, setTop7ClassReport] = useState([]);
 
@@ -138,6 +139,18 @@ function Dashboard() {
     return 0;
     // both are equal
   };
+  useEffect(() => {
+    if (user.admin === "5") {
+      axios
+        .get(`http://localhost:5000/authrityManagmentAPI/Pikod/find/${user.pikod}`)
+        .then((response) => {
+          setUserPikod(response.data);
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    }
+  }, []);
 
   useMemo(async () => {
     console.log(user.personalnumber);
@@ -333,6 +346,8 @@ function Dashboard() {
       title = `עבור מסגרות טנא`;
     } else if (user.admin === "3") {
       title = `עבור יחידה ${getname(user.source_holi, holis)}`;
+    } else if (user.admin === "5") {
+      title = `עבור  ${userPikod.name}`;
     }
     return title;
   };

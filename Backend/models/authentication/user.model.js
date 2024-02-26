@@ -16,10 +16,14 @@ const UserSchema = new mongoose.Schema(
     ? 2 – מנחה הכשרות חילי
     ? 3 – רמ"ד פיתוח המקצועיות
     ? 4 – נציג יחידה
+    ? 5 – משתמש פיקוד
      */
 
     approved: { type: Boolean, default: false },
+    // not null if admin is 2
     frame: { type: String, default: null },
+    // not null if admin is 5
+    pikod: { type: String, default: null },
   },
   { timestamps: true }
 );
