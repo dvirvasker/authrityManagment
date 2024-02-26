@@ -119,10 +119,10 @@ async function getBanks() {
     getUnit_bank(),
   ]);
 }
-// getBanks().then(() => {
-//   console.log(Magadal_bank);
-//   console.log(Unit_bank);
-// });
+getBanks().then(() => {
+  console.log(Magadal_bank);
+  console.log(Unit_bank);
+});
 
 app.get("/authrityManagmentAPI/get_banks", async (req, res) => {
   res.json({ data: { Unit_bank, Magadal_bank } });
