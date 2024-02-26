@@ -297,15 +297,11 @@ function Dashboard() {
     ) {
       numOfAllOpenRequest += 1;
     }
-    if (
-      requestElement.status === "25"
-    ) {
-      numOf25Precents+=1;
+    if (requestElement.status === "25") {
+      numOf25Precents += 1;
     }
-    if (
-      requestElement.status === "50"
-    ) {
-      numOf50Precents+=1;
+    if (requestElement.status === "50") {
+      numOf50Precents += 1;
     }
     const index = statusesNumber[requestElement.status];
     statusDataArr[index] += 1;
@@ -706,7 +702,7 @@ function Dashboard() {
       <Grid container spacing={3}>
         {/* <Grid item xs={6}>
           <Grid container spacing={1}> */}
-        <Grid item xs={4}>
+        <Grid item xs={12/5}>
           <DefaultInfoCard
             icon="folder_open"
             title={`סה"כ בקשות`}
@@ -714,29 +710,34 @@ function Dashboard() {
             value={requestsData.length}
           />
         </Grid>
-        <Grid item xs={4}>
+        <Grid item xs={12/5}>
           <DefaultInfoCard
             icon="today"
             title="בקשות שנפתחו היום"
             value={numOfAllCreatedRequestToday}
           />
         </Grid>
-        <Grid item xs={4}>
+        <Grid item xs={12/5}>
           <DefaultInfoCard icon="source" title="בקשות פתוחות" value={numOfAllOpenRequest} />
         </Grid>
         {/* </Grid>
         </Grid> */}
-        <Grid   sx={{mt:0.5}}container
-        spacing={3}
-  justifyContent="space-around"
->
-        <Grid item xs={4}>
-          <DefaultInfoCard icon="source" title="בקשות ממתינות להתייחסות" value={numOf25Precents} />
-        </Grid>
-        <Grid item xs={4}>
-          <DefaultInfoCard icon="source" title="בקשות ממתינות להוראת זימון" value={numOf50Precents} />
-        </Grid>
-        </Grid>
+        {/* <Grid sx={{ mt: 0.5 }} container spacing={3} justifyContent="space-between"> */}
+          <Grid item xs={12/5}>
+            <DefaultInfoCard
+              icon="source"
+              title="בקשות ממתינות להתייחסות"
+              value={numOf25Precents}
+            />
+          </Grid>
+          <Grid item xs={12/5}>
+            <DefaultInfoCard
+              icon="source"
+              title="בקשות ממתינות להוראת זימון"
+              value={numOf50Precents}
+            />
+          </Grid>
+        {/* </Grid> */}
         <Grid item xs={6}>
           <VerticalBarChartLabel
             icon={{ color: "mekatnar", component: "assignment" }}
