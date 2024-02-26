@@ -71,6 +71,7 @@ import {
   Col,
   Container,
   Form,
+  FormFeedback,
   FormGroup,
   FormText,
   Input,
@@ -79,7 +80,6 @@ import {
   InputGroupText,
   Label,
   Row,
-  FormFeedback,
 } from "reactstrap";
 
 // Material Dashboard 2 React Components
@@ -867,6 +867,22 @@ export default function RequestForm() {
                   // history.push(`/signin`);
                   console.log(response.data);
                 })
+                .then((responseForm) => {
+                  if (responseForm.data.status == 25) {
+                    axios
+                      .post(
+                        `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
+                        {
+                          requestID: responseForm.data.requestID,
+                          reportIDdb: responseForm.data._id,
+                          professionId: responseForm.data.professionId,
+                        }
+                      )
+                      .catch((error) => {
+                        console.log(error);
+                      });
+                  }
+                })
                 .catch((error) => {
                   console.log(error);
                   setData({
@@ -964,6 +980,22 @@ export default function RequestForm() {
               // history.push(`/signin`);
               // console.log(response.data);
             })
+            .then((responseForm) => {
+              if (responseForm.data.status == 25) {
+                axios
+                  .post(
+                    `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
+                    {
+                      requestID: responseForm.data.requestID,
+                      reportIDdb: responseForm.data._id,
+                      professionId: responseForm.data.professionId,
+                    }
+                  )
+                  .catch((error) => {
+                    console.log(error);
+                  });
+              }
+            })
             .catch((error) => {
               console.log(error);
               setData({
@@ -1046,6 +1078,22 @@ export default function RequestForm() {
               // history.push(`/signin`);
               console.log(response.data);
             })
+            .then((responseForm) => {
+              if (responseForm.data.status == 25) {
+                axios
+                  .post(
+                    `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
+                    {
+                      requestID: responseForm.data.requestID,
+                      reportIDdb: responseForm.data._id,
+                      professionId: responseForm.data.professionId,
+                    }
+                  )
+                  .catch((error) => {
+                    console.log(error);
+                  });
+              }
+            })
             .catch((error) => {
               console.log(error);
               setData({
@@ -1124,6 +1172,22 @@ export default function RequestForm() {
           // toast.success(`הטופס נשלח בהצלחה`);
           // history.push(`/signin`);
           // console.log(response.data);
+        })
+        .then((responseForm) => {
+          if (responseForm.data.status == 25) {
+            axios
+              .post(
+                `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
+                {
+                  requestID: responseForm.data.requestID,
+                  reportIDdb: responseForm.data._id,
+                  professionId: responseForm.data.professionId,
+                }
+              )
+              .catch((error) => {
+                console.log(error);
+              });
+          }
         })
         .catch((error) => {
           console.log(error);

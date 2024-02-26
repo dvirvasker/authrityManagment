@@ -1,0 +1,48 @@
+<%- include('./includes/header.ejs') %>
+
+<div
+  dir="rtl"
+  style="margin: 0 auto; max-width: 720px; padding: 20px 0; font-family: Arial"
+>
+  <div
+    style="
+      text-align: center;
+      font-weight: 100;
+      font-size: 25px;
+      line-height: 57px;
+      font-family: Verdana;
+      margin: 0px;
+      background: radial-gradient(circle, #1e2f97, #1aa7ec);
+    "
+  >
+    <div>
+      <h1>נפתחה בקשה חדשה במערכת להתייחסותך, מספרה:</h1>
+      <h1><%= requestID %></h1>
+
+      <!-- //FIXME - chenge the addrses of the seystem to the currect one -->
+      <a href="<%= `http://localhost:3000/Requests/${reportIDdb}` %>">
+        <button
+          style="
+            background: transparent
+              linear-gradient(90deg, #1e2f97 0%, #1aa7ec 100%) 0% 0% no-repeat
+              padding-box;
+            background: transparent
+              linear-gradient(90deg, #1e2f97 0%, #1aa7ec 100%) 0% 0% no-repeat
+              padding-box;
+            width: 50%;
+            height: 80px;
+            color: white;
+            padding: 1px 0 10px 0;
+          "
+          id="btn"
+        >
+          <h1>לחץ למעבר למערכת</h1>
+        </button>
+      </a>
+      <p style="padding: 5px">בברכה,</p>
+      <p style="padding: 5px">צוות מערכת ללקידום מקצועי</p>
+    </div>
+  </div>
+</div>
+
+<%- include('./includes/footer.ejs') %>

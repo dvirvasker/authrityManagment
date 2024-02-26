@@ -96,6 +96,8 @@ const Mkabaz = require("./models/magads/mkabaz");
 
 const { getMagadTree } = require("./on_run_req/getMagadal");
 const { getUnitTree } = require("./on_run_req/getUnitTree");
+const { getUser1user2Mails } = require("./controllers/requests/requests");
+const { getEmilLusertype } = require("./controllers/authentication/user");
 
 let Magadal_bank = {};
 let Unit_bank = {};
@@ -117,10 +119,10 @@ async function getBanks() {
     getUnit_bank(),
   ]);
 }
-getBanks().then(() => {
-  console.log(Magadal_bank);
-  console.log(Unit_bank);
-});
+// getBanks().then(() => {
+//   console.log(Magadal_bank);
+//   console.log(Unit_bank);
+// });
 
 app.get("/authrityManagmentAPI/get_banks", async (req, res) => {
   res.json({ data: { Unit_bank, Magadal_bank } });
@@ -128,19 +130,38 @@ app.get("/authrityManagmentAPI/get_banks", async (req, res) => {
 
 //! ----------------- nodemailer --------------------
 app.use(express.static(path.join(__dirname, "./public")));
-app.post("/authrityManagmentAPI/sendemail/statusMail", (req, res) => {
+app.post("/authrityManagmentAPI/sendemail/statusMail", async (req, res) => {
   console.log(req.body);
   const { mail } = req.body;
   const { type } = req.body;
   const { requestID } = req.body;
   const { reportIDdb } = req.body;
+  let temp = [];
+  if (type == "הוסמך") {
+    temp = await getEmilLusertype("3");
+  }
   // const mailList = mail.map((m) => m.mail);
-  res.status(200).send({
-    status: "200",
-    message: "statusMail - Mail Sent!",
-  });
-  sendStatusMail(mail, type, requestID, reportIDdb);
+  const mailList = mail.concat(await temp);
+  res.status(200).json("mailList");
+  // console.log("statusMail - mailList:");
+  // console.log(mailList);
+  sendStatusMail(mailList, type, requestID, reportIDdb);
 });
+app.post(
+  "/authrityManagmentAPI/sendemail/user1user2NewRequestMail",
+  async (req, res) => {
+    console.log(req.body);
+    const mails = await getUser1user2Mails(req.body.professionId);
+    // console.log("user1user2NewRequestMail - mails:");
+    console.log(mails);
+    const { requestID } = req.body;
+    const { reportIDdb } = req.body;
+    // const mailList = mail.map((m) => m.mail);
+    res.status(200).json("mails");
+
+    sendUser1user2NewRequestMail(mails, requestID, reportIDdb);
+  }
+);
 app.post("/authrityManagmentAPI/sendemail/appointmentDateMail", (req, res) => {
   // console.log("sendemail/sourceHoli");
   console.log(req.body);
@@ -199,6 +220,47 @@ const sendStatusMail = (mail, type, requestID, reportIDdb) => {
           from: process.env.MAIL,
           to: mail,
           subject: `עדכון סטאטוס לבקשה מספר: ${requestID}`,
+          html: data,
+          attachments: [
+            {
+              filename: "Logo.png",
+              path: path.resolve(
+                __dirname,
+                "./image/AuthrityManagmentLogo.png"
+              ),
+              cid: "logo", //my mistake was putting "cid:logo@cid" here!
+            },
+          ],
+          // text: type,
+          // template: "index",
+          // attachments: [
+          //   { filename: "abc.jpg", path: path.resolve(__dirname, "./image/abc.jpg") },
+          // ],
+        };
+
+        transport.sendMail(mailOptions, (error, info) => {
+          if (error) {
+            return console.log(error);
+          }
+          console.log("Message sent: %s", info.messageId);
+        });
+      }
+    }
+  );
+};
+
+const sendUser1user2NewRequestMail = (mails, requestID, reportIDdb) => {
+  ejs.renderFile(
+    __dirname + "/templates/user1user2NewRequest.ejs",
+    { requestID, reportIDdb },
+    (err, data) => {
+      if (err) {
+        console.log(err);
+      } else {
+        var mailOptions = {
+          from: process.env.MAIL,
+          to: mails,
+          subject: `  נפתחה בקשה חדשה במערכת שמספר: ${requestID}`,
           html: data,
           attachments: [
             {
