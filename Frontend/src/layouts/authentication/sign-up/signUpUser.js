@@ -74,6 +74,7 @@ function SignUpUser() {
 
     admin: "",
     frame: null,
+    pikod: null,
 
     password: "",
 
@@ -95,6 +96,7 @@ function SignUpUser() {
       .get(`http://localhost:5000/authrityManagmentAPI/Frame/find`)
       .then((response) => {
         setFrames(response.data);
+        console.log(response.data)
       })
       .catch((error) => {
         console.log(error);
@@ -102,6 +104,20 @@ function SignUpUser() {
       });
   }, []);
 
+  const [pikods, setPikods] = useState([]);
+  useEffect(() => {
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/Pikod/find`)
+      .then((response) => {
+        setPikods(response.data);
+        console.log(response.data)
+
+      })
+      .catch((error) => {
+        console.log(error);
+        console.log(error.code);
+      });
+  }, []);
   //* ------------------Pop up models messages--------------------------
 
   const handleCloseSuccsecModal = () => {
@@ -271,6 +287,11 @@ function SignUpUser() {
       ErrorReason.push("אנא בחר סוג משתמש ");
       // toast.error(ErrorReason);
     }
+    if (signUpData.admin === "5" && signUpData.pikod == null) {
+      flag = false;
+      ErrorReason.push("אנא בחר סוג משתמש ");
+      // toast.error(ErrorReason);
+    }
     const c = signUpData.personalnumber.charAt(0);
     if (
       signUpData.personalnumber === "" ||
@@ -310,6 +331,7 @@ function SignUpUser() {
       approved: signUpData.admin == "4",
       password: signUpData.password,
       frame: signUpData.admin == "1" ? signUpData.frame : null,
+      pikod: signUpData.admin == "5" ? signUpData.pikod : null,
     };
     await axios
       .post(`http://localhost:5000/authrityManagmentAPI/signup`, newUser)
@@ -429,9 +451,33 @@ function SignUpUser() {
               <MenuItem value="2">מנחה הכשרות חילי</MenuItem>
               <MenuItem value="3">רמ"ד פיתוח המקצועיות</MenuItem>
               <MenuItem value="4">נציג יחידה</MenuItem>
+              <MenuItem value="5">משתמש פיקוד</MenuItem>
             </Select>
           </FormControl>
-
+          {signUpData.admin == "5" && (
+            <>
+            <MDBox my={2}>
+              <FormControl required>
+                <InputLabel id="pikod">בחר פיקוד</InputLabel>
+                <Select
+                  required
+                  labelId="pikod"
+                  name="pikod"
+                  id="pikod"
+                  value={signUpData.pikod}
+                  onChange={handleChange}
+                  autoWidth
+                  label="בחר פיקוד"
+                  sx={{ height: 50, minWidth: 150 }}
+                >
+                  {pikods.map((pikod) => (
+                    <MenuItem value={pikod._id}>{pikod.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </MDBox>
+            </>
+          )}
           {signUpData.admin == "1" && (
             <MDBox my={2}>
               <FormControl required>

@@ -73,6 +73,9 @@ app.use("/authrityManagmentAPI/Profession", Profession);
 const Frame = require("./routes/frames/frames");
 app.use("/authrityManagmentAPI/Frame", Frame);
 
+const Pikod1 = require("./routes/pikods/pikods");
+app.use("/authrityManagmentAPI/Pikod", Pikod1);
+
 const Stage = require("./routes/stages/stages");
 app.use("/authrityManagmentAPI/Stage", Stage);
 
