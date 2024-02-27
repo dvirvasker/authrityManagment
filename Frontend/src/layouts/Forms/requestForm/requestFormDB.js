@@ -917,7 +917,7 @@ export default function RequestFormDB() {
     ? 0 – קה"ד
     ? 1 – מפקד מסגרת
 
-    ! ---------edit (תאריך זימון,התייחסות בה"ד 20), others only view----------
+    ! ---------edit all----------
     ? 2 – מנחה הכשרות חילי
 
     ! ---------no edit only view----------
@@ -930,19 +930,19 @@ export default function RequestFormDB() {
     //  every user is supposed to be able to edit his own requests if 25%(noa said)
     if (user.personalnumber == reportData.personalnumberCreator && status == 25) {
       flag = false;
-    } else if (user.admin == 0 || user.admin == 1) {
+    } else if (user.admin == 0 || user.admin == 1 || user.admin == 2) {
       flag = false;
-    } else if (user.admin == 2) {
-      if (
-        inputName === "standInCritia" ||
-        inputName === "requiredTasks" ||
-        inputName === "note" ||
-        inputName === "appointmentDate"
-      ) {
-        flag = false;
-      } else {
-        flag = true;
-      }
+    // } else if (user.admin == 2) {
+    //   if (
+    //     inputName === "standInCritia" ||
+    //     inputName === "requiredTasks" ||
+    //     inputName === "note" ||
+    //     inputName === "appointmentDate"
+    //   ) {
+    //     flag = false;
+    //   } else {
+    //     flag = true;
+    //   }
     } else if (user.admin == 3 || user.admin == 4 || user.admin == 5) {
       flag = true;
     }
@@ -1898,7 +1898,7 @@ export default function RequestFormDB() {
                               type="select"
                               value={reportData.doneSafetyTest}
                               onChange={handleChange}
-                              disabled={!(user.admin == 0 || user.admin == 1)}
+                              // disabled={!(user.admin == 0 || user.admin == 1 || user.admin == 2)}
                             >
                               <option defult value="">
                                 בחר

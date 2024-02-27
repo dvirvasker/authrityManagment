@@ -198,6 +198,7 @@ export default function RequestForm() {
   const [files, setFiles] = useState([]);
 
   const [professionIdList, setProfessionIdList] = useState([]);
+  const [existingProfessionIdList, setExistingProfessionIdList] = useState([])
   const [relationshipList, setRelationshipList] = useState([]);
   const [gdodList, setGdodList] = useState([]);
   const [temptasks, settemptasks] = useState({});
@@ -279,7 +280,19 @@ export default function RequestForm() {
       .catch((error) => {
         console.log(error);
       });
-
+      // bhd-66 axios
+      // .get(`http://localhost:5000/authrityManagmentAPI/existingProfession/fullData`)
+      // .then((response) => {
+      //   const temp = response.data.map((item) => ({
+      //     label: `${item.name} - ${item.number}`,
+      //     id: item._id,
+      //   }));
+      //   setExistingProfessionIdList(temp);
+      //   // console.log(response.data);
+      // })
+      // .catch((error) => {
+      //   console.log(error);
+      // });
     // axios
     //   .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod`)
     //   .then((response) => {
@@ -294,7 +307,7 @@ export default function RequestForm() {
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
       .then((response) => {
         // console.log("מדפיס מערך פיקודים");
-        console.log(response.data.data);
+        // console.log(response.data.data);
         setBankData(response.data.data);
         setPikods(
           Object.entries(response.data.data.Unit_bank.pikods).map(([key, value]) => ({
@@ -1451,6 +1464,24 @@ export default function RequestForm() {
                         value={data.existingProfessionId}
                         onChange={handleChange}
                       />
+                      {
+                      /* bhd-66 <Autocomplete
+                        disablePortal
+                        id="existingProfessionId"
+                        name="existingProfessionId"
+                        options={existingProfessionIdList}
+                        value={data.existingProfessionId}
+                        selectOnFocus
+                        onChange={(event, newValue) => {
+                          // console.log(newValue);
+                          setData({
+                            ...data,
+                            existingProfessionId: newValue != null ? newValue : "",
+                          });
+                        }} // sx={{ width: 300 }}
+                        renderInput={(params) => <TextField {...params} label="בחר" />}
+                      /> */}
+                      {/* make select with his own collection bhd-66 */}
                       {/* <Autocomplete
                         disablePortal
                         id="existingProfessionId"

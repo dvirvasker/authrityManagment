@@ -57,8 +57,17 @@ import AboutPage from "views/aboutpage/AboutPage";
 // import Error404 from "views/Error404";
 import RequestTable from "layouts/tables/requestTable";
 import AdminManagementTable from "layouts/tables/userManagementTable";
+import AuthrityDashborad from "layouts/dashboard/authrityDashboradFrontend";
 
 const ManheRoutes = [
+  {
+    type: "collapse",
+    name: "דשבורד",
+    key: "dashboard",
+    icon: <Icon fontSize="small">dashboard</Icon>,
+    route: "/dashboard",
+    component: <AuthrityDashborad />,
+  },
   {
     type: "collapse",
     name: "בקשות המערכת",
