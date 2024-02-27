@@ -85,7 +85,6 @@ const requestTable = (props) => {
   const [chosenGdod, setChosenGdod] = useState("בחר");
 
   const [userFrame, setUserFrame] = useState({ name: "" });
-  const [userPikod, setUserPikod] = useState({ name: "" });
   const [data, setData] = useState({
     // commanderNotes: "",
     statuses: [],
@@ -179,15 +178,7 @@ const requestTable = (props) => {
           console.log(error);
         });
     } else if (user.admin == "5") {
-      axios
-        .get(`http://localhost:5000/authrityManagmentAPI/Pikod/find/${user.pikod}`)
-        .then((response) => {
-          setUserPikod(response.data);
-          setChosenPikod(response.data._id);
-        })
-        .catch((error) => {
-          console.log(error);
-        });
+        setChosenPikod(user.pikod);
     }
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
@@ -481,7 +472,8 @@ const requestTable = (props) => {
         if (user.admin == "1") {
           name = `בקשות המערכת - מסגרת ${userFrame?.name}`;
         } else if (user.admin == "5") {
-          name = `בקשות המערכת -  ${userPikod?.name}`
+          let name1 = pikods.find(pikod => pikod.id === chosenPikod);
+          name = `בקשות המערכת -  ${name1?.name}`
         } else if (user.admin == "4") {
           name = "בקשות המערכת שלי";
         } else {

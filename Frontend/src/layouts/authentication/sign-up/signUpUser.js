@@ -106,11 +106,16 @@ function SignUpUser() {
 
   const [pikods, setPikods] = useState([]);
   useEffect(() => {
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/Pikod/find`)
+
+      axios
+      .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
       .then((response) => {
-        setPikods(response.data);
-        console.log(response.data)
+        setPikods(
+          Object.entries(response.data.data.Unit_bank.pikods).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );        
 
       })
       .catch((error) => {
@@ -471,7 +476,7 @@ function SignUpUser() {
                   sx={{ height: 50, minWidth: 150 }}
                 >
                   {pikods.map((pikod) => (
-                    <MenuItem value={pikod._id}>{pikod.name}</MenuItem>
+                    <MenuItem value={pikod.id}>{pikod.name}</MenuItem>
                   ))}
                 </Select>
               </FormControl>

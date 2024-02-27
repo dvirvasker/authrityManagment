@@ -275,7 +275,7 @@ export default function App() {
             ) : null}
             {/* {layout === "vr" && <Configurator />} */}
             {user.user !== undefined ? (
-              user.user.admin === "0" || user.user.admin === "5" ? (
+              user.user.admin === "0" ? (
                 <Routes>
                   {getRoutes(AdminRoutes)}
 
@@ -299,7 +299,10 @@ export default function App() {
                   <Route path="/" element={<Navigate to="/dashboard" />} />
                   <Route path="*" element={<Error404 />} />
                 </Routes>
-              ) : user.user.admin === "1" || user.user.admin === "2" || user.user.admin === "3" ? (
+              ) : user.user.admin === "1" ||
+                user.user.admin === "2" ||
+                user.user.admin === "3" ||
+                user.user.admin === "5" ? (
                 <Routes>
                   {user.user.admin === "2"
                     ? getRoutes(ManheRoutes)

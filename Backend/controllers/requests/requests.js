@@ -1,6 +1,12 @@
 const { default: mongoose } = require("mongoose");
 const Request = require("../../models/requests/requests.model");
 
+//only for not army
+const { getUnitTree } = require("../../on_run_req/getUnitTree");
+//unit bank for the getbanks response
+let Unit_bank = {};
+
+
 //TODO - add aggregate function to get all requests with their stages, frames and professions....
 exports.find = (req, res) => {
   Request.find((err, request) => {
@@ -245,14 +251,27 @@ exports.getRequestFullDataByFrame = (req, res) => {
     })
     .catch((err) => res.status(400).json("Error: " + err));
 };
-const { getUnitTree } = require("../../on_run_req/getUnitTree");
-let Unit_bank = {};
 
 
+  
 exports.getRequestFullDataByPikod = async(req, res) => {
+
   const pikodId = req.params.id;
+//for the army
+  // try{
+  //   const Unit_bank = await fetch("http://the docker api ip here/api/get_banks")
+  //   Unit_bank = res.data.Unit_bank
+  // }
+  // catch{
+  //   console.log("problem with the api")
+  // }
+//for the local
   Unit_bank = await getUnitTree();
+  
+//for both
   let gdods = Unit_bank.Top[pikodId];
+
+
   const piple = [
     {
       $match: {
