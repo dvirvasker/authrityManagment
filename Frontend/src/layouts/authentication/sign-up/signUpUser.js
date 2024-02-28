@@ -294,7 +294,7 @@ function SignUpUser() {
     }
     if (signUpData.admin === "5" && signUpData.pikod == null) {
       flag = false;
-      ErrorReason.push("אנא בחר סוג משתמש ");
+      ErrorReason.push("אנא בחר אזור פיקוד ");
       // toast.error(ErrorReason);
     }
     const c = signUpData.personalnumber.charAt(0);
