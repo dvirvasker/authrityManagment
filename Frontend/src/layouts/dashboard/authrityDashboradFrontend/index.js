@@ -176,7 +176,7 @@ function Dashboard() {
           stagesData: item.stagesData,
         }));
         setProfessionIdList(temp);
-        console.log(temp);
+        // console.log(temp);
       })
       .catch((error) => {
         // console.log(error);
@@ -220,7 +220,7 @@ function Dashboard() {
           stagesData: item.stagesData,
         }));
         setProfessionIdList(temp);
-        console.log(temp);
+        // console.log(temp);
       })
       .catch((error) => {
         // console.log(error);
@@ -371,7 +371,7 @@ function Dashboard() {
     }
   });
 
-  console.log(stages);
+  // console.log(stages);
 
   const [typeNames, typesNumbers] = [[], []];
   const byNamesArr = [];

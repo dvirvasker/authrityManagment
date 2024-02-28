@@ -248,9 +248,7 @@ export default function RequestFormDB() {
           setReportData({ ...response2.data });
         }
         professionIdTemp = response2.data.professionId;
-        console.log(professionIdTemp)
         exisitingProfessionIdTemp = response2.data.existingProfessionId;
-        console.log(exisitingProfessionIdTemp)
         if (
           Object.keys(bankData).length !== 0 &&
           (response2.data.gdodId != undefined || response2.data.gdodId != "")
@@ -1952,7 +1950,7 @@ export default function RequestFormDB() {
                               type="select"
                               value={reportData.doneSafetyTest}
                               onChange={handleChange}
-                              // disabled={!(user.admin == 0 || user.admin == 1 || user.admin == 2)}
+                              disabled={isDisabled("doneSafetyTest", reportData.status)}
                             >
                               <option defult value="">
                                 בחר

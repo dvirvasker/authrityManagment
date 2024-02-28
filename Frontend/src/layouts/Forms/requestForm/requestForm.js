@@ -866,7 +866,7 @@ export default function RequestForm() {
               };
 
               setCurrentMSD(msd);
-              console.log(requestData);
+              // console.log(requestData);
               axios
                 .post(`http://localhost:5000/authrityManagmentAPI/Request/add`, requestData)
                 .then((response) => {
@@ -879,7 +879,7 @@ export default function RequestForm() {
                   });
                   // toast.success(`הטופס נשלח בהצלחה`);
                   // history.push(`/signin`);
-                  console.log(response.data);
+                  // console.log(response.data);
                 })
                 .catch((error) => {
                   console.log(error);
@@ -1045,7 +1045,7 @@ export default function RequestForm() {
           };
 
           setCurrentMSD(msd);
-          console.log(requestData);
+          // console.log(requestData);
           axios
             .post(`http://localhost:5000/authrityManagmentAPI/Request/add`, requestData)
             .then((response) => {
@@ -1058,7 +1058,7 @@ export default function RequestForm() {
               });
               // toast.success(`הטופס נשלח בהצלחה`);
               // history.push(`/signin`);
-              console.log(response.data);
+              // console.log(response.data);
             })
             .catch((error) => {
               console.log(error);

@@ -96,7 +96,7 @@ function SignUpUser() {
       .get(`http://localhost:5000/authrityManagmentAPI/Frame/find`)
       .then((response) => {
         setFrames(response.data);
-        console.log(response.data)
+        // console.log(response.data)
       })
       .catch((error) => {
         console.log(error);
