@@ -177,6 +177,8 @@ const requestTable = (props) => {
         .catch((error) => {
           console.log(error);
         });
+    } else if (user.admin == "5") {
+        setChosenPikod(user.pikod);
     }
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
@@ -213,6 +215,7 @@ const requestTable = (props) => {
   }, []);
 
   //   const { columns, rows } = authorsTableData();
+  
   const {
     columns: pColumns,
     rows: pRows,
@@ -468,6 +471,9 @@ const requestTable = (props) => {
       if (props.titleTable === "RequestTable") {
         if (user.admin == "1") {
           name = `בקשות המערכת - מסגרת ${userFrame?.name}`;
+        } else if (user.admin == "5") {
+          let name1 = pikods.find(pikod => pikod.id === chosenPikod);
+          name = `בקשות המערכת -  ${name1?.name}`
         } else if (user.admin == "4") {
           name = "בקשות המערכת שלי";
         } else {
@@ -502,7 +508,7 @@ const requestTable = (props) => {
   const filteredHativas = hativas.filter((hativa) => hativa.ogdaId === chosenOgda);
   const filteredGdods = gdods.filter((gdod) => gdod.hativaId === chosenHativa);
   const tableTittle = getTableName();
-
+  
   const table = () => (
     <MDBox pt={6} pb={3}>
       <Grid container spacing={6}>
@@ -588,7 +594,7 @@ const requestTable = (props) => {
                         // console.log(evt.target.value);
                         setChosenPikod(evt.target.value);
                       }}
-                      disabled={chosenOgda !== "בחר"}
+                      disabled={user.admin=="5"||chosenOgda !== "בחר"}
                     >
                       <option value="בחר">בחר</option>
                       {pikods.map((pikod) => (

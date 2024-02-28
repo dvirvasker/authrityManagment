@@ -142,6 +142,9 @@ export default function data() {
     } else if (admin === "4") {
       typeName = "נציג יחידה";
       color = "mekatnar";
+    } else if (admin === "5") {
+      typeName = "מנהל פיקוד";
+      color = "info";
     }
     return [typeName, color];
   };

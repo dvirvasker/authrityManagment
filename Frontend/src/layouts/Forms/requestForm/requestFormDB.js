@@ -129,7 +129,12 @@ export default function RequestFormDB() {
   });
 
   const [reportData, setReportData] = useState({ requiredTasks: ["מבחן בטיחות"] });
+  const [existingProfessionIdList, setExistingProfessionIdList] = useState([]);
   const [professionIdList, setProfessionIdList] = useState([]);
+  const [currentExistingProfessionId, setCurrentExistingProfessionId] = useState({
+    label: "",
+    id: "",
+  });
   const [currentProfessionId, setCurrentProfessionId] = useState({
     label: "",
     id: "",
@@ -231,7 +236,9 @@ export default function RequestFormDB() {
   }, []);
 
   useEffect(() => {
+    let exisitingProfessionIdTemp = "";
     let professionIdTemp = "";
+    let flag = false;
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/Request/find/${params.id}`)
       .then((response2) => {
@@ -241,6 +248,7 @@ export default function RequestFormDB() {
           setReportData({ ...response2.data });
         }
         professionIdTemp = response2.data.professionId;
+        exisitingProfessionIdTemp = response2.data.existingProfessionId;
         if (
           Object.keys(bankData).length !== 0 &&
           (response2.data.gdodId != undefined || response2.data.gdodId != "")
@@ -297,6 +305,32 @@ export default function RequestFormDB() {
               setCurrentProfessionId(item);
             }
           });
+        }
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+      axios
+      .get(`http://localhost:5000/authrityManagmentAPI/existingProfession/fullData`)
+      .then((response) => {
+        const temp = response.data.map((item) => ({
+          label: `${item.name} - ${item.number}`,
+          id: item._id,
+        }));
+        setExistingProfessionIdList(temp);
+        // console.log(response.data);
+        if (exisitingProfessionIdTemp !== "") {
+          temp.forEach((item) => {
+            if (item.id === exisitingProfessionIdTemp) {
+              setCurrentExistingProfessionId(item);
+              flag = true;
+            }
+          }
+
+          );
+          if(!flag){
+            setCurrentExistingProfessionId({label:exisitingProfessionIdTemp, id:"notExistingProfession"});
+          }
         }
       })
       .catch((error) => {
@@ -911,34 +945,39 @@ export default function RequestFormDB() {
     </MDBox>
   );
 
-  const isDisabled = (inputName) => {
+  const isDisabled = (inputName, status) => {
     /*
     ! ---------edit all----------
     ? 0 – קה"ד
     ? 1 – מפקד מסגרת
 
-    ! ---------edit (תאריך זימון,התייחסות בה"ד 20), others only view----------
+    ! ---------edit all----------
     ? 2 – מנחה הכשרות חילי
 
     ! ---------no edit only view----------
     ? 3 – רמ"ד פיתוח המקצועיות
     ? 4 – נציג יחידה
+    ? 5 - מנהל פיקוד
      */
     let flag = false;
-    if (user.admin == 0 || user.admin == 1) {
+
+    //  every user is supposed to be able to edit his own requests if 25%(noa said)
+    if (user.personalnumber == reportData.personalnumberCreator && status == 25) {
       flag = false;
-    } else if (user.admin == 2) {
-      if (
-        inputName === "standInCritia" ||
-        inputName === "requiredTasks" ||
-        inputName === "note" ||
-        inputName === "appointmentDate"
-      ) {
-        flag = false;
-      } else {
-        flag = true;
-      }
-    } else if (user.admin == 3 || user.admin == 4) {
+    } else if (user.admin == 0 || user.admin == 1 || user.admin == 2) {
+      flag = false;
+    // } else if (user.admin == 2) {
+    //   if (
+    //     inputName === "standInCritia" ||
+    //     inputName === "requiredTasks" ||
+    //     inputName === "note" ||
+    //     inputName === "appointmentDate"
+    //   ) {
+    //     flag = false;
+    //   } else {
+    //     flag = true;
+    //   }
+    } else if (user.admin == 3 || user.admin == 4 || user.admin == 5) {
       flag = true;
     }
 
@@ -1158,13 +1197,31 @@ export default function RequestFormDB() {
                       }}
                     >
                       <h6 style={{}}>מקצוע קיים</h6>
-                      <Input
+                      {/* <Input
                         placeholder="מקצוע קיים"
                         type="string"
                         name="existingProfessionId"
-                        value={reportData.existingProfessionId}
+                        value={currentExistingProfessionId}
                         onChange={handleChange}
                         disabled
+                      /> */}
+                      <Autocomplete
+                        disablePortal
+                        id="existingProfessionId"
+                        name="existingProfessionId"
+                        options={existingProfessionIdList}
+                        value={currentExistingProfessionId}
+                        selectOnFocus
+                        disabled
+                        onChange={(event, newValue) => {
+                          console.log(newValue);
+                          setData({
+                            ...reportData,
+                            professionId: newValue,
+                          });
+                          setCurrentExistingProfessionId(newValue);
+                        }} // sx={{ width: 300 }}
+                        renderInput={(params) => <TextField {...params} label="בחר" />}
                       />
                     </Col>
                     <Col
@@ -1372,8 +1429,8 @@ export default function RequestFormDB() {
                     )}
                   </Row>
                 </FormGroup>
-                
-                {reportData.tasks?.length !== 0 && reportData.status == 25 &&  (
+
+                {reportData.tasks?.length !== 0 && reportData.status == 25 && (
                   <FormGroup>
                     <Row
                       style={{
@@ -1428,216 +1485,50 @@ export default function RequestFormDB() {
                   </FormGroup>
                 )}
                 {reportData.status == 25 && (
-                <>
-                <FormGroup>
-                  <h6 style={{ fontWeight: "bold" }}>הצהרת מתמודד לקידום המקצועי</h6>
-                  <Col
-                    style={{
-                      justifyContent: "right",
-                      alignContent: "right",
-                      marginTop: "1rem",
-                      textAlign: "right",
-                    }}
-                  >
-                    <h6 style={{}}>
-                      <Input
-                        type="checkbox"
-                        name="tasks"
-                        // value={data.declaration}
-                        checked={reportData.declaration}
-                        disabled
-                        // onChange={() => setData({ ...data, declaration: !data.declaration })}
-                      />
-                      המתמודד לקידום מקצועי מכיר שההכשרה אינה מזכה בשעות לגמו"ש
-                    </h6>
-                  </Col>
-                </FormGroup>
-                <FormGroup>
-                  <h5 style={{}}>חוות דעת והמלצות</h5>
-                  <FormGroup>
-                    {showFileRecomendation === false ? (
-                      <MDButton color="mekatnar" variant="outlined" onClick={getFilesRecomendation}>
-                        {reportData.recommandationFileId != ""
-                          ? "לחץ לפתיחה"
-                          : "אין קבצי חווד להורדה"}{" "}
-                      </MDButton>
-                    ) : (
-                      <FormText variant="body2" color="mekatnar">
-                        לחץ כדי להוריד
-                      </FormText>
-                    )}
-                    {recomendationfilesFromDB &&
-                      recomendationfilesFromDB.map((file, index) => (
-                        <FormGroup>
-                          <MDBox
-                            bgColor="light"
-                            borderRadius="lg"
-                            opacity={5}
-                            shadow="lg"
-                            variant="contained"
-                            p={1}
-                          >
-                            <MDAlert color="mekatnar">
-                              <MDButton
-                                dir="ltr"
-                                iconOnly
-                                variant="text"
-                                onClick={() => openFileANewWindows(file.filePath, file.fileName)}
-                              >
-                                <Icon fontSize="small">download</Icon>&nbsp;
-                              </MDButton>
-                              <MDBox color="light">
-                                {/* <MDTypography variant="h6" color="light">{index}</MDTypography> */}
-                                <MDTypography variant="h6" color="white">
-                                  {file.fileName}
-                                </MDTypography>
-                                <MDTypography variant="body2" color="white">
-                                  {file.fileSize}
-                                </MDTypography>
-                              </MDBox>
-                            </MDAlert>
-                          </MDBox>
-                        </FormGroup>
-                      ))}
-                  </FormGroup>
-                </FormGroup>
-                <FormGroup>
-                  <Row
-                    style={{
-                      marginTop: "1rem",
-                      marginBottom: "1rem",
-                    }}
-                  >
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>חוות דעת מפקד (רס"ן ומעלה)</h6>
-                      <Input
-                        placeholder='חוות דעת מפקד (רס"ן ומעלה)'
-                        type="textarea"
-                        name="recommandation"
-                        value={reportData.recommandation}
-                        onChange={handleChange}
-                        disabled
-                      />
-                    </Col>
-                  </Row>
-                  <Row
-                    style={{
-                      marginTop: "1rem",
-                      marginBottom: "1rem",
-                    }}
-                  >
-                    <h6
-                      style={{
-                        justifyContent: "center",
-                        alignContent: "center",
-                        textAlign: "center",
-                      }}
-                    >
-                      פרטי ממליץ הבקשה (רס"ן ומעלה)
-                    </h6>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>מספר אישי</h6>
-                      <Input
-                        placeholder="מספר אישי"
-                        type="string"
-                        name="signaturePersonalnumber"
-                        value={reportData.signaturePersonalnumber}
-                        onChange={handleChange}
-                        disabled
-                      />
-                    </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>דרגה</h6>
-                      <Input
-                        placeholder="דרגה"
-                        type="string"
-                        name="signatureRank"
-                        value={reportData.signatureRank}
-                        onChange={handleChange}
-                        disabled
-                        // helperText='רס"ן ומעלה'
-                      />
-                    </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>שם מלא</h6>
-                      <Input
-                        placeholder="שם מלא "
-                        type="string"
-                        name="signatureName"
-                        value={reportData.signatureName}
-                        onChange={handleChange}
-                        disabled
-                      />
-                    </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>תפקיד</h6>
-                      <Input
-                        placeholder="תפקיד"
-                        type="string"
-                        name="signatureRole"
-                        value={reportData.signatureRole}
-                        onChange={handleChange}
-                        disabled
-                      />
-                    </Col>
-                  </Row>
-                  <Row
-                    style={{
-                      marginTop: "1rem",
-                      marginBottom: "1rem",
-                    }}
-                  >
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                        marginTop: "1rem",
-                      }}
-                    >
-                      <h6 style={{}}>מסמכים נוספים</h6>
+                  <>
+                    <FormGroup>
+                      <h6 style={{ fontWeight: "bold" }}>הצהרת מתמודד לקידום המקצועי</h6>
+                      <Col
+                        style={{
+                          justifyContent: "right",
+                          alignContent: "right",
+                          marginTop: "1rem",
+                          textAlign: "right",
+                        }}
+                      >
+                        <h6 style={{}}>
+                          <Input
+                            type="checkbox"
+                            name="tasks"
+                            // value={data.declaration}
+                            checked={reportData.declaration}
+                            disabled
+                            // onChange={() => setData({ ...data, declaration: !data.declaration })}
+                          />
+                          המתמודד לקידום מקצועי מכיר שההכשרה אינה מזכה בשעות לגמו"ש
+                        </h6>
+                      </Col>
+                    </FormGroup>
+                    <FormGroup>
+                      <h5 style={{}}>חוות דעת והמלצות</h5>
                       <FormGroup>
-                        {showFileExtra === false ? (
-                          <MDButton color="mekatnar" variant="outlined" onClick={getFilesExtra}>
-                            {reportData.files?.length != 0 ? "לחץ לפתיחה" : "אין קבצי חווד להורדה"}{" "}
+                        {showFileRecomendation === false ? (
+                          <MDButton
+                            color="mekatnar"
+                            variant="outlined"
+                            onClick={getFilesRecomendation}
+                          >
+                            {reportData.recommandationFileId != ""
+                              ? "לחץ לפתיחה"
+                              : "אין קבצי חווד להורדה"}{" "}
                           </MDButton>
                         ) : (
                           <FormText variant="body2" color="mekatnar">
                             לחץ כדי להוריד
                           </FormText>
                         )}
-                        {extraFilesFromDB &&
-                          extraFilesFromDB.map((file, index) => (
+                        {recomendationfilesFromDB &&
+                          recomendationfilesFromDB.map((file, index) => (
                             <FormGroup>
                               <MDBox
                                 bgColor="light"
@@ -1672,10 +1563,184 @@ export default function RequestFormDB() {
                             </FormGroup>
                           ))}
                       </FormGroup>
-                    </Col>
-                  </Row>
-                </FormGroup>
-                </>
+                    </FormGroup>
+                    <FormGroup>
+                      <Row
+                        style={{
+                          marginTop: "1rem",
+                          marginBottom: "1rem",
+                        }}
+                      >
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>חוות דעת מפקד (רס"ן ומעלה)</h6>
+                          <Input
+                            placeholder='חוות דעת מפקד (רס"ן ומעלה)'
+                            type="textarea"
+                            name="recommandation"
+                            value={reportData.recommandation}
+                            onChange={handleChange}
+                            disabled
+                          />
+                        </Col>
+                      </Row>
+                      <Row
+                        style={{
+                          marginTop: "1rem",
+                          marginBottom: "1rem",
+                        }}
+                      >
+                        <h6
+                          style={{
+                            justifyContent: "center",
+                            alignContent: "center",
+                            textAlign: "center",
+                          }}
+                        >
+                          פרטי ממליץ הבקשה (רס"ן ומעלה)
+                        </h6>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>מספר אישי</h6>
+                          <Input
+                            placeholder="מספר אישי"
+                            type="string"
+                            name="signaturePersonalnumber"
+                            value={reportData.signaturePersonalnumber}
+                            onChange={handleChange}
+                            disabled
+                          />
+                        </Col>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>דרגה</h6>
+                          <Input
+                            placeholder="דרגה"
+                            type="string"
+                            name="signatureRank"
+                            value={reportData.signatureRank}
+                            onChange={handleChange}
+                            disabled
+                            // helperText='רס"ן ומעלה'
+                          />
+                        </Col>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>שם מלא</h6>
+                          <Input
+                            placeholder="שם מלא "
+                            type="string"
+                            name="signatureName"
+                            value={reportData.signatureName}
+                            onChange={handleChange}
+                            disabled
+                          />
+                        </Col>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>תפקיד</h6>
+                          <Input
+                            placeholder="תפקיד"
+                            type="string"
+                            name="signatureRole"
+                            value={reportData.signatureRole}
+                            onChange={handleChange}
+                            disabled
+                          />
+                        </Col>
+                      </Row>
+                      <Row
+                        style={{
+                          marginTop: "1rem",
+                          marginBottom: "1rem",
+                        }}
+                      >
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                            marginTop: "1rem",
+                          }}
+                        >
+                          <h6 style={{}}>מסמכים נוספים</h6>
+                          <FormGroup>
+                            {showFileExtra === false ? (
+                              <MDButton color="mekatnar" variant="outlined" onClick={getFilesExtra}>
+                                {reportData.files?.length != 0
+                                  ? "לחץ לפתיחה"
+                                  : "אין קבצי חווד להורדה"}{" "}
+                              </MDButton>
+                            ) : (
+                              <FormText variant="body2" color="mekatnar">
+                                לחץ כדי להוריד
+                              </FormText>
+                            )}
+                            {extraFilesFromDB &&
+                              extraFilesFromDB.map((file, index) => (
+                                <FormGroup>
+                                  <MDBox
+                                    bgColor="light"
+                                    borderRadius="lg"
+                                    opacity={5}
+                                    shadow="lg"
+                                    variant="contained"
+                                    p={1}
+                                  >
+                                    <MDAlert color="mekatnar">
+                                      <MDButton
+                                        dir="ltr"
+                                        iconOnly
+                                        variant="text"
+                                        onClick={() =>
+                                          openFileANewWindows(file.filePath, file.fileName)
+                                        }
+                                      >
+                                        <Icon fontSize="small">download</Icon>&nbsp;
+                                      </MDButton>
+                                      <MDBox color="light">
+                                        {/* <MDTypography variant="h6" color="light">{index}</MDTypography> */}
+                                        <MDTypography variant="h6" color="white">
+                                          {file.fileName}
+                                        </MDTypography>
+                                        <MDTypography variant="body2" color="white">
+                                          {file.fileSize}
+                                        </MDTypography>
+                                      </MDBox>
+                                    </MDAlert>
+                                  </MDBox>
+                                </FormGroup>
+                              ))}
+                          </FormGroup>
+                        </Col>
+                      </Row>
+                    </FormGroup>
+                  </>
                 )}
                 <MDBox
                   sx={{
@@ -1720,7 +1785,7 @@ export default function RequestFormDB() {
                         //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
                         //   reportData.status != 25
                         // }
-                        disabled={isDisabled("standInCritia")}
+                        disabled={isDisabled("standInCritia", reportData.status)}
                       >
                         <option disabled defult value="">
                           בחר
@@ -1758,7 +1823,7 @@ export default function RequestFormDB() {
                         //   reportData.status == 888 ||
                         //   reportData.status == 999
                         // }
-                        disabled={isDisabled("appointmentDate")}
+                        disabled={isDisabled("appointmentDate", reportData.status)}
                       />
                     </Col>
                     <Row
@@ -1790,7 +1855,8 @@ export default function RequestFormDB() {
                               //   reportData.status != 25
                               // }
                               disabled={
-                                isDisabled("requiredTasks") || reportData.standInCritia != "true"
+                                isDisabled("requiredTasks", reportData.status) ||
+                                reportData.standInCritia != "true"
                               }
                             />
                             {rl}
@@ -1823,7 +1889,7 @@ export default function RequestFormDB() {
                         //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
                         //   reportData.status != 25
                         // }
-                        disabled={isDisabled("note")}
+                        disabled={isDisabled("note", reportData.status)}
                       />
                     </Col>
                   </Row>
@@ -1884,7 +1950,7 @@ export default function RequestFormDB() {
                               type="select"
                               value={reportData.doneSafetyTest}
                               onChange={handleChange}
-                              disabled={!(user.admin == 0 || user.admin == 1)}
+                              disabled={isDisabled("doneSafetyTest", reportData.status)}
                             >
                               <option defult value="">
                                 בחר
@@ -1916,7 +1982,7 @@ export default function RequestFormDB() {
                               value={reportData.donePracticalTest}
                               onChange={handleChange}
                               // disabled={!(user.admin == 0 || user.admin == 1)}
-                              disabled={isDisabled("donePracticalTest")}
+                              disabled={isDisabled("donePracticalTest", reportData.status)}
                             >
                               <option disabled defult value="">
                                 בחר
@@ -1947,7 +2013,7 @@ export default function RequestFormDB() {
                               type="select"
                               value={reportData.doneTheoreticTest}
                               onChange={handleChange}
-                              disabled={isDisabled("doneTheoreticTest")}
+                              disabled={isDisabled("doneTheoreticTest", reportData.status)}
                               // disabled={!(user.admin == 0 || user.admin == 1)}
                             >
                               <option disabled defult value="">
@@ -1989,7 +2055,7 @@ export default function RequestFormDB() {
                               value={reportData.isQualified}
                               onChange={handleChange}
                               // disabled={!(user.admin == 0 || user.admin == 1)}
-                              disabled={isDisabled("isQualified")}
+                              disabled={isDisabled("isQualified", reportData.status)}
                             >
                               <option disabled defult value="">
                                 בחר

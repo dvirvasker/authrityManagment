@@ -70,8 +70,12 @@ app.use("/authrityManagmentAPI", userRoutes);
 const Profession = require("./routes/professions/professions");
 app.use("/authrityManagmentAPI/Profession", Profession);
 
+const ExistingProfession = require("./routes/professions/existingProfessions");
+app.use("/authrityManagmentAPI/ExistingProfession", ExistingProfession);
+
 const Frame = require("./routes/frames/frames");
 app.use("/authrityManagmentAPI/Frame", Frame);
+
 
 const Stage = require("./routes/stages/stages");
 app.use("/authrityManagmentAPI/Stage", Stage);

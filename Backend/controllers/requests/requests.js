@@ -2,6 +2,12 @@ const { default: mongoose } = require("mongoose");
 const Request = require("../../models/requests/requests.model");
 const User = require("../../models/authentication/user.model");
 
+//only for not army
+const { getUnitTree } = require("../../on_run_req/getUnitTree");
+//unit bank for the getbanks response
+let Unit_bank = {};
+
+
 //TODO - add aggregate function to get all requests with their stages, frames and professions....
 exports.find = (req, res) => {
   Request.find((err, request) => {
@@ -229,6 +235,100 @@ exports.getRequestFullDataByFrame = (req, res) => {
       $match: {
         "professionId_n.frameId": frameId, // Filter by frameId
       },
+    },
+  ];
+  Request.aggregate(piple)
+    .then((cf) => {
+      // // // console.log(chart);
+      // const final = chart.map((val) =>
+      // 	val.items.map((item) => {
+      // 		// // console.log(item);
+      // 		return item;
+      // 	})
+      // ); //? disconcerting the item we grouped so we only get it as an a pure array
+      // // console.log(final);
+      // res.json(final.flat(Infinity)); //? removing all unnecessary arrays from the original array
+      res.json(cf); //? removing all unnecessary arrays from the original array
+    })
+    .catch((err) => res.status(400).json("Error: " + err));
+};
+
+
+  
+exports.getRequestFullDataByPikod = async(req, res) => {
+
+  const pikodId = req.params.id;
+//for the army
+  // try{
+  //   const Unit_bank = await fetch("http://the docker api ip here/api/get_banks")
+  //   Unit_bank = res.data.Unit_bank
+  // }
+  // catch{
+  //   console.log("problem with the api")
+  // }
+//for the local
+  Unit_bank = await getUnitTree();
+  
+//for both
+  let gdods = Unit_bank.Top[pikodId];
+
+
+  const piple = [
+    {
+      $match: {
+        gdodId: {
+          $in: gdods // Checks if the gdodId of the request is present in the object
+        },
+      }
+    },
+    {
+      $addFields: {
+        stageId_id: {
+          $cond: {
+            if: {
+              $eq: ["$stageId", ""],
+            },
+            then: "",
+            else: {
+              $toObjectId: "$stageId",
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "stages",
+        localField: "stageId_id",
+        foreignField: "_id",
+        as: "stageId_n",
+      },
+    },
+    {
+      $addFields: {
+        professionId_id: {
+          $cond: {
+            if: {
+              $eq: ["$professionId", ""],
+            },
+            then: "",
+            else: {
+              $toObjectId: "$professionId",
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "professions",
+        localField: "professionId_id",
+        foreignField: "_id",
+        as: "professionId_n",
+      },
+    },
+    {
+      $sort: { createdAt: -1 },
     },
   ];
   Request.aggregate(piple)

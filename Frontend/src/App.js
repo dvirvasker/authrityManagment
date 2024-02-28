@@ -55,6 +55,7 @@ import rtlPlugin from "stylis-plugin-rtl";
 import AdminRoutes from "routes/AdminRoutes";
 import ManheRoutes from "routes/ManheRoutes";
 import SemiAdminRoutes from "routes/SemiAdminRoutes";
+import PikodManagerRoutes from "routes/PikodManagerRoutes";
 import { default as UserRoutes, default as routes } from "routes/userRoutes";
 
 // Material Dashboard 2 React contexts
@@ -261,6 +262,8 @@ export default function App() {
                       ? user3Routes
                       : user.user.admin === "2"
                       ? ManheRoutes
+                      : user.user.admin === "5"
+                      ? PikodManagerRoutes
                       : UserRoutes
                   }
                   onMouseEnter={handleOnMouseEnter}
@@ -296,12 +299,17 @@ export default function App() {
                   <Route path="/" element={<Navigate to="/dashboard" />} />
                   <Route path="*" element={<Error404 />} />
                 </Routes>
-              ) : user.user.admin === "1" || user.user.admin === "2" || user.user.admin === "3" ? (
+              ) : user.user.admin === "1" ||
+                user.user.admin === "2" ||
+                user.user.admin === "3" ||
+                user.user.admin === "5" ? (
                 <Routes>
                   {user.user.admin === "2"
                     ? getRoutes(ManheRoutes)
                     : user.user.admin === "3"
                     ? getRoutes(user3Routes)
+                    : user.user.admin === "5"
+                    ? getRoutes(PikodManagerRoutes)
                     : getRoutes(SemiAdminRoutes)}
 
                   {user.user.admin === "2" && (

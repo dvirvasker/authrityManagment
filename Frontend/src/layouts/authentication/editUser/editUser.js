@@ -76,6 +76,7 @@ function EditUser() {
 
     admin: "",
     frame: null,
+    pikod: null,
 
     password: "",
 
@@ -106,6 +107,24 @@ function EditUser() {
       .post(`http://localhost:5000/authrityManagmentAPI/getuserbyid`, { userid: params.id })
       .then((response) => {
         setEditUserData(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+        console.log(error.code);
+      });
+  }, []);
+
+  const [pikods, setPikods] = useState([]);
+  useEffect(() => {
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
+      .then((response) => {
+        setPikods(
+          Object.entries(response.data.data.Unit_bank.pikods).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
       })
       .catch((error) => {
         console.log(error);
@@ -287,6 +306,11 @@ function EditUser() {
       ErrorReason.push("אנא בחר סוג משתמש ");
       // toast.error(ErrorReason);
     }
+    if (editUserData.admin === "5" && editUserData.pikod == null) {
+      flag = false;
+      ErrorReason.push("אנא בחר אזור פיקוד ");
+      // toast.error(ErrorReason);
+    }
     const c = editUserData.personalnumber.charAt(0);
     if (
       editUserData.personalnumber.length < 8 ||
@@ -326,6 +350,7 @@ function EditUser() {
       admin: editUserData.admin,
       approved: editUserData.approved,
       frame: editUserData.admin == "1" ? editUserData.frame : null,
+      pikod: editUserData.admin == "5" ? editUserData.pikod : null,
     };
     await axios
       .put(`http://localhost:5000/authrityManagmentAPI/user/update/${params.id}`, updateUser)
@@ -439,28 +464,9 @@ function EditUser() {
               <MenuItem value="2">מנחה הכשרות חילי</MenuItem>
               <MenuItem value="3">רמ"ד פיתוח המקצועיות</MenuItem>
               <MenuItem value="4">נציג יחידה</MenuItem>
+              <MenuItem value="5">מנהל פיקוד</MenuItem>
             </Select>
           </FormControl>
-
-          <MDBox my={2}>
-            <FormControl required>
-              <InputLabel id="approved">משתמש מאושר</InputLabel>
-              <Select
-                required
-                labelId="approved"
-                name="approved"
-                id="approved"
-                value={editUserData.approved}
-                onChange={handleChange}
-                autoWidth
-                label="משתמש מאושר"
-                sx={{ height: 50, minWidth: 150 }}
-              >
-                <MenuItem value={false}>לא מאושר</MenuItem>
-                <MenuItem value={true}>מאושר</MenuItem>
-              </Select>
-            </FormControl>
-          </MDBox>
 
           {editUserData.admin == "1" && (
             <MDBox my={2}>
@@ -484,6 +490,48 @@ function EditUser() {
               </FormControl>
             </MDBox>
           )}
+          {editUserData.admin == "5" && (
+            <MDBox my={2}>
+              <FormControl required>
+                <InputLabel id="pikod">בחר פיקוד</InputLabel>
+                <Select
+                  required
+                  labelId="pikod"
+                  name="pikod"
+                  id="pikod"
+                  value={editUserData.pikod}
+                  onChange={handleChange}
+                  autoWidth
+                  label="בחר פיקוד"
+                  sx={{ height: 50, minWidth: 150 }}
+                >
+                  {pikods.map((pikod) => (
+                    <MenuItem value={pikod.id}>{pikod.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </MDBox>
+          )}
+
+          <MDBox my={2}>
+            <FormControl required>
+              <InputLabel id="approved">משתמש מאושר</InputLabel>
+              <Select
+                required
+                labelId="approved"
+                name="approved"
+                id="approved"
+                value={editUserData.approved}
+                onChange={handleChange}
+                autoWidth
+                label="משתמש מאושר"
+                sx={{ height: 50, minWidth: 150 }}
+              >
+                <MenuItem value={false}>לא מאושר</MenuItem>
+                <MenuItem value={true}>מאושר</MenuItem>
+              </Select>
+            </FormControl>
+          </MDBox>
 
           <MDBox
             sx={{
