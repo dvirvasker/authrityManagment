@@ -11,6 +11,7 @@ const {
   getRequestFullData,
   getRequestFullDataID,
   getRequestFullDataByFrame,
+  getRequestFullDataByPikod,
   getDashboardData,
   getDashboardDataGraph,
   getRequestFullDataByStatus,
@@ -36,6 +37,7 @@ router.post(
 router.post("/getRequestFullDataByStatus", getRequestFullDataByStatus);
 
 router.post("/getRequestFullDataByFrame/:id", getRequestFullDataByFrame);
+router.post("/getRequestFullDataByPikod/:id", getRequestFullDataByPikod);
 router.post("/getRequestFullDataID/:id", getRequestFullDataID);
 router.get("/find", find);
 router.get("/find/:id", findById);

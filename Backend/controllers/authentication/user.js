@@ -61,16 +61,19 @@ exports.usersbyrole = (req, res) => {
     .catch((err) => res.status(400).json("Error: " + err));
 };
 
-exports.getEmilListSourceHoli = (req, res) => {
-  User.find({ admin: "3", source_holi: req.body.source_holi })
-    .then((u) => {
-      const users = u.map((user) => {
-        return `${user.personalnumber}@army.idf.il`;
-      });
-      console.log(u);
-      return res.json(users);
-    })
-    .catch((err) => res.status(400).json("Error: " + err));
+exports.getEmilLusertype = (type) => {
+  return new Promise((resolve, reject) => {
+    User.find({ admin: type })
+      .then((u) => {
+        const users = u.map((user) => {
+          return `${user.personalnumber}@army.idf.il`;
+        });
+        // console.log("statusMail - users:");
+        // console.log(users);
+        resolve(users); // Resolve the promise with the result
+      })
+      .catch((err) => reject(err)); // Reject the promise if an error occurs
+  });
 };
 
 exports.getinspectors = (req, res) => {

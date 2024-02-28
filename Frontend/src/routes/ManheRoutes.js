@@ -57,8 +57,17 @@ import AboutPage from "views/aboutpage/AboutPage";
 // import Error404 from "views/Error404";
 import RequestTable from "layouts/tables/requestTable";
 import AdminManagementTable from "layouts/tables/userManagementTable";
+import AuthrityDashborad from "layouts/dashboard/authrityDashboradFrontend";
 
 const ManheRoutes = [
+  {
+    type: "collapse",
+    name: "דשבורד",
+    key: "dashboard",
+    icon: <Icon fontSize="small">dashboard</Icon>,
+    route: "/dashboard",
+    component: <AuthrityDashborad />,
+  },
   {
     type: "collapse",
     name: "בקשות המערכת",
@@ -69,15 +78,15 @@ const ManheRoutes = [
   },
   {
     type: "collapse",
-    name: "הוראת זימון",
+    name: 'מסך תפעול בה"ד 20',
     key: "RequestTableDateAppointmnet",
     icon: <Icon fontSize="small">edit_calendar</Icon>,
     route: "/RequestTableDateAppointmnet",
-    component: <RequestTable requestType={["50"]} titleTable="RequestTableDateAppointmnet" />,
+    component: <RequestTable requestType={["25", "50"]} titleTable="RequestTableDateAppointmnet" />,
   },
   {
     type: "collapse",
-    name: "סיכום הסמכות",
+    name: "מסך ניהול הסמכות",
     key: "RequestTableSummary",
     icon: <Icon fontSize="small">description</Icon>,
     route: "/RequestTableSummary",

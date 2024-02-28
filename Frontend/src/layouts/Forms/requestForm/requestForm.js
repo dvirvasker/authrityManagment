@@ -71,6 +71,7 @@ import {
   Col,
   Container,
   Form,
+  FormFeedback,
   FormGroup,
   FormText,
   Input,
@@ -79,7 +80,6 @@ import {
   InputGroupText,
   Label,
   Row,
-  FormFeedback,
 } from "reactstrap";
 
 // Material Dashboard 2 React Components
@@ -198,6 +198,7 @@ export default function RequestForm() {
   const [files, setFiles] = useState([]);
 
   const [professionIdList, setProfessionIdList] = useState([]);
+  const [existingProfessionIdList, setExistingProfessionIdList] = useState([]);
   const [relationshipList, setRelationshipList] = useState([]);
   const [gdodList, setGdodList] = useState([]);
   const [temptasks, settemptasks] = useState({});
@@ -279,7 +280,20 @@ export default function RequestForm() {
       .catch((error) => {
         console.log(error);
       });
-
+    // bhd-66
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/existingProfession/fullData`)
+      .then((response) => {
+        const temp = response.data.map((item) => ({
+          label: `${item.name} - ${item.number}`,
+          id: item._id,
+        }));
+        setExistingProfessionIdList(temp);
+        // console.log(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
     // axios
     //   .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod`)
     //   .then((response) => {
@@ -294,7 +308,7 @@ export default function RequestForm() {
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
       .then((response) => {
         // console.log("מדפיס מערך פיקודים");
-        console.log(response.data.data);
+        // console.log(response.data.data);
         setBankData(response.data.data);
         setPikods(
           Object.entries(response.data.data.Unit_bank.pikods).map(([key, value]) => ({
@@ -814,7 +828,7 @@ export default function RequestForm() {
                 firstName: data.firstName,
                 lastName: data.lastName,
                 rank: data.rank,
-                existingProfessionId: data.existingProfessionId,
+                existingProfessionId: data.existingProfessionId.id,
                 existingStageId: data.existingStageId,
                 declaration: data.declaration,
                 fullNameCreator: data.fullNameCreator,
@@ -852,7 +866,7 @@ export default function RequestForm() {
               };
 
               setCurrentMSD(msd);
-              console.log(requestData);
+              // console.log(requestData);
               axios
                 .post(`http://localhost:5000/authrityManagmentAPI/Request/add`, requestData)
                 .then((response) => {
@@ -865,7 +879,23 @@ export default function RequestForm() {
                   });
                   // toast.success(`הטופס נשלח בהצלחה`);
                   // history.push(`/signin`);
-                  console.log(response.data);
+                  // console.log(response.data);
+                })
+                .then((responseForm) => {
+                  if (responseForm.data.status == 25) {
+                    axios
+                      .post(
+                        `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
+                        {
+                          requestID: responseForm.data.requestID,
+                          reportIDdb: responseForm.data._id,
+                          professionId: responseForm.data.professionId,
+                        }
+                      )
+                      .catch((error) => {
+                        console.log(error);
+                      });
+                  }
                 })
                 .catch((error) => {
                   console.log(error);
@@ -911,7 +941,7 @@ export default function RequestForm() {
             firstName: data.firstName,
             lastName: data.lastName,
             rank: data.rank,
-            existingProfessionId: data.existingProfessionId,
+            existingProfessionId: data.existingProfessionId.id,
             existingStageId: data.existingStageId,
             declaration: data.declaration,
             fullNameCreator: data.fullNameCreator,
@@ -964,6 +994,22 @@ export default function RequestForm() {
               // history.push(`/signin`);
               // console.log(response.data);
             })
+            .then((responseForm) => {
+              if (responseForm.data.status == 25) {
+                axios
+                  .post(
+                    `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
+                    {
+                      requestID: responseForm.data.requestID,
+                      reportIDdb: responseForm.data._id,
+                      professionId: responseForm.data.professionId,
+                    }
+                  )
+                  .catch((error) => {
+                    console.log(error);
+                  });
+              }
+            })
             .catch((error) => {
               console.log(error);
               setData({
@@ -993,7 +1039,7 @@ export default function RequestForm() {
             firstName: data.firstName,
             lastName: data.lastName,
             rank: data.rank,
-            existingProfessionId: data.existingProfessionId,
+            existingProfessionId: data.existingProfessionId.id,
             existingStageId: data.existingStageId,
             declaration: data.declaration,
             fullNameCreator: data.fullNameCreator,
@@ -1031,7 +1077,7 @@ export default function RequestForm() {
           };
 
           setCurrentMSD(msd);
-          console.log(requestData);
+          // console.log(requestData);
           axios
             .post(`http://localhost:5000/authrityManagmentAPI/Request/add`, requestData)
             .then((response) => {
@@ -1044,7 +1090,23 @@ export default function RequestForm() {
               });
               // toast.success(`הטופס נשלח בהצלחה`);
               // history.push(`/signin`);
-              console.log(response.data);
+              // console.log(response.data);
+            })
+            .then((responseForm) => {
+              if (responseForm.data.status == 25) {
+                axios
+                  .post(
+                    `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
+                    {
+                      requestID: responseForm.data.requestID,
+                      reportIDdb: responseForm.data._id,
+                      professionId: responseForm.data.professionId,
+                    }
+                  )
+                  .catch((error) => {
+                    console.log(error);
+                  });
+              }
             })
             .catch((error) => {
               console.log(error);
@@ -1072,7 +1134,7 @@ export default function RequestForm() {
         firstName: data.firstName,
         lastName: data.lastName,
         rank: data.rank,
-        existingProfessionId: data.existingProfessionId,
+        existingProfessionId: data.existingProfessionId.id,
         existingStageId: data.existingStageId,
         declaration: data.declaration,
         fullNameCreator: data.fullNameCreator,
@@ -1124,6 +1186,22 @@ export default function RequestForm() {
           // toast.success(`הטופס נשלח בהצלחה`);
           // history.push(`/signin`);
           // console.log(response.data);
+        })
+        .then((responseForm) => {
+          if (responseForm.data.status == 25) {
+            axios
+              .post(
+                `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
+                {
+                  requestID: responseForm.data.requestID,
+                  reportIDdb: responseForm.data._id,
+                  professionId: responseForm.data.professionId,
+                }
+              )
+              .catch((error) => {
+                console.log(error);
+              });
+          }
         })
         .catch((error) => {
           console.log(error);
@@ -1444,18 +1522,19 @@ export default function RequestForm() {
                       }}
                     >
                       <h6 style={{}}>מקצוע קיים</h6>
-                      <Input
+                      {/* <Input
                         laceholder="מקצוע קיים"
                         type="string"
                         name="existingProfessionId"
                         value={data.existingProfessionId}
                         onChange={handleChange}
-                      />
-                      {/* <Autocomplete
+                      /> */}
+                      {/* bhd-66  */}
+                      <Autocomplete
                         disablePortal
                         id="existingProfessionId"
                         name="existingProfessionId"
-                        options={professionIdList}
+                        options={existingProfessionIdList}
                         value={data.existingProfessionId}
                         selectOnFocus
                         onChange={(event, newValue) => {
@@ -1463,11 +1542,10 @@ export default function RequestForm() {
                           setData({
                             ...data,
                             existingProfessionId: newValue != null ? newValue : "",
-                            existingStageId: "",
                           });
                         }} // sx={{ width: 300 }}
                         renderInput={(params) => <TextField {...params} label="בחר" />}
-                      /> */}
+                      />
                     </Col>
                     <Col
                       style={{
