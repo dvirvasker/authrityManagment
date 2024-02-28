@@ -264,7 +264,7 @@ const sendUser1user2NewRequestMail = (mails, requestID, reportIDdb) => {
         var mailOptions = {
           from: process.env.MAIL,
           to: mails,
-          subject: `  נפתחה בקשה חדשה במערכת שמספר: ${requestID}`,
+          subject: `  נפתחה בקשה חדשה במערכת שמספרה: ${requestID}`,
           html: data,
           attachments: [
             {
