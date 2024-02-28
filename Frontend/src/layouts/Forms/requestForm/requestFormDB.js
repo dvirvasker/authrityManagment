@@ -129,7 +129,12 @@ export default function RequestFormDB() {
   });
 
   const [reportData, setReportData] = useState({ requiredTasks: ["מבחן בטיחות"] });
+  const [existingProfessionIdList, setExistingProfessionIdList] = useState([]);
   const [professionIdList, setProfessionIdList] = useState([]);
+  const [currentExistingProfessionId, setCurrentExistingProfessionId] = useState({
+    label: "",
+    id: "",
+  });
   const [currentProfessionId, setCurrentProfessionId] = useState({
     label: "",
     id: "",
@@ -231,7 +236,9 @@ export default function RequestFormDB() {
   }, []);
 
   useEffect(() => {
+    let exisitingProfessionIdTemp = "";
     let professionIdTemp = "";
+    let flag = false;
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/Request/find/${params.id}`)
       .then((response2) => {
@@ -241,6 +248,9 @@ export default function RequestFormDB() {
           setReportData({ ...response2.data });
         }
         professionIdTemp = response2.data.professionId;
+        console.log(professionIdTemp)
+        exisitingProfessionIdTemp = response2.data.existingProfessionId;
+        console.log(exisitingProfessionIdTemp)
         if (
           Object.keys(bankData).length !== 0 &&
           (response2.data.gdodId != undefined || response2.data.gdodId != "")
@@ -297,6 +307,32 @@ export default function RequestFormDB() {
               setCurrentProfessionId(item);
             }
           });
+        }
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+      axios
+      .get(`http://localhost:5000/authrityManagmentAPI/existingProfession/fullData`)
+      .then((response) => {
+        const temp = response.data.map((item) => ({
+          label: `${item.name} - ${item.number}`,
+          id: item._id,
+        }));
+        setExistingProfessionIdList(temp);
+        // console.log(response.data);
+        if (exisitingProfessionIdTemp !== "") {
+          temp.forEach((item) => {
+            if (item.id === exisitingProfessionIdTemp) {
+              setCurrentExistingProfessionId(item);
+              flag = true;
+            }
+          }
+
+          );
+          if(!flag){
+            setCurrentExistingProfessionId({label:exisitingProfessionIdTemp, id:"notExistingProfession"});
+          }
         }
       })
       .catch((error) => {
@@ -1163,13 +1199,31 @@ export default function RequestFormDB() {
                       }}
                     >
                       <h6 style={{}}>מקצוע קיים</h6>
-                      <Input
+                      {/* <Input
                         placeholder="מקצוע קיים"
                         type="string"
                         name="existingProfessionId"
-                        value={reportData.existingProfessionId}
+                        value={currentExistingProfessionId}
                         onChange={handleChange}
                         disabled
+                      /> */}
+                      <Autocomplete
+                        disablePortal
+                        id="existingProfessionId"
+                        name="existingProfessionId"
+                        options={existingProfessionIdList}
+                        value={currentExistingProfessionId}
+                        selectOnFocus
+                        disabled
+                        onChange={(event, newValue) => {
+                          console.log(newValue);
+                          setData({
+                            ...reportData,
+                            professionId: newValue,
+                          });
+                          setCurrentExistingProfessionId(newValue);
+                        }} // sx={{ width: 300 }}
+                        renderInput={(params) => <TextField {...params} label="בחר" />}
                       />
                     </Col>
                     <Col

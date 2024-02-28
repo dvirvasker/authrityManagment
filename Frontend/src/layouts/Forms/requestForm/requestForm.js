@@ -198,7 +198,7 @@ export default function RequestForm() {
   const [files, setFiles] = useState([]);
 
   const [professionIdList, setProfessionIdList] = useState([]);
-  const [existingProfessionIdList, setExistingProfessionIdList] = useState([])
+  const [existingProfessionIdList, setExistingProfessionIdList] = useState([]);
   const [relationshipList, setRelationshipList] = useState([]);
   const [gdodList, setGdodList] = useState([]);
   const [temptasks, settemptasks] = useState({});
@@ -280,19 +280,20 @@ export default function RequestForm() {
       .catch((error) => {
         console.log(error);
       });
-      // bhd-66 axios
-      // .get(`http://localhost:5000/authrityManagmentAPI/existingProfession/fullData`)
-      // .then((response) => {
-      //   const temp = response.data.map((item) => ({
-      //     label: `${item.name} - ${item.number}`,
-      //     id: item._id,
-      //   }));
-      //   setExistingProfessionIdList(temp);
-      //   // console.log(response.data);
-      // })
-      // .catch((error) => {
-      //   console.log(error);
-      // });
+    // bhd-66
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/existingProfession/fullData`)
+      .then((response) => {
+        const temp = response.data.map((item) => ({
+          label: `${item.name} - ${item.number}`,
+          id: item._id,
+        }));
+        setExistingProfessionIdList(temp);
+        // console.log(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
     // axios
     //   .get(`http://localhost:5000/authrityManagmentAPI/Gdod/gdod`)
     //   .then((response) => {
@@ -827,7 +828,7 @@ export default function RequestForm() {
                 firstName: data.firstName,
                 lastName: data.lastName,
                 rank: data.rank,
-                existingProfessionId: data.existingProfessionId,
+                existingProfessionId: data.existingProfessionId.id,
                 existingStageId: data.existingStageId,
                 declaration: data.declaration,
                 fullNameCreator: data.fullNameCreator,
@@ -924,7 +925,7 @@ export default function RequestForm() {
             firstName: data.firstName,
             lastName: data.lastName,
             rank: data.rank,
-            existingProfessionId: data.existingProfessionId,
+            existingProfessionId: data.existingProfessionId.id,
             existingStageId: data.existingStageId,
             declaration: data.declaration,
             fullNameCreator: data.fullNameCreator,
@@ -1006,7 +1007,7 @@ export default function RequestForm() {
             firstName: data.firstName,
             lastName: data.lastName,
             rank: data.rank,
-            existingProfessionId: data.existingProfessionId,
+            existingProfessionId: data.existingProfessionId.id,
             existingStageId: data.existingStageId,
             declaration: data.declaration,
             fullNameCreator: data.fullNameCreator,
@@ -1085,7 +1086,7 @@ export default function RequestForm() {
         firstName: data.firstName,
         lastName: data.lastName,
         rank: data.rank,
-        existingProfessionId: data.existingProfessionId,
+        existingProfessionId: data.existingProfessionId.id,
         existingStageId: data.existingStageId,
         declaration: data.declaration,
         fullNameCreator: data.fullNameCreator,
@@ -1457,15 +1458,15 @@ export default function RequestForm() {
                       }}
                     >
                       <h6 style={{}}>מקצוע קיים</h6>
-                      <Input
+                      {/* <Input
                         laceholder="מקצוע קיים"
                         type="string"
                         name="existingProfessionId"
                         value={data.existingProfessionId}
                         onChange={handleChange}
-                      />
-                      {
-                      /* bhd-66 <Autocomplete
+                      /> */}
+                      {/* bhd-66  */}
+                      <Autocomplete
                         disablePortal
                         id="existingProfessionId"
                         name="existingProfessionId"
@@ -1480,25 +1481,7 @@ export default function RequestForm() {
                           });
                         }} // sx={{ width: 300 }}
                         renderInput={(params) => <TextField {...params} label="בחר" />}
-                      /> */}
-                      {/* make select with his own collection bhd-66 */}
-                      {/* <Autocomplete
-                        disablePortal
-                        id="existingProfessionId"
-                        name="existingProfessionId"
-                        options={professionIdList}
-                        value={data.existingProfessionId}
-                        selectOnFocus
-                        onChange={(event, newValue) => {
-                          // console.log(newValue);
-                          setData({
-                            ...data,
-                            existingProfessionId: newValue != null ? newValue : "",
-                            existingStageId: "",
-                          });
-                        }} // sx={{ width: 300 }}
-                        renderInput={(params) => <TextField {...params} label="בחר" />}
-                      /> */}
+                      />
                     </Col>
                     <Col
                       style={{

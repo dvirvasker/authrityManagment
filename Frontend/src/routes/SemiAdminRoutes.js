@@ -56,17 +56,8 @@ import Icon from "@mui/material/Icon";
 import AboutPage from "views/aboutpage/AboutPage";
 // import Error404 from "views/Error404";
 import RequestTable from "layouts/tables/requestTable";
-import AuthrityDashborad from "layouts/dashboard/authrityDashboradFrontend";
 
 const SemiAdminRoutes = [
-  {
-    type: "collapse",
-    name: "דשבורד",
-    key: "dashboard",
-    icon: <Icon fontSize="small">dashboard</Icon>,
-    route: "/dashboard",
-    component: <AuthrityDashborad />,
-  },
   {
     type: "collapse",
     name: "בקשות המערכת",
