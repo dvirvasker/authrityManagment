@@ -312,7 +312,8 @@ function Dashboard() {
   const statusesArr = [
     { name: "ממתין להתייחסות בה'ד 20", value: "25", color: "info" },
     { name: "ממתין לזימון", value: "50", color: "warning" },
-    { name: "ביצע מבחן", value: "75", color: "primary" },
+    { name: "נקבע זימון", value: "75", color: "primary" },
+    { name: "ביצע מבחן", value: "85", color: "info" },
     { name: "הוסמך", value: "100", color: "success" },
     { name: "לא עומד בקריטריונים", value: "888", color: "error" },
     { name: "לא הוסמך", value: "999", color: "error" },
@@ -321,9 +322,10 @@ function Dashboard() {
     ["25"]: 0,
     ["50"]: 1,
     ["75"]: 2,
-    ["100"]: 3,
-    ["888"]: 4,
-    ["999"]: 5,
+    ["85"]: 3,
+    ["100"]: 4,
+    ["888"]: 5,
+    ["999"]: 6,
   };
   let numOfAllCreatedRequestToday = 0;
   let numOfAllOpenRequest = 0;

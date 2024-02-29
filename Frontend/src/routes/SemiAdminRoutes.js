@@ -64,7 +64,12 @@ const SemiAdminRoutes = [
     key: "RequestTable",
     icon: <Icon fontSize="small">topic</Icon>,
     route: "/RequestTable",
-    component: <RequestTable requestType={[]} titleTable="RequestTable" />,
+    component: (
+      <RequestTable
+        requestType={["25", "50", "75", "85", "100", "888", "999"]}
+        titleTable="RequestTable"
+      />
+    ),
   },
   {
     type: "collapse",
