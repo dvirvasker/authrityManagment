@@ -531,7 +531,7 @@ const requestTable = (props) => {
               <Grid container justifyContent="flex-end">
                 {/* <Link to="/UploadEcxelFile"> */}
                 {props.requestType === "all" ||
-                  (props.requestType.length == 0 && (
+                  (props.requestType.length == 7 && (
                     <Grid item xs={2} md={1} xl={0.5}>
                       <Tooltip title="הוסף בקשה חדשה" arrow>
                         <MDButton
