@@ -285,7 +285,10 @@ export default function data(
     // console.log(axiosStr);
     // console.log(requestType);
     axios
-      .post(axiosStr, { status: requestType.length == 0 ? [] : requestType })
+      .post(axiosStr, {
+        status: requestType.length == 0 ? [] : requestType,
+        gdods: user.admin != 5 ? [] : bankData.Unit_bank.Top[user.pikod],
+      })
       .then((response) => {
         if (Object.keys(bankData).length !== 0) {
           response.data.forEach((r) => {

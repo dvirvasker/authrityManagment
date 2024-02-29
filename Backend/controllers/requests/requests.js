@@ -7,7 +7,6 @@ const { getUnitTree } = require("../../on_run_req/getUnitTree");
 //unit bank for the getbanks response
 let Unit_bank = {};
 
-
 //TODO - add aggregate function to get all requests with their stages, frames and professions....
 exports.find = (req, res) => {
   Request.find((err, request) => {
@@ -253,12 +252,9 @@ exports.getRequestFullDataByFrame = (req, res) => {
     .catch((err) => res.status(400).json("Error: " + err));
 };
 
-
-  
-exports.getRequestFullDataByPikod = async(req, res) => {
-
+exports.getRequestFullDataByPikod = async (req, res) => {
   const pikodId = req.params.id;
-//for the army
+  //for the army
   // try{
   //   const Unit_bank = await fetch("http://the docker api ip here/api/get_banks")
   //   Unit_bank = res.data.Unit_bank
@@ -266,21 +262,21 @@ exports.getRequestFullDataByPikod = async(req, res) => {
   // catch{
   //   console.log("problem with the api")
   // }
-//for the local
-  Unit_bank = await getUnitTree();
-  
-//for both
-  let gdods = Unit_bank.Top[pikodId];
+  //for the local
+  // Unit_bank = await getUnitTree();
 
+  //for both
+  // let gdods = Unit_bank.Top[pikodId];
+  const { gdods } = req.body;
 
   const piple = [
     {
       $match: {
         gdodId: {
-          $in: gdods // Checks if the gdodId of the request is present in the object
+          $in: gdods, // Checks if the gdodId of the request is present in the object
         },
-      }
-    },
+      },
+    },
     {
       $addFields: {
         stageId_id: {
