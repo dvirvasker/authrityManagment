@@ -880,32 +880,20 @@ export default function RequestForm() {
                   // toast.success(`הטופס נשלח בהצלחה`);
                   // history.push(`/signin`);
                   // console.log(response.data);
-                })
-                .then((responseForm) => {
-                  if (responseForm.data.status == 25) {
+                  if (response.data.status == 25) {
                     axios
                       .post(
                         `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
                         {
-                          requestID: responseForm.data.requestID,
-                          reportIDdb: responseForm.data._id,
-                          professionId: responseForm.data.professionId,
+                          requestID: response.data.requestID,
+                          reportIDdb: response.data._id,
+                          professionId: response.data.professionId,
                         }
                       )
                       .catch((error) => {
                         console.log(error);
                       });
                   }
-                })
-                .catch((error) => {
-                  console.log(error);
-                  setData({
-                    ...data,
-                    errortype: error.response,
-                    loading: false,
-                    error: true,
-                    NavigateToReferrer: false,
-                  });
                 });
             })
             .catch((error) => {
@@ -993,32 +981,20 @@ export default function RequestForm() {
               // toast.success(`הטופס נשלח בהצלחה`);
               // history.push(`/signin`);
               // console.log(response.data);
-            })
-            .then((responseForm) => {
-              if (responseForm.data.status == 25) {
+              if (response.data.status == 25) {
                 axios
                   .post(
                     `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
                     {
-                      requestID: responseForm.data.requestID,
-                      reportIDdb: responseForm.data._id,
-                      professionId: responseForm.data.professionId,
+                      requestID: response.data.requestID,
+                      reportIDdb: response.data._id,
+                      professionId: response.data.professionId,
                     }
                   )
                   .catch((error) => {
                     console.log(error);
                   });
               }
-            })
-            .catch((error) => {
-              console.log(error);
-              setData({
-                ...data,
-                errortype: error.response,
-                loading: false,
-                error: true,
-                NavigateToReferrer: false,
-              });
             });
         })
         .catch((error) => {
@@ -1091,32 +1067,20 @@ export default function RequestForm() {
               // toast.success(`הטופס נשלח בהצלחה`);
               // history.push(`/signin`);
               // console.log(response.data);
-            })
-            .then((responseForm) => {
-              if (responseForm.data.status == 25) {
+              if (response.data.status == 25) {
                 axios
                   .post(
                     `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
                     {
-                      requestID: responseForm.data.requestID,
-                      reportIDdb: responseForm.data._id,
-                      professionId: responseForm.data.professionId,
+                      requestID: response.data.requestID,
+                      reportIDdb: response.data._id,
+                      professionId: response.data.professionId,
                     }
                   )
                   .catch((error) => {
                     console.log(error);
                   });
               }
-            })
-            .catch((error) => {
-              console.log(error);
-              setData({
-                ...data,
-                errortype: error.response,
-                loading: false,
-                error: true,
-                NavigateToReferrer: false,
-              });
             });
         })
         .catch((error) => {
@@ -1186,32 +1150,20 @@ export default function RequestForm() {
           // toast.success(`הטופס נשלח בהצלחה`);
           // history.push(`/signin`);
           // console.log(response.data);
-        })
-        .then((responseForm) => {
-          if (responseForm.data.status == 25) {
+          if (response.data.status == 25) {
             axios
               .post(
                 `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
                 {
-                  requestID: responseForm.data.requestID,
-                  reportIDdb: responseForm.data._id,
-                  professionId: responseForm.data.professionId,
+                  requestID: response.data.requestID,
+                  reportIDdb: response.data._id,
+                  professionId: response.data.professionId,
                 }
               )
               .catch((error) => {
                 console.log(error);
               });
           }
-        })
-        .catch((error) => {
-          console.log(error);
-          setData({
-            ...data,
-            errortype: error.response,
-            loading: false,
-            error: true,
-            NavigateToReferrer: false,
-          });
         });
     }
   };

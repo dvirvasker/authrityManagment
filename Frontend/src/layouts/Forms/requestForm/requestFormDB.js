@@ -329,7 +329,7 @@ export default function RequestFormDB() {
 
           );
           if(!flag){
-            setCurrentExistingProfessionId({label:exisitingProfessionIdTemp, id:"notExistingProfession"});
+            setCurrentExistingProfessionId({label:exisitingProfessionIdTemp, id:exisitingProfessionIdTemp});
           }
         }
       })
@@ -1217,7 +1217,7 @@ export default function RequestFormDB() {
                           console.log(newValue);
                           setData({
                             ...reportData,
-                            professionId: newValue,
+                            existingProfessionId: newValue,
                           });
                           setCurrentExistingProfessionId(newValue);
                         }} // sx={{ width: 300 }}
