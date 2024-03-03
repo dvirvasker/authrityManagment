@@ -274,7 +274,9 @@ export default function data(
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData`;
       }
     } else if (requestType.length != 0) {
-      if (user.admin == "1") {
+      if (user.admin == "4") {
+        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumber}`;
+      } else if (user.admin == "1") {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatusByFrame/${user.frame}`;
       } else if (user.admin == "5") {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByPikod/${user.pikod}`;

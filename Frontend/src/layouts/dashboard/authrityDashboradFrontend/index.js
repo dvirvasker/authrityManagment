@@ -336,7 +336,7 @@ function Dashboard() {
   let numOfAllOpenRequest = 0;
   let numOf25Precents = 0;
   let numOf50Precents = 0;
-  const statusDataArr = [0, 0, 0, 0, 0, 0];
+  const statusDataArr = [0, 0, 0, 0, 0, 0, 0];
   const topProfessionsArr = {};
   const stages = {};
   requestsData.forEach((requestElement) => {
