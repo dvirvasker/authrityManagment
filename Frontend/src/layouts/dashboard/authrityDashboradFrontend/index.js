@@ -138,7 +138,7 @@ function Dashboard() {
 
   // מכניס את כל היחידות מהבנק
   useMemo(async () => {
-    if (user.admin == "0" || user.admin == "2") {
+    if (user.admin == "0" || user.admin == "2" || user.admin == "3") {
       axios
         .post(`http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData`)
         .then(async (response) => {
