@@ -327,6 +327,10 @@ const requestTable = (props) => {
         ? (tempdata_to_excel[i].stageId_m = tempdata_to_excel[i].stageId)
         : (tempdata_to_excel[i].stageId_m = " ");
 
+      tempdata_to_excel[i].serviceType
+        ? (tempdata_to_excel[i].serviceType_m = tempdata_to_excel[i].serviceType)
+        : (tempdata_to_excel[i].serviceType_m = " ");
+
       tempdata_to_excel[i].appointmentDate
         ? (tempdata_to_excel[i].appointmentDate_m = tempdata_to_excel[i].appointmentDate)
         : (tempdata_to_excel[i].appointmentDate_m = " ");
@@ -376,6 +380,8 @@ const requestTable = (props) => {
 
       delete tempdata_to_excel[i].professionId;
       delete tempdata_to_excel[i].stageId;
+      delete tempdata_to_excel[i].serviceType;
+
       delete tempdata_to_excel[i].appointmentDate;
       delete tempdata_to_excel[i].updatedAt;
       delete tempdata_to_excel[i].createdAt;
@@ -422,6 +428,7 @@ const requestTable = (props) => {
 
       professionId_m: "מקצוע מבוקש",
       stageId_m: "שלב מקצועי מבוקש",
+      serviceType_m: "סוג שירות",
 
       appointmentDate_m: "תאריך זימון",
 

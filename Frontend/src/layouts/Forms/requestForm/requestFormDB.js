@@ -202,6 +202,12 @@ export default function RequestFormDB() {
     { id: "12", value: "12" },
   ];
 
+  const serviceOption = [
+    { id: "sadir", value: "חובה" },
+    { id: "keva", value: "קבע" },
+    { id: "miloohim", value: "מילואים" },
+  ];
+
   useEffect(() => {
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
@@ -310,7 +316,7 @@ export default function RequestFormDB() {
       .catch((error) => {
         console.log(error);
       });
-      axios
+    axios
       .get(`http://localhost:5000/authrityManagmentAPI/existingProfession/fullData`)
       .then((response) => {
         const temp = response.data.map((item) => ({
@@ -325,11 +331,12 @@ export default function RequestFormDB() {
               setCurrentExistingProfessionId(item);
               flag = true;
             }
-          }
-
-          );
-          if(!flag){
-            setCurrentExistingProfessionId({label:exisitingProfessionIdTemp, id:exisitingProfessionIdTemp});
+          });
+          if (!flag) {
+            setCurrentExistingProfessionId({
+              label: exisitingProfessionIdTemp,
+              id: exisitingProfessionIdTemp,
+            });
           }
         }
       })
@@ -692,6 +699,7 @@ export default function RequestFormDB() {
       rank: reportData.rank,
       existingProfessionId: reportData.existingProfessionId,
       existingStageId: reportData.existingStageId,
+      existingServiceType: reportData.serviceType,
       declaration: reportData.declaration,
       fullNameCreator: reportData.fullNameCreator,
       requestID: reportData.requestID,
@@ -966,17 +974,17 @@ export default function RequestFormDB() {
       flag = false;
     } else if (user.admin == 0 || user.admin == 1 || user.admin == 2) {
       flag = false;
-    // } else if (user.admin == 2) {
-    //   if (
-    //     inputName === "standInCritia" ||
-    //     inputName === "requiredTasks" ||
-    //     inputName === "note" ||
-    //     inputName === "appointmentDate"
-    //   ) {
-    //     flag = false;
-    //   } else {
-    //     flag = true;
-    //   }
+      // } else if (user.admin == 2) {
+      //   if (
+      //     inputName === "standInCritia" ||
+      //     inputName === "requiredTasks" ||
+      //     inputName === "note" ||
+      //     inputName === "appointmentDate"
+      //   ) {
+      //     flag = false;
+      //   } else {
+      //     flag = true;
+      //   }
     } else if (user.admin == 3 || user.admin == 4 || user.admin == 5) {
       flag = true;
     }
@@ -1244,6 +1252,30 @@ export default function RequestFormDB() {
                         {stageOption.map((rank) => (
                           <>
                             <option value={rank.id}>{rank.value}</option>
+                          </>
+                        ))}
+                      </Input>
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>סוג שירות</h6>
+                      <Input
+                        placeholder="סוג שירות"
+                        type="select"
+                        name="existingServiceType"
+                        value={reportData.serviceType}
+                        onChange={handleChange}
+                        disabled
+                      >
+                        <option value="בחר">בחר</option>
+                        {serviceOption.map((service) => (
+                          <>
+                            <option value={service.id}>{service.value}</option>
                           </>
                         ))}
                       </Input>

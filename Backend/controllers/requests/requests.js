@@ -253,7 +253,6 @@ exports.getRequestFullDataByFrame = (req, res) => {
 };
 
 exports.getRequestFullDataByPikod = async (req, res) => {
-  const pikodId = req.params.id;
   //for the army
   // try{
   //   const Unit_bank = await fetch("http://the docker api ip here/api/get_banks")
@@ -267,6 +266,7 @@ exports.getRequestFullDataByPikod = async (req, res) => {
 
   //for both
   // let gdods = Unit_bank.Top[pikodId];
+  
   const { gdods } = req.body;
 
   const piple = [
@@ -341,6 +341,7 @@ exports.getRequestFullDataByPikod = async (req, res) => {
       res.json(cf); //? removing all unnecessary arrays from the original array
     })
     .catch((err) => res.status(400).json("Error: " + err));
+  
 };
 
 exports.getRequestFullDataByStatusByFrame = (req, res) => {
@@ -829,6 +830,7 @@ exports.create = (req, res) => {
 
   const existingProfessionId = req.body.existingProfessionId;
   const existingStageId = req.body.existingStageId;
+  const serviceType = req.body.existingServiceType;
   const declaration = req.body.declaration;
 
   const gdodId = req.body.gdodId;
@@ -859,7 +861,6 @@ exports.create = (req, res) => {
 
   const status = req.body.status;
   const isQualified = req.body.isQualified;
-
   const request = new Request({
     requestID,
     firstName,
@@ -871,6 +872,7 @@ exports.create = (req, res) => {
     fullNameCreator,
     existingProfessionId,
     existingStageId,
+    serviceType,
     declaration,
 
     gdodId,
@@ -925,6 +927,7 @@ exports.update = (req, res) => {
 
     request.existingProfessionId = req.body.existingProfessionId;
     request.existingStageId = req.body.existingStageId;
+    request.serviceType = req.body.existingServiceType;
     request.personalnumberCreator = req.body.personalnumberCreator;
     request.fullNameCreator = req.body.fullNameCreator;
     request.personalnumber = req.body.personalnumber;

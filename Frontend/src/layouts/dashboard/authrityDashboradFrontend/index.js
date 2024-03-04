@@ -183,12 +183,22 @@ function Dashboard() {
         });
     } else if (user.admin == "5") {
       setChosenPikod(user.pikod);
+      let body;
+      if (bankData != {}) {
+        body = {
+          gdods: bankData.Unit_bank?.Top[user.pikod],
+        };
+        if (!body.gdods) {
+          body = {
+            gdods: ["999"],
+          };
+        }
+      }
+
       axios
         .post(
           `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByPikod/${user.pikod}`,
-          {
-            gdods: user.admin != 5 ? [] : bankData.Unit_bank.Top[user.pikod],
-          }
+          body
         )
         .then(async (response) => {
           if (response.data.length > 0) {

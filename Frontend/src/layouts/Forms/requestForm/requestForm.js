@@ -138,6 +138,12 @@ const stageOption = [
   { id: "12", value: "12" },
 ];
 
+const serviceOption = [
+  { id: "sadir", value: "חובה" },
+  { id: "keva", value: "קבע" },
+  { id: "miloohim", value: "מילואים" },
+];
+
 // console.log("Hozla Print Request Form");
 // console.log(user);
 
@@ -231,6 +237,7 @@ export default function RequestForm() {
     medicalProfile: 97,
     existingProfessionId: "",
     existingStageId: "",
+    existingServiceType: "",
 
     gdodId: "",
     professionId: "",
@@ -652,7 +659,10 @@ export default function RequestForm() {
       flag = false;
       ErrorReason.push("אנא בחר שלב מקצועי מבוקש לקידום ");
     }
-
+    if (data.existingServiceType == "") {
+      flag = false;
+      ErrorReason.push("אנא מלא סוג שירות ");
+    }
     if (
       data.professionId != "" &&
       data.professionId.stagesData.length != 0 &&
@@ -830,6 +840,7 @@ export default function RequestForm() {
                 rank: data.rank,
                 existingProfessionId: data.existingProfessionId.id,
                 existingStageId: data.existingStageId,
+                existingServiceType: data.existingServiceType,
                 declaration: data.declaration,
                 fullNameCreator: data.fullNameCreator,
                 personalnumberCreator: data.personalnumberCreator,
@@ -931,6 +942,7 @@ export default function RequestForm() {
             rank: data.rank,
             existingProfessionId: data.existingProfessionId.id,
             existingStageId: data.existingStageId,
+            existingServiceType: data.existingServiceType,
             declaration: data.declaration,
             fullNameCreator: data.fullNameCreator,
             personalnumberCreator: data.personalnumberCreator,
@@ -1017,6 +1029,7 @@ export default function RequestForm() {
             rank: data.rank,
             existingProfessionId: data.existingProfessionId.id,
             existingStageId: data.existingStageId,
+            existingServiceType: data.existingServiceType,
             declaration: data.declaration,
             fullNameCreator: data.fullNameCreator,
             personalnumberCreator: data.personalnumberCreator,
@@ -1100,6 +1113,7 @@ export default function RequestForm() {
         rank: data.rank,
         existingProfessionId: data.existingProfessionId.id,
         existingStageId: data.existingStageId,
+        existingServiceType: data.existingServiceType,
         declaration: data.declaration,
         fullNameCreator: data.fullNameCreator,
         personalnumberCreator: data.personalnumberCreator,
@@ -1518,6 +1532,29 @@ export default function RequestForm() {
                         {stageOption.map((rank) => (
                           <>
                             <option value={rank.id}>{rank.value}</option>
+                          </>
+                        ))}
+                      </Input>
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>סוג שירות</h6>
+                      <Input
+                        placeholder="סוג שירות"
+                        type="select"
+                        name="existingServiceType"
+                        value={data.existingServiceType}
+                        onChange={handleChange}
+                      >
+                        <option value="בחר">בחר</option>
+                        {serviceOption.map((service) => (
+                          <>
+                            <option value={service.id}>{service.value}</option>
                           </>
                         ))}
                       </Input>

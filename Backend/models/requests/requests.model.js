@@ -11,6 +11,7 @@ const requestSchema = new mongoose.Schema(
     rank: { type: String, required: true },
     existingProfessionId: { type: String, required: true },
     existingStageId: { type: String },
+    serviceType: { type: String },
     declaration: { type: Boolean, required: true },
     personalnumber: { type: String, required: true },
     personalnumberCreator: { type: String, required: true },
