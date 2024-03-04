@@ -67,6 +67,8 @@ let { user } = isAuthenticated();
 // ? Hozla user ==> 0
 // ? ToraHailit user ==> 3
 function EditUser() {
+  const validFirstCharacters = ["s", "m", "c", "o"];
+
   const params = useParams();
   const userId = params.id;
 
@@ -218,21 +220,26 @@ function EditUser() {
         textAlign="center"
       >
         <MDTypography variant="h1" fontWeight="medium" color="white" mt={1}>
-          {userId != "addUser" ? "שגיאה בעדכון" : data.errortype == "300"? "המשתמש כבר קיים, נסה לערוך במקום להוסיף":"שגיאה בהוספה"}
+          {userId != "addUser"
+            ? "שגיאה בעדכון"
+            : data.errortype == "300"
+            ? "המשתמש כבר קיים, נסה לערוך במקום להוסיף"
+            : "שגיאה בהוספה"}
         </MDTypography>
 
         <DialogContent>
           <MDTypography variant="h6" fontWeight="medium" color="white" mt={1}>
-          {userId != "addUser" ? "אנא נסה שינית מאוחר יותר" : "" }
+            {userId != "addUser" ? "אנא נסה שינית מאוחר יותר" : ""}
           </MDTypography>
-          { data.errortype != "300"?
-          <MDButton onClick={handleCloseErrorModal} variant="gradient" color="light">
-            סגירה
-          </MDButton>
-          : 
-          <MDButton onClick={handleCloseSuccsecModal} variant="gradient" color="light">
-            חזור לטבלת משתמשים
-          </MDButton>}
+          {data.errortype != "300" ? (
+            <MDButton onClick={handleCloseErrorModal} variant="gradient" color="light">
+              סגירה
+            </MDButton>
+          ) : (
+            <MDButton onClick={handleCloseSuccsecModal} variant="gradient" color="light">
+              חזור לטבלת משתמשים
+            </MDButton>
+          )}
         </DialogContent>
       </MDBox>
     </Dialog>
@@ -320,6 +327,8 @@ function EditUser() {
       // toast.error(ErrorReason);
     }
     const c = editUserData.personalnumber.charAt(0);
+    const theNumbers = editUserData.personalnumber.substring(1);
+
     if (
       editUserData.personalnumber.length < 8 ||
       editUserData.personalnumber === "" ||
@@ -334,7 +343,10 @@ function EditUser() {
       ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
       // toast.error(ErrorReason);
     }
-
+    if (!/^\d+$/.test(theNumbers)) {
+      flag = false;
+      ErrorReason.push("שבע הספרות המ.א לאחר האות צריכים להיות מספרים");
+    }
     if (flag !== true) {
       ErrorReason.forEach((reason) => {
         toast.error(reason);
@@ -395,10 +407,9 @@ function EditUser() {
         })
         .catch((error) => {
           console.log(error.message);
-          if(error.message == "Request failed with status code 300"){
+          if (error.message == "Request failed with status code 300") {
             setData({ ...data, errortype: "300", loading: false, error: true, successmsg: false });
-          }
-          else{
+          } else {
             setData({ ...data, loading: false, error: true, successmsg: false });
           }
         });
@@ -443,6 +454,16 @@ function EditUser() {
               value={editUserData.personalnumber}
               fullWidth
               inputProps={{ maxLength: 8 }}
+              error={
+                editUserData.personalnumber.length > 0 &&
+                !validFirstCharacters.includes(editUserData.personalnumber.charAt(0).toLowerCase())
+              }
+              helperText={
+                editUserData.personalnumber.length > 0 &&
+                !validFirstCharacters.includes(editUserData.personalnumber.charAt(0).toLowerCase())
+                  ? "smco נא להזין מספר אישי עם קידומת"
+                  : ""
+              }
             />
           </MDBox>
           <MDBox mb={2}>

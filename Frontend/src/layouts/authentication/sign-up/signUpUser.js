@@ -66,6 +66,7 @@ import { Form, Input } from "reactstrap";
 // ? ToraHailit user ==> 3
 function SignUpUser() {
   const navigate = useNavigate();
+  const validFirstCharacters = ["s", "m", "c", "o"];
 
   const [signUpData, setSignUpData] = useState({
     firstName: "",
@@ -296,6 +297,7 @@ function SignUpUser() {
       // toast.error(ErrorReason);
     }
     const c = signUpData.personalnumber.charAt(0);
+    const theNumbers = signUpData.personalnumber.substring(1);
     if (
       signUpData.personalnumber === "" ||
       signUpData.personalnumber.length < 8 ||
@@ -310,7 +312,10 @@ function SignUpUser() {
       ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
       // toast.error(ErrorReason);
     }
-
+    if (!/^\d+$/.test(theNumbers)) {
+      flag = false;
+      ErrorReason.push("שבע הספרות המ.א לאחר האות צריכים להיות מספרים");
+    }
     if (flag !== true) {
       ErrorReason.forEach((reason) => {
         toast.error(reason);
@@ -406,8 +411,17 @@ function SignUpUser() {
               label="מספר אישי"
               value={signUpData.personalnumber}
               fullWidth
-              helperText="s\m\c\o נא להזין מספר אישי עם קידומת"
               inputProps={{ maxLength: 8 }}
+              error={
+                signUpData.personalnumber.length > 0 &&
+                !validFirstCharacters.includes(signUpData.personalnumber.charAt(0).toLowerCase())
+              }
+              helperText={
+                signUpData.personalnumber.length > 0 &&
+                !validFirstCharacters.includes(signUpData.personalnumber.charAt(0).toLowerCase())
+                  ? "smco נא להזין מספר אישי עם קידומת"
+                  : ""
+              }
             />
           </MDBox>
           <MDBox mb={2}>

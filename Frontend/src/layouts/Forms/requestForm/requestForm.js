@@ -150,6 +150,7 @@ const serviceOption = [
 export default function RequestForm() {
   const params = useParams();
   const navigate = useNavigate();
+  const validFirstCharacters = ["s", "m", "c", "o"];
 
   // const currentDate = new Date();
   // console.log(currentDate);
@@ -610,6 +611,7 @@ export default function RequestForm() {
       ErrorReason.push("אנא הכנס דרגה");
     }
     const c = data.personalnumberCreator.charAt(0);
+    const theNumbers = data.personalnumber.substring(1);
 
     if (
       data.personalnumberCreator == "" ||
@@ -619,10 +621,14 @@ export default function RequestForm() {
         c.toLowerCase() === "c" ||
         c.toLowerCase() === "o" ||
         c.toLowerCase() === "m"
-      )
+      ) 
     ) {
       flag = false;
       ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
+    }
+    if (!/^\d+$/.test(theNumbers)){
+      flag = false;
+      ErrorReason.push("שבע הספרות המ.א לאחר האות צריכים להיות מספרים");
     }
 
     if (data.fullNameCreator == "") {
@@ -1362,10 +1368,22 @@ export default function RequestForm() {
                         value={data.personalnumberCreator}
                         onChange={handleChange}
                         maxlength="8"
+                        valid={validFirstCharacters.includes(
+                          data.personalnumberCreator.charAt(0).toLowerCase()
+                        )}
+                        invalid={
+                          data.personalnumberCreator.length > 0 &&
+                          !validFirstCharacters.includes(
+                            data.personalnumberCreator.charAt(0).toLowerCase()
+                          )
+                        }
                       />
-                      <h6 style={{ color: "gray", fontWeight: "unset" }}>
-                        s\m\c\o נא להזין מספר אישי עם קידומת
-                      </h6>
+                      {data.personalnumberCreator.length > 0 &&
+                        !validFirstCharacters.includes(
+                          data.personalnumberCreator.charAt(0).toLowerCase()
+                        ) && (
+                          <FormFeedback>התו הראשון חייב להיות 's', 'm', 'c' או 'o'</FormFeedback>
+                        )}
                     </Col>
                   </Row>
                   <h6 style={{ fontWeight: "bold" }}> פרטי מתמודד לקידום מקצועי</h6>
@@ -1904,7 +1922,22 @@ export default function RequestForm() {
                         value={data.signaturePersonalnumber}
                         onChange={handleChange}
                         maxlength="8"
+                        valid={validFirstCharacters.includes(
+                          data.signaturePersonalnumber.charAt(0).toLowerCase()
+                        )}
+                        invalid={
+                          data.signaturePersonalnumber.length > 0 &&
+                          !validFirstCharacters.includes(
+                            data.signaturePersonalnumber.charAt(0).toLowerCase()
+                          )
+                        }
                       />
+                      {data.signaturePersonalnumber.length > 0 &&
+                        !validFirstCharacters.includes(
+                          data.signaturePersonalnumber.charAt(0).toLowerCase()
+                        ) && (
+                          <FormFeedback>התו הראשון חייב להיות 's', 'm', 'c' או 'o'</FormFeedback>
+                        )}
                     </Col>
                     <Col
                       style={{
