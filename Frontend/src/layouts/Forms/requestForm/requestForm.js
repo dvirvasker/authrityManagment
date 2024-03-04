@@ -93,6 +93,7 @@ import {
   Select,
   TextField,
   Typography,
+  createFilterOptions,
 } from "@mui/material";
 import MDAlert from "components/MDAlert";
 // import Rank from "const/Rank";
@@ -146,6 +147,7 @@ const serviceOption = [
 
 // console.log("Hozla Print Request Form");
 // console.log(user);
+const filter = createFilterOptions();
 
 export default function RequestForm() {
   const params = useParams();
@@ -209,6 +211,7 @@ export default function RequestForm() {
   const [relationshipList, setRelationshipList] = useState([]);
   const [gdodList, setGdodList] = useState([]);
   const [temptasks, settemptasks] = useState({});
+  const [value, setValue] = useState("");
 
   const [msdArray, setMSDArray] = useState([]);
 
@@ -621,12 +624,12 @@ export default function RequestForm() {
         c.toLowerCase() === "c" ||
         c.toLowerCase() === "o" ||
         c.toLowerCase() === "m"
-      ) 
+      )
     ) {
       flag = false;
       ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
     }
-    if (!/^\d+$/.test(theNumbers)){
+    if (!/^\d+$/.test(theNumbers)) {
       flag = false;
       ErrorReason.push("שבע הספרות המ.א לאחר האות צריכים להיות מספרים");
     }
@@ -844,7 +847,7 @@ export default function RequestForm() {
                 firstName: data.firstName,
                 lastName: data.lastName,
                 rank: data.rank,
-                existingProfessionId: data.existingProfessionId.id,
+                existingProfessionId: value.label,
                 existingStageId: data.existingStageId,
                 existingServiceType: data.existingServiceType,
                 declaration: data.declaration,
@@ -946,7 +949,7 @@ export default function RequestForm() {
             firstName: data.firstName,
             lastName: data.lastName,
             rank: data.rank,
-            existingProfessionId: data.existingProfessionId.id,
+            existingProfessionId: value.label,
             existingStageId: data.existingStageId,
             existingServiceType: data.existingServiceType,
             declaration: data.declaration,
@@ -1033,7 +1036,7 @@ export default function RequestForm() {
             firstName: data.firstName,
             lastName: data.lastName,
             rank: data.rank,
-            existingProfessionId: data.existingProfessionId.id,
+            existingProfessionId: value.label,
             existingStageId: data.existingStageId,
             existingServiceType: data.existingServiceType,
             declaration: data.declaration,
@@ -1117,7 +1120,7 @@ export default function RequestForm() {
         firstName: data.firstName,
         lastName: data.lastName,
         rank: data.rank,
-        existingProfessionId: data.existingProfessionId.id,
+        existingProfessionId: value.label,
         existingStageId: data.existingStageId,
         existingServiceType: data.existingServiceType,
         declaration: data.declaration,
@@ -1514,7 +1517,7 @@ export default function RequestForm() {
                         onChange={handleChange}
                       /> */}
                       {/* bhd-66  */}
-                      <Autocomplete
+                      {/* <Autocomplete
                         disablePortal
                         id="existingProfessionId"
                         name="existingProfessionId"
@@ -1522,13 +1525,68 @@ export default function RequestForm() {
                         value={data.existingProfessionId}
                         selectOnFocus
                         onChange={(event, newValue) => {
-                          // console.log(newValue);
+                          console.log(newValue);
                           setData({
                             ...data,
                             existingProfessionId: newValue != null ? newValue : "",
                           });
                         }} // sx={{ width: 300 }}
                         renderInput={(params) => <TextField {...params} label="בחר" />}
+                      /> */}
+                      <Autocomplete
+                        value={value}
+                        onChange={(event, newValue) => {
+                          if (typeof newValue === "string") {
+                            setValue({
+                              label: newValue,
+                            });
+                          } else if (newValue && newValue.inputValue) {
+                            // Create a new value from the user input
+                            setValue({
+                              label: newValue.inputValue,
+                            });
+                          } else {
+                            setValue(newValue);
+                          }
+                        }}
+                        filterOptions={(options, params) => {
+                          const filtered = filter(options, params);
+
+                          const { inputValue } = params;
+                          // Suggest the creation of a new value
+                          const isExisting = options.some((option) => inputValue === option.label);
+                          if (inputValue !== "" && !isExisting) {
+                            filtered.push({
+                              inputValue,
+                              label: `הוסף - ${inputValue}`,
+                            });
+                          }
+
+                          return filtered;
+                        }}
+                        selectOnFocus
+                        clearOnBlur
+                        handleHomeEndKeys
+                        id="free-solo-with-text-demo"
+                        options={existingProfessionIdList}
+                        getOptionLabel={(option) => {
+                          // Value selected with enter, right from the input
+                          if (typeof option === "string") {
+                            return option;
+                          }
+                          // Add "xxx" option created dynamically
+                          if (option.inputValue) {
+                            return option.inputValue;
+                          }
+                          // Regular option
+                          return option.label;
+                        }}
+                        renderOption={(props, option) => <li {...props}>{option.label}</li>}
+                        sx={{ width: 300 }}
+                        freeSolo
+                        renderInput={(params) => (
+                          <TextField {...params} label="בחר או הוסף מקצוע" />
+                        )}
                       />
                     </Col>
                     <Col
