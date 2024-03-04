@@ -106,8 +106,7 @@ function SignUpUser() {
 
   const [pikods, setPikods] = useState([]);
   useEffect(() => {
-
-      axios
+    axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
       .then((response) => {
         setPikods(
@@ -115,8 +114,7 @@ function SignUpUser() {
             ...value,
             id: key,
           }))
-        );        
-
+        );
       })
       .catch((error) => {
         console.log(error);
@@ -141,6 +139,7 @@ function SignUpUser() {
   const handleCloseErrorModal = () => {
     setSignUpData({
       ...signUpData,
+      errortype: "",
       loading: false,
       error: false,
       successmsg: false,
@@ -201,13 +200,12 @@ function SignUpUser() {
         textAlign="center"
       >
         <MDTypography variant="h1" fontWeight="medium" color="white" mt={1}>
-          שגיאה בהרשמה
+          {signUpData.errortype == "300"
+            ? "משתמש עם המספר אישי כבר קיים, נסה להתחבר במקום"
+            : "שגיאה בהרשמה"}
         </MDTypography>
 
         <DialogContent>
-          <MDTypography variant="h6" fontWeight="medium" color="white" mt={1}>
-            וודא שהינך כבר רשום למערכת, במידה ולא נסה שנית מאוחר יותר
-          </MDTypography>
           <MDButton onClick={handleCloseErrorModal} variant="gradient" color="light">
             סגירה
           </MDButton>
@@ -353,8 +351,18 @@ function SignUpUser() {
         updateRefreshCount(count);
       })
       .catch((error) => {
-        console.log(error);
-        setSignUpData({ ...signUpData, loading: false, error: true, successmsg: false });
+        console.log(error.message);
+        if (error.message == "Request failed with status code 300") {
+          setSignUpData({
+            ...signUpData,
+            errortype: "300",
+            loading: false,
+            error: true,
+            successmsg: false,
+          });
+        } else {
+          setSignUpData({ ...signUpData, loading: false, error: true, successmsg: false });
+        }
       });
   };
 
@@ -461,26 +469,26 @@ function SignUpUser() {
           </FormControl>
           {signUpData.admin == "5" && (
             <>
-            <MDBox my={2}>
-              <FormControl required>
-                <InputLabel id="pikod">בחר פיקוד</InputLabel>
-                <Select
-                  required
-                  labelId="pikod"
-                  name="pikod"
-                  id="pikod"
-                  value={signUpData.pikod}
-                  onChange={handleChange}
-                  autoWidth
-                  label="בחר פיקוד"
-                  sx={{ height: 50, minWidth: 150 }}
-                >
-                  {pikods.map((pikod) => (
-                    <MenuItem value={pikod.id}>{pikod.name}</MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </MDBox>
+              <MDBox my={2}>
+                <FormControl required>
+                  <InputLabel id="pikod">בחר פיקוד</InputLabel>
+                  <Select
+                    required
+                    labelId="pikod"
+                    name="pikod"
+                    id="pikod"
+                    value={signUpData.pikod}
+                    onChange={handleChange}
+                    autoWidth
+                    label="בחר פיקוד"
+                    sx={{ height: 50, minWidth: 150 }}
+                  >
+                    {pikods.map((pikod) => (
+                      <MenuItem value={pikod.id}>{pikod.name}</MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </MDBox>
             </>
           )}
           {signUpData.admin == "1" && (
