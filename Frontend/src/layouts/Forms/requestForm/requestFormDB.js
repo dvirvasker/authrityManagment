@@ -454,7 +454,7 @@ export default function RequestFormDB() {
   const CheckFormData = () => {
     let flag = true;
     const ErrorReason = [];
-    if (user.admin == "6") {
+    if (user.admin == "6" || user.admin == "4") {
       if (chosenGdod == "" || chosenGdod == "בחר") {
         flag = false;
         ErrorReason.push("אנא מלא איזה גדוד");
@@ -574,7 +574,7 @@ export default function RequestFormDB() {
       }
     }
 
-    if (reportData.standInCritia == "") {
+    if (reportData.standInCritia == "" && user.admin != "4") {
       flag = false;
       ErrorReason.push("אנא מלא את השדה עמידה בקריטריונים");
     }
@@ -1048,9 +1048,10 @@ export default function RequestFormDB() {
     let flag = false;
 
     //  every user is supposed to be able to edit his own requests if 25%(noa said)
-    if (user.personalnumber == reportData.personalnumberCreator && status == 25) {
-      flag = false;
-    } else if (user.admin == 0 || user.admin == 1 || user.admin == 2 || user.admin == 6) {
+    // if (user.personalnumber == reportData.personalnumberCreator && status == 25) {
+    //   flag = false;
+    // } else
+    if (user.admin == 0 || user.admin == 1 || user.admin == 2 || user.admin == 6) {
       flag = false;
       // } else if (user.admin == 2) {
       //   if (
@@ -1138,7 +1139,9 @@ export default function RequestFormDB() {
                         name="fullNameCreator"
                         value={reportData.fullNameCreator}
                         onChange={handleChange}
-                        disabled={user.admin != 6}
+                        disabled={
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                        }
                       />
                     </Col>
                     <Col
@@ -1149,13 +1152,16 @@ export default function RequestFormDB() {
                       }}
                     >
                       <h6 style={{}}>מספר אישי</h6>
+                      {console.log(user.admin)}
                       <Input
                         placeholder="מספר אישי מגיש הבקשה"
                         type="string"
                         name="personalnumberCreator"
                         value={reportData.personalnumberCreator}
                         onChange={handleChange}
-                        disabled={user.admin != 6}
+                        disabled={
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                        }
                       />
                     </Col>
                   </Row>
@@ -1180,7 +1186,9 @@ export default function RequestFormDB() {
                         name="firstName"
                         value={reportData.firstName}
                         onChange={handleChange}
-                        disabled={user.admin != 6}
+                        disabled={
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                        }
                       />
                     </Col>
                     <Col
@@ -1197,7 +1205,9 @@ export default function RequestFormDB() {
                         name="lastName"
                         value={reportData.lastName}
                         onChange={handleChange}
-                        disabled={user.admin != 6}
+                        disabled={
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                        }
                       />
                     </Col>
                     <Col
@@ -1214,7 +1224,9 @@ export default function RequestFormDB() {
                         name="rank"
                         value={reportData.rank}
                         onChange={handleChange}
-                        disabled={user.admin != 6}
+                        disabled={
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {rankOption.map((rank) => (
@@ -1238,7 +1250,9 @@ export default function RequestFormDB() {
                         name="personalnumber"
                         value={reportData.personalnumber}
                         onChange={handleChange}
-                        disabled={user.admin != 6}
+                        disabled={
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                        }
                       />
                     </Col>
                     <Col
@@ -1255,7 +1269,9 @@ export default function RequestFormDB() {
                         name="medicalProfile"
                         value={reportData.medicalProfile}
                         onChange={handleChange}
-                        disabled={user.admin != 6}
+                        disabled={
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                        }
                       >
                         <option value="">בחר</option>
                         <option value="21">21</option>
@@ -1298,7 +1314,7 @@ export default function RequestFormDB() {
                         options={existingProfessionIdList}
                         value={currentExistingProfessionId}
                         selectOnFocus
-                        disabled={user.admin != 6}
+                        disabled={user.admin != 6 && user.admin !=4}
                         onChange={(event, newValue) => {
                           console.log(newValue);
                           setData({
@@ -1381,7 +1397,9 @@ export default function RequestFormDB() {
                         name="existingStageId"
                         value={reportData.existingStageId}
                         onChange={handleChange}
-                        disabled={user.admin != 6}
+                        disabled={
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {stageOption.map((rank) => (
@@ -1405,7 +1423,9 @@ export default function RequestFormDB() {
                         name="existingServiceType"
                         value={reportData.serviceType}
                         onChange={handleChange}
-                        disabled={user.admin != 6}
+                        disabled={
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {serviceOption.map((service) => (
@@ -1446,7 +1466,10 @@ export default function RequestFormDB() {
                           setChosenGdod("בחר");
                           filteredGdods = [];
                         }}
-                        disabled={user.admin != 6 && chosenOgda !== "בחר"}
+                        disabled={
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25)) &&
+                          chosenOgda !== "בחר"
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {pikods.map((pikod) => (
@@ -1476,7 +1499,10 @@ export default function RequestFormDB() {
                           setChosenGdod("בחר");
                           filteredGdods = [];
                         }}
-                        disabled={user.admin != 6 || chosenPikod == "בחר"}
+                        disabled={
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25)) ||
+                          chosenPikod == "בחר"
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {filteredOgdas.map((ogda) => (
@@ -1504,7 +1530,11 @@ export default function RequestFormDB() {
                           setChosenGdod("בחר");
                           filteredGdods = [];
                         }}
-                        disabled={user.admin != 6 || chosenPikod == "בחר" || chosenOgda == "בחר"}
+                        disabled={
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25)) ||
+                          chosenPikod == "בחר" ||
+                          chosenOgda == "בחר"
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {filteredHativas.map((hativa) => (
@@ -1532,7 +1562,7 @@ export default function RequestFormDB() {
                         }}
                         // disabled={chosenHativa === "בחר"}
                         disabled={
-                          user.admin != 6 ||
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25)) ||
                           chosenPikod == "בחר" ||
                           chosenOgda == "בחר" ||
                           chosenHativa == "בחר"
@@ -1570,7 +1600,9 @@ export default function RequestFormDB() {
                         options={professionIdList}
                         value={currentProfessionId}
                         selectOnFocus
-                        disabled={user.admin != 6}
+                        disabled={
+                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                        }
                         onChange={(event, newValue) => {
                           setData({
                             ...reportData,
@@ -1607,7 +1639,9 @@ export default function RequestFormDB() {
                             type="select"
                             value={reportData.stageId}
                             onChange={handleChange}
-                            disabled={user.admin != 6}
+                            disabled={
+                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                            }
                           >
                             <option defult value="">
                               בחר
@@ -1674,7 +1708,12 @@ export default function RequestFormDB() {
                                     value={rl}
                                     checked={temptasks[rl] || false}
                                     onChange={(e) => handleCheckboxChange(e, rl)}
-                                    disabled={user.admin != 6}
+                                    disabled={
+                                      !(
+                                        user.admin == 6 ||
+                                        (user.admin == 4 && reportData.status == 25)
+                                      )
+                                    }
                                   />
                                   {rl}
                                 </h6>
@@ -1704,7 +1743,9 @@ export default function RequestFormDB() {
                             name="tasks"
                             // value={data.declaration}
                             checked={reportData.declaration}
-                            disabled={user.admin != 6}
+                            disabled={
+                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                            }
                             // onChange={() => setData({ ...data, declaration: !data.declaration })}
                           />
                           המתמודד לקידום מקצועי מכיר שההכשרה אינה מזכה בשעות לגמו"ש
@@ -1787,7 +1828,9 @@ export default function RequestFormDB() {
                             name="recommandation"
                             value={reportData.recommandation}
                             onChange={handleChange}
-                            disabled={user.admin != 6}
+                            disabled={
+                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                            }
                           />
                         </Col>
                       </Row>
@@ -1820,7 +1863,9 @@ export default function RequestFormDB() {
                             name="signaturePersonalnumber"
                             value={reportData.signaturePersonalnumber}
                             onChange={handleChange}
-                            disabled={user.admin != 6}
+                            disabled={
+                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                            }
                           />
                         </Col>
                         <Col
@@ -1837,7 +1882,9 @@ export default function RequestFormDB() {
                             name="signatureRank"
                             value={reportData.signatureRank}
                             onChange={handleChange}
-                            disabled={user.admin != 6}
+                            disabled={
+                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                            }
                             // helperText='רס"ן ומעלה'
                           />
                         </Col>
@@ -1855,7 +1902,9 @@ export default function RequestFormDB() {
                             name="signatureName"
                             value={reportData.signatureName}
                             onChange={handleChange}
-                            disabled={user.admin != 6}
+                            disabled={
+                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                            }
                           />
                         </Col>
                         <Col
@@ -1872,7 +1921,9 @@ export default function RequestFormDB() {
                             name="signatureRole"
                             value={reportData.signatureRole}
                             onChange={handleChange}
-                            disabled={user.admin != 6}
+                            disabled={
+                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                            }
                           />
                         </Col>
                       </Row>
