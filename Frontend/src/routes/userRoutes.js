@@ -40,7 +40,7 @@ Coded by www.creative-tim.com
 
 // Material Dashboard 2 React layouts
 
-import Dashboard from "layouts/dashboard";
+import AuthrityDashborad from "layouts/dashboard/authrityDashboradFrontend";
 import HomePage from "layouts/home";
 // import CasualtiesFamilyTable from "layouts/tables/casualtiesFamilyTable";
 // @mui icons
@@ -59,14 +59,14 @@ const routes = [
   //   route: "/HomePage",
   //   component: <HomePage userView="" />,
   // },
-  // {
-  //   type: "collapse",
-  //   name: "דשבורד",
-  //   key: "dashboard",
-  //   icon: <Icon fontSize="small">dashboard</Icon>,
-  //   route: "/dashboard",
-  //   component: <Dashboard />,
-  // },
+  {
+    type: "collapse",
+    name: "דשבורד",
+    key: "dashboard",
+    icon: <Icon fontSize="small">dashboard</Icon>,
+    route: "/dashboard",
+    component: <AuthrityDashborad />,
+  },
   {
     type: "collapse",
     name: "הבקשות שלי",
