@@ -422,7 +422,10 @@ export default function data(
             iconOnly="true"
             size="medium"
           >
-            {user.admin === "0" || user.admin === "2" || user.admin === "4" ? (
+            {user.admin === "0" ||
+            user.admin === "6" ||
+            user.admin === "2" ||
+            user.admin === "4" ? (
               <Icon>edit</Icon>
             ) : (
               <Icon>info </Icon>
@@ -520,7 +523,8 @@ export default function data(
           user.admin === "1" ||
           user.admin === "2" ||
           user.admin === "4" ||
-          user.admin === "5"
+          user.admin === "5" ||
+          user.admin === "6"
         ? [
             {
               Header: "מספר אסמכתא",

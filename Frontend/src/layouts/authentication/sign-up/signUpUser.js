@@ -479,6 +479,7 @@ function SignUpUser() {
               <MenuItem value="3">רמ"ד פיתוח המקצועיות</MenuItem>
               <MenuItem value="4">נציג יחידה</MenuItem>
               <MenuItem value="5">משתמש פיקוד</MenuItem>
+              <MenuItem value="6">מנהל מערכת</MenuItem>
             </Select>
           </FormControl>
           {signUpData.admin == "5" && (

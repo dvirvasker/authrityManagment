@@ -484,6 +484,8 @@ const requestTable = (props) => {
           name = `בקשות המערכת -  ${name1?.name}`;
         } else if (user.admin == "4") {
           name = "בקשות המערכת שלי";
+        } else if (user.admin == "6") {
+          name = "כל בקשות המערכת";
         } else {
           name = "בקשות המערכת";
         }

@@ -1567,7 +1567,7 @@ export default function RequestForm() {
                         selectOnFocus
                         clearOnBlur
                         handleHomeEndKeys
-                        id="free-solo-with-text-demo"
+                        id="existingProfessionId"
                         options={existingProfessionIdList}
                         getOptionLabel={(option) => {
                           // Value selected with enter, right from the input

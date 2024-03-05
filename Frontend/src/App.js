@@ -96,7 +96,7 @@ export default function App() {
   const params = useParams();
 
   const [user, setUser] = useState(isAuthenticated());
-  const [isAdmin, setIsAdmin] = useState(!(user.admin === "0"));
+  const [isAdmin, setIsAdmin] = useState(!(user.admin === "0" || user.admin === "6"));
   // console.log("User in App");
   // console.log(user);
 
@@ -254,7 +254,7 @@ export default function App() {
                   // routes={user.user.admin !== "0" ? AdminRoutes : routes}
                   // tora heilit
                   routes={
-                    user.user.admin === "0"
+                    user.user.admin === "0" || user.user.admin === "6"
                       ? AdminRoutes
                       : user.user.admin === "1"
                       ? SemiAdminRoutes
@@ -275,7 +275,7 @@ export default function App() {
             ) : null}
             {/* {layout === "vr" && <Configurator />} */}
             {user.user !== undefined ? (
-              user.user.admin === "0" ? (
+              user.user.admin === "0" || user.user.admin === "6" ? (
                 <Routes>
                   {getRoutes(AdminRoutes)}
 
