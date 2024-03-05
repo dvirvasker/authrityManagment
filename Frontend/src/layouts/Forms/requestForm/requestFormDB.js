@@ -454,7 +454,7 @@ export default function RequestFormDB() {
   const CheckFormData = () => {
     let flag = true;
     const ErrorReason = [];
-    if (user.admin == "6" || user.admin == "4") {
+    if (user.admin == "6" || (user.admin == "4" && reportData.status == 25)) {
       if (chosenGdod == "" || chosenGdod == "בחר") {
         flag = false;
         ErrorReason.push("אנא מלא איזה גדוד");
@@ -574,7 +574,11 @@ export default function RequestFormDB() {
       }
     }
 
-    if (reportData.standInCritia == "" && user.admin != "4") {
+    if (
+      reportData.standInCritia == "" &&
+      !(user.personalnumber == reportData.personalnumberCreator && reportData.status == 25) &&
+      !(user.admin == 6 && reportData.status == 25)
+    ) {
       flag = false;
       ErrorReason.push("אנא מלא את השדה עמידה בקריטריונים");
     }
@@ -752,7 +756,11 @@ export default function RequestFormDB() {
         // ? status here is that we are NOT qualified - 999
         status = 999;
       } else {
-        status = 888;
+        if ((user.personalnumber == reportData.personalnumberCreator && reportData.status == 25) || (user.admin == 6 && reportData.status == 25) ) {
+          return status;
+        } else {
+          status = 888;
+        }
       }
     }
     console.log(`getNewStatus - status: ${status}`);
@@ -1047,10 +1055,6 @@ export default function RequestFormDB() {
      */
     let flag = false;
 
-    //  every user is supposed to be able to edit his own requests if 25%(noa said)
-    // if (user.personalnumber == reportData.personalnumberCreator && status == 25) {
-    //   flag = false;
-    // } else
     if (user.admin == 0 || user.admin == 1 || user.admin == 2 || user.admin == 6) {
       flag = false;
       // } else if (user.admin == 2) {
@@ -1140,7 +1144,11 @@ export default function RequestFormDB() {
                         value={reportData.fullNameCreator}
                         onChange={handleChange}
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
                         }
                       />
                     </Col>
@@ -1152,7 +1160,6 @@ export default function RequestFormDB() {
                       }}
                     >
                       <h6 style={{}}>מספר אישי</h6>
-                      {console.log(user.admin)}
                       <Input
                         placeholder="מספר אישי מגיש הבקשה"
                         type="string"
@@ -1160,7 +1167,11 @@ export default function RequestFormDB() {
                         value={reportData.personalnumberCreator}
                         onChange={handleChange}
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
                         }
                       />
                     </Col>
@@ -1187,7 +1198,11 @@ export default function RequestFormDB() {
                         value={reportData.firstName}
                         onChange={handleChange}
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
                         }
                       />
                     </Col>
@@ -1206,7 +1221,11 @@ export default function RequestFormDB() {
                         value={reportData.lastName}
                         onChange={handleChange}
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
                         }
                       />
                     </Col>
@@ -1225,7 +1244,11 @@ export default function RequestFormDB() {
                         value={reportData.rank}
                         onChange={handleChange}
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
                         }
                       >
                         <option value="בחר">בחר</option>
@@ -1251,7 +1274,11 @@ export default function RequestFormDB() {
                         value={reportData.personalnumber}
                         onChange={handleChange}
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
                         }
                       />
                     </Col>
@@ -1270,7 +1297,11 @@ export default function RequestFormDB() {
                         value={reportData.medicalProfile}
                         onChange={handleChange}
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
                         }
                       >
                         <option value="">בחר</option>
@@ -1377,7 +1408,13 @@ export default function RequestFormDB() {
                         sx={{ width: 300 }}
                         freeSolo
                         forcePopupIcon={true}
-                        disabled={user.admin != "6"}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                         renderInput={(params) => (
                           <TextField {...params} label="בחר או הוסף מקצוע" />
                         )}
@@ -1398,7 +1435,11 @@ export default function RequestFormDB() {
                         value={reportData.existingStageId}
                         onChange={handleChange}
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
                         }
                       >
                         <option value="בחר">בחר</option>
@@ -1424,7 +1465,11 @@ export default function RequestFormDB() {
                         value={reportData.serviceType}
                         onChange={handleChange}
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
                         }
                       >
                         <option value="בחר">בחר</option>
@@ -1467,8 +1512,11 @@ export default function RequestFormDB() {
                           filteredGdods = [];
                         }}
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25)) &&
-                          chosenOgda !== "בחר"
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          ) && chosenOgda !== "בחר"
                         }
                       >
                         <option value="בחר">בחר</option>
@@ -1500,8 +1548,11 @@ export default function RequestFormDB() {
                           filteredGdods = [];
                         }}
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25)) ||
-                          chosenPikod == "בחר"
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          ) || chosenPikod == "בחר"
                         }
                       >
                         <option value="בחר">בחר</option>
@@ -1531,7 +1582,11 @@ export default function RequestFormDB() {
                           filteredGdods = [];
                         }}
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25)) ||
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          ) ||
                           chosenPikod == "בחר" ||
                           chosenOgda == "בחר"
                         }
@@ -1562,7 +1617,11 @@ export default function RequestFormDB() {
                         }}
                         // disabled={chosenHativa === "בחר"}
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25)) ||
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          ) ||
                           chosenPikod == "בחר" ||
                           chosenOgda == "בחר" ||
                           chosenHativa == "בחר"
@@ -1601,7 +1660,11 @@ export default function RequestFormDB() {
                         value={currentProfessionId}
                         selectOnFocus
                         disabled={
-                          !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
                         }
                         onChange={(event, newValue) => {
                           setData({
@@ -1640,7 +1703,11 @@ export default function RequestFormDB() {
                             value={reportData.stageId}
                             onChange={handleChange}
                             disabled={
-                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
                             }
                           >
                             <option defult value="">
@@ -1711,7 +1778,8 @@ export default function RequestFormDB() {
                                     disabled={
                                       !(
                                         user.admin == 6 ||
-                                        (user.admin == 4 && reportData.status == 25)
+                                        (user.personalnumber == reportData.personalnumberCreator &&
+                                          reportData.status == 25)
                                       )
                                     }
                                   />
@@ -1744,8 +1812,13 @@ export default function RequestFormDB() {
                             // value={data.declaration}
                             checked={reportData.declaration}
                             disabled={
-                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
                             }
+
                             // onChange={() => setData({ ...data, declaration: !data.declaration })}
                           />
                           המתמודד לקידום מקצועי מכיר שההכשרה אינה מזכה בשעות לגמו"ש
@@ -1829,7 +1902,11 @@ export default function RequestFormDB() {
                             value={reportData.recommandation}
                             onChange={handleChange}
                             disabled={
-                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
                             }
                           />
                         </Col>
@@ -1864,7 +1941,11 @@ export default function RequestFormDB() {
                             value={reportData.signaturePersonalnumber}
                             onChange={handleChange}
                             disabled={
-                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
                             }
                           />
                         </Col>
@@ -1883,8 +1964,13 @@ export default function RequestFormDB() {
                             value={reportData.signatureRank}
                             onChange={handleChange}
                             disabled={
-                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
                             }
+
                             // helperText='רס"ן ומעלה'
                           />
                         </Col>
@@ -1903,7 +1989,11 @@ export default function RequestFormDB() {
                             value={reportData.signatureName}
                             onChange={handleChange}
                             disabled={
-                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
                             }
                           />
                         </Col>
@@ -1922,7 +2012,11 @@ export default function RequestFormDB() {
                             value={reportData.signatureRole}
                             onChange={handleChange}
                             disabled={
-                              !(user.admin == 6 || (user.admin == 4 && reportData.status == 25))
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
                             }
                           />
                         </Col>
