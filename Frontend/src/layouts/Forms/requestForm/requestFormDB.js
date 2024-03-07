@@ -1721,8 +1721,6 @@ export default function RequestFormDB() {
                       )}
                   </Row>
                 </FormGroup>
-
-                {reportData.status == 25 || user.admin == "6" ? (
                   <FormGroup>
                     <Row
                       style={{
@@ -1738,11 +1736,16 @@ export default function RequestFormDB() {
                           textAlign: "right",
                         }}
                       >
+                        {console.log(reportData.tasks?.length !== 0)}
+                        {console.log(professionIdList
+                            .find((profession) => profession.label == currentProfessionId?.label)
+                            ?.stagesData.find((stage) => stage._id == reportData.stageId)?.tasks
+                            ?.length > 0)}
                         {reportData.tasks?.length !== 0 ||
                           (professionIdList
                             .find((profession) => profession.label == currentProfessionId?.label)
                             ?.stagesData.find((stage) => stage._id == reportData.stageId)?.tasks
-                            ?.length > 0 && <h6 style={{}}>ביצוע מטלות</h6>)}
+                            ?.length > 0) ? <h6 style={{}}>ביצוע מטלות</h6>:""}
                         {/* {reportData.tasks?.map((rl) => (
                           <h6 style={{}}>{rl}</h6>
                         ))}
@@ -1757,8 +1760,6 @@ export default function RequestFormDB() {
                             (item) => item._id == reportData.stageId
                           )
                         )} */}
-                        {/* {console.log(reportData.stageId)} */}
-                        {/* {console.log(currentProfessionId?.stagesData)} */}
                         {reportData.tasks?.length !== 0 ||
                         professionIdList
                           .find((profession) => profession.label == currentProfessionId?.label)
@@ -1790,9 +1791,6 @@ export default function RequestFormDB() {
                       </Col>
                     </Row>
                   </FormGroup>
-                ) : (
-                  ""
-                )}
                 {reportData.status == 25 || user.admin == "6" ? (
                   <>
                     <FormGroup>
