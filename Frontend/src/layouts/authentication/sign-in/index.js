@@ -62,6 +62,7 @@ import BasicLayout from "../components/BasicLayout";
 
 function signIn() {
   const navigate = useNavigate();
+  const validFirstCharacters = ["s", "m", "c", "o"];
 
   // const [rememberMe, setRememberMe] = useState(false);
   // const handleSetRememberMe = () => setRememberMe(!rememberMe);
@@ -221,6 +222,8 @@ function signIn() {
     //   // toast.error(ErrorReason);
     // }
     const c = signInData.personalnumber.charAt(0);
+    const theNumbers = signInData.personalnumber.substring(1);
+
     if (
       signInData.personalnumber == "" ||
       signInData.personalnumber.length < 8 ||
@@ -234,6 +237,10 @@ function signIn() {
       flag = false;
       ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
       // toast.error(ErrorReason);
+    }
+    if (!/^\d+$/.test(theNumbers)) {
+      flag = false;
+      ErrorReason.push("שבע הספרות המ.א לאחר האות צריכים להיות מספרים");
     }
     if (signInData.password === "") {
       flag = false;
@@ -348,9 +355,18 @@ function signIn() {
                 variant="standard"
                 label="מספר אישי"
                 value={signInData.personalnumber}
-                helperText="s\m\c\o נא להזין מספר אישי עם קידומת"
                 fullWidth
                 inputProps={{ maxLength: 8 }}
+                error={
+                  signInData.personalnumber.length > 0 &&
+                  !validFirstCharacters.includes(signInData.personalnumber.charAt(0).toLowerCase())
+                }
+                helperText={
+                  signInData.personalnumber.length > 0 &&
+                  !validFirstCharacters.includes(signInData.personalnumber.charAt(0).toLowerCase())
+                    ? "smco נא להזין מספר אישי עם קידומת"
+                    : ""
+                }
               />
             </MDBox>
             <MDBox mb={2}>

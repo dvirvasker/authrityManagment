@@ -93,6 +93,7 @@ import {
   Select,
   TextField,
   Typography,
+  createFilterOptions,
 } from "@mui/material";
 import MDAlert from "components/MDAlert";
 // import Rank from "const/Rank";
@@ -138,12 +139,20 @@ const stageOption = [
   { id: "12", value: "12" },
 ];
 
+const serviceOption = [
+  { id: "sadir", value: "חובה" },
+  { id: "keva", value: "קבע" },
+  { id: "miloohim", value: "מילואים" },
+];
+
 // console.log("Hozla Print Request Form");
 // console.log(user);
+const filter = createFilterOptions();
 
 export default function RequestForm() {
   const params = useParams();
   const navigate = useNavigate();
+  const validFirstCharacters = ["s", "m", "c", "o"];
 
   // const currentDate = new Date();
   // console.log(currentDate);
@@ -202,6 +211,7 @@ export default function RequestForm() {
   const [relationshipList, setRelationshipList] = useState([]);
   const [gdodList, setGdodList] = useState([]);
   const [temptasks, settemptasks] = useState({});
+  const [value, setValue] = useState("");
 
   const [msdArray, setMSDArray] = useState([]);
 
@@ -231,6 +241,7 @@ export default function RequestForm() {
     medicalProfile: 97,
     existingProfessionId: "",
     existingStageId: "",
+    existingServiceType: "",
 
     gdodId: "",
     professionId: "",
@@ -603,6 +614,7 @@ export default function RequestForm() {
       ErrorReason.push("אנא הכנס דרגה");
     }
     const c = data.personalnumberCreator.charAt(0);
+    const theNumbers = data.personalnumber.substring(1);
 
     if (
       data.personalnumberCreator == "" ||
@@ -616,6 +628,10 @@ export default function RequestForm() {
     ) {
       flag = false;
       ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
+    }
+    if (!/^\d+$/.test(theNumbers)) {
+      flag = false;
+      ErrorReason.push("שבע הספרות המ.א לאחר האות צריכים להיות מספרים");
     }
 
     if (data.fullNameCreator == "") {
@@ -652,7 +668,10 @@ export default function RequestForm() {
       flag = false;
       ErrorReason.push("אנא בחר שלב מקצועי מבוקש לקידום ");
     }
-
+    if (data.existingServiceType == "") {
+      flag = false;
+      ErrorReason.push("אנא מלא סוג שירות ");
+    }
     if (
       data.professionId != "" &&
       data.professionId.stagesData.length != 0 &&
@@ -828,8 +847,9 @@ export default function RequestForm() {
                 firstName: data.firstName,
                 lastName: data.lastName,
                 rank: data.rank,
-                existingProfessionId: data.existingProfessionId.id,
+                existingProfessionId: value.label,
                 existingStageId: data.existingStageId,
+                existingServiceType: data.existingServiceType,
                 declaration: data.declaration,
                 fullNameCreator: data.fullNameCreator,
                 personalnumberCreator: data.personalnumberCreator,
@@ -880,32 +900,20 @@ export default function RequestForm() {
                   // toast.success(`הטופס נשלח בהצלחה`);
                   // history.push(`/signin`);
                   // console.log(response.data);
-                })
-                .then((responseForm) => {
-                  if (responseForm.data.status == 25) {
+                  if (response.data.status == 25) {
                     axios
                       .post(
                         `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
                         {
-                          requestID: responseForm.data.requestID,
-                          reportIDdb: responseForm.data._id,
-                          professionId: responseForm.data.professionId,
+                          requestID: response.data.requestID,
+                          reportIDdb: response.data._id,
+                          professionId: response.data.professionId,
                         }
                       )
                       .catch((error) => {
                         console.log(error);
                       });
                   }
-                })
-                .catch((error) => {
-                  console.log(error);
-                  setData({
-                    ...data,
-                    errortype: error.response,
-                    loading: false,
-                    error: true,
-                    NavigateToReferrer: false,
-                  });
                 });
             })
             .catch((error) => {
@@ -941,8 +949,9 @@ export default function RequestForm() {
             firstName: data.firstName,
             lastName: data.lastName,
             rank: data.rank,
-            existingProfessionId: data.existingProfessionId.id,
+            existingProfessionId: value.label,
             existingStageId: data.existingStageId,
+            existingServiceType: data.existingServiceType,
             declaration: data.declaration,
             fullNameCreator: data.fullNameCreator,
             personalnumberCreator: data.personalnumberCreator,
@@ -993,32 +1002,20 @@ export default function RequestForm() {
               // toast.success(`הטופס נשלח בהצלחה`);
               // history.push(`/signin`);
               // console.log(response.data);
-            })
-            .then((responseForm) => {
-              if (responseForm.data.status == 25) {
+              if (response.data.status == 25) {
                 axios
                   .post(
                     `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
                     {
-                      requestID: responseForm.data.requestID,
-                      reportIDdb: responseForm.data._id,
-                      professionId: responseForm.data.professionId,
+                      requestID: response.data.requestID,
+                      reportIDdb: response.data._id,
+                      professionId: response.data.professionId,
                     }
                   )
                   .catch((error) => {
                     console.log(error);
                   });
               }
-            })
-            .catch((error) => {
-              console.log(error);
-              setData({
-                ...data,
-                errortype: error.response,
-                loading: false,
-                error: true,
-                NavigateToReferrer: false,
-              });
             });
         })
         .catch((error) => {
@@ -1039,8 +1036,9 @@ export default function RequestForm() {
             firstName: data.firstName,
             lastName: data.lastName,
             rank: data.rank,
-            existingProfessionId: data.existingProfessionId.id,
+            existingProfessionId: value.label,
             existingStageId: data.existingStageId,
+            existingServiceType: data.existingServiceType,
             declaration: data.declaration,
             fullNameCreator: data.fullNameCreator,
             personalnumberCreator: data.personalnumberCreator,
@@ -1091,32 +1089,20 @@ export default function RequestForm() {
               // toast.success(`הטופס נשלח בהצלחה`);
               // history.push(`/signin`);
               // console.log(response.data);
-            })
-            .then((responseForm) => {
-              if (responseForm.data.status == 25) {
+              if (response.data.status == 25) {
                 axios
                   .post(
                     `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
                     {
-                      requestID: responseForm.data.requestID,
-                      reportIDdb: responseForm.data._id,
-                      professionId: responseForm.data.professionId,
+                      requestID: response.data.requestID,
+                      reportIDdb: response.data._id,
+                      professionId: response.data.professionId,
                     }
                   )
                   .catch((error) => {
                     console.log(error);
                   });
               }
-            })
-            .catch((error) => {
-              console.log(error);
-              setData({
-                ...data,
-                errortype: error.response,
-                loading: false,
-                error: true,
-                NavigateToReferrer: false,
-              });
             });
         })
         .catch((error) => {
@@ -1134,8 +1120,9 @@ export default function RequestForm() {
         firstName: data.firstName,
         lastName: data.lastName,
         rank: data.rank,
-        existingProfessionId: data.existingProfessionId.id,
+        existingProfessionId: value.label,
         existingStageId: data.existingStageId,
+        existingServiceType: data.existingServiceType,
         declaration: data.declaration,
         fullNameCreator: data.fullNameCreator,
         personalnumberCreator: data.personalnumberCreator,
@@ -1186,32 +1173,20 @@ export default function RequestForm() {
           // toast.success(`הטופס נשלח בהצלחה`);
           // history.push(`/signin`);
           // console.log(response.data);
-        })
-        .then((responseForm) => {
-          if (responseForm.data.status == 25) {
+          if (response.data.status == 25) {
             axios
               .post(
                 `http://localhost:5000/authrityManagmentAPI/sendemail/user1user2NewRequestMail`,
                 {
-                  requestID: responseForm.data.requestID,
-                  reportIDdb: responseForm.data._id,
-                  professionId: responseForm.data.professionId,
+                  requestID: response.data.requestID,
+                  reportIDdb: response.data._id,
+                  professionId: response.data.professionId,
                 }
               )
               .catch((error) => {
                 console.log(error);
               });
           }
-        })
-        .catch((error) => {
-          console.log(error);
-          setData({
-            ...data,
-            errortype: error.response,
-            loading: false,
-            error: true,
-            NavigateToReferrer: false,
-          });
         });
     }
   };
@@ -1396,10 +1371,22 @@ export default function RequestForm() {
                         value={data.personalnumberCreator}
                         onChange={handleChange}
                         maxlength="8"
+                        valid={validFirstCharacters.includes(
+                          data.personalnumberCreator.charAt(0).toLowerCase()
+                        )}
+                        invalid={
+                          data.personalnumberCreator.length > 0 &&
+                          !validFirstCharacters.includes(
+                            data.personalnumberCreator.charAt(0).toLowerCase()
+                          )
+                        }
                       />
-                      <h6 style={{ color: "gray", fontWeight: "unset" }}>
-                        s\m\c\o נא להזין מספר אישי עם קידומת
-                      </h6>
+                      {data.personalnumberCreator.length > 0 &&
+                        !validFirstCharacters.includes(
+                          data.personalnumberCreator.charAt(0).toLowerCase()
+                        ) && (
+                          <FormFeedback>התו הראשון חייב להיות 's', 'm', 'c' או 'o'</FormFeedback>
+                        )}
                     </Col>
                   </Row>
                   <h6 style={{ fontWeight: "bold" }}> פרטי מתמודד לקידום מקצועי</h6>
@@ -1530,7 +1517,7 @@ export default function RequestForm() {
                         onChange={handleChange}
                       /> */}
                       {/* bhd-66  */}
-                      <Autocomplete
+                      {/* <Autocomplete
                         disablePortal
                         id="existingProfessionId"
                         name="existingProfessionId"
@@ -1538,13 +1525,68 @@ export default function RequestForm() {
                         value={data.existingProfessionId}
                         selectOnFocus
                         onChange={(event, newValue) => {
-                          // console.log(newValue);
+                          console.log(newValue);
                           setData({
                             ...data,
                             existingProfessionId: newValue != null ? newValue : "",
                           });
                         }} // sx={{ width: 300 }}
                         renderInput={(params) => <TextField {...params} label="בחר" />}
+                      /> */}
+                      <Autocomplete
+                        value={value}
+                        onChange={(event, newValue) => {
+                          if (typeof newValue === "string") {
+                            setValue({
+                              label: newValue,
+                            });
+                          } else if (newValue && newValue.inputValue) {
+                            // Create a new value from the user input
+                            setValue({
+                              label: newValue.inputValue,
+                            });
+                          } else {
+                            setValue(newValue);
+                          }
+                        }}
+                        filterOptions={(options, params) => {
+                          const filtered = filter(options, params);
+
+                          const { inputValue } = params;
+                          // Suggest the creation of a new value
+                          const isExisting = options.some((option) => inputValue === option.label);
+                          if (inputValue !== "" && !isExisting) {
+                            filtered.push({
+                              inputValue,
+                              label: `הוסף - ${inputValue}`,
+                            });
+                          }
+
+                          return filtered;
+                        }}
+                        selectOnFocus
+                        clearOnBlur
+                        handleHomeEndKeys
+                        id="existingProfessionId"
+                        options={existingProfessionIdList}
+                        getOptionLabel={(option) => {
+                          // Value selected with enter, right from the input
+                          if (typeof option === "string") {
+                            return option;
+                          }
+                          // Add "xxx" option created dynamically
+                          if (option.inputValue) {
+                            return option.inputValue;
+                          }
+                          // Regular option
+                          return option.label;
+                        }}
+                        renderOption={(props, option) => <li {...props}>{option.label}</li>}
+                        sx={{ width: 300 }}
+                        freeSolo
+                        renderInput={(params) => (
+                          <TextField {...params} label="בחר או הוסף מקצוע" />
+                        )}
                       />
                     </Col>
                     <Col
@@ -1566,6 +1608,29 @@ export default function RequestForm() {
                         {stageOption.map((rank) => (
                           <>
                             <option value={rank.id}>{rank.value}</option>
+                          </>
+                        ))}
+                      </Input>
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>סוג שירות</h6>
+                      <Input
+                        placeholder="סוג שירות"
+                        type="select"
+                        name="existingServiceType"
+                        value={data.existingServiceType}
+                        onChange={handleChange}
+                      >
+                        <option value="בחר">בחר</option>
+                        {serviceOption.map((service) => (
+                          <>
+                            <option value={service.id}>{service.value}</option>
                           </>
                         ))}
                       </Input>
@@ -1915,7 +1980,22 @@ export default function RequestForm() {
                         value={data.signaturePersonalnumber}
                         onChange={handleChange}
                         maxlength="8"
+                        valid={validFirstCharacters.includes(
+                          data.signaturePersonalnumber.charAt(0).toLowerCase()
+                        )}
+                        invalid={
+                          data.signaturePersonalnumber.length > 0 &&
+                          !validFirstCharacters.includes(
+                            data.signaturePersonalnumber.charAt(0).toLowerCase()
+                          )
+                        }
                       />
+                      {data.signaturePersonalnumber.length > 0 &&
+                        !validFirstCharacters.includes(
+                          data.signaturePersonalnumber.charAt(0).toLowerCase()
+                        ) && (
+                          <FormFeedback>התו הראשון חייב להיות 's', 'm', 'c' או 'o'</FormFeedback>
+                        )}
                     </Col>
                     <Col
                       style={{

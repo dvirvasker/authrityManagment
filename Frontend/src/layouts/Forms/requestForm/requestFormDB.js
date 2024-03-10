@@ -97,6 +97,7 @@ import {
   Modal,
   Select,
   TextField,
+  createFilterOptions,
 } from "@mui/material";
 import MDAlert from "components/MDAlert";
 import { DropzoneAreaBase } from "material-ui-dropzone";
@@ -110,12 +111,14 @@ import PersonAddAlt1Icon from "@mui/icons-material/PersonAddAlt1";
 import { authenticate, isAuthenticated, signin } from "auth/index";
 import MDProgress from "components/MDProgress";
 import { m } from "framer-motion";
+import profilesListData from "layouts/profile/data/profilesListData";
 const { user } = isAuthenticated();
 
 // console.log("Hozla Print Request Form");
 // console.log(user);
 
 // FIXME_ARMY - all the alam wans need to be fixed
+const filter = createFilterOptions();
 
 export default function RequestFormDB() {
   const params = useParams();
@@ -140,7 +143,7 @@ export default function RequestFormDB() {
     id: "",
     stagesData: [],
   });
-
+  const [existingServiceType, setExistingServiceType] = useState("בחר");
   const [bankData, setBankData] = useState({});
   const [pikods, setPikods] = useState([]);
   const [ogdas, setOgdas] = useState([]);
@@ -166,9 +169,9 @@ export default function RequestFormDB() {
   const [tempRequiredTasks, settempRequiredTasks] = useState({ "מבחן בטיחות": true });
   const inputRef = React.useRef(null);
 
-  const filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
-  const filteredHativas = hativas.filter((hativa) => hativa.ogdaId === chosenOgda);
-  const filteredGdods = gdods.filter((gdod) => gdod.hativaId === chosenHativa);
+  let filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
+  let filteredHativas = hativas.filter((hativa) => hativa.ogdaId === chosenOgda);
+  let filteredGdods = gdods.filter((gdod) => gdod.hativaId === chosenHativa);
 
   const rankOption = [
     { id: "טוראי", value: "טוראי" },
@@ -202,6 +205,11 @@ export default function RequestFormDB() {
     { id: "12", value: "12" },
   ];
 
+  const serviceOption = [
+    { id: "sadir", value: "חובה" },
+    { id: "keva", value: "קבע" },
+    { id: "miloohim", value: "מילואים" },
+  ];
   useEffect(() => {
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
@@ -234,7 +242,6 @@ export default function RequestFormDB() {
       })
       .catch((error) => {});
   }, []);
-
   useEffect(() => {
     let exisitingProfessionIdTemp = "";
     let professionIdTemp = "";
@@ -249,6 +256,14 @@ export default function RequestFormDB() {
         }
         professionIdTemp = response2.data.professionId;
         exisitingProfessionIdTemp = response2.data.existingProfessionId;
+        setExistingServiceType(response2.data.serviceType);
+
+        let initialTasks = {};
+        response2.data.tasks?.forEach((task) => {
+          initialTasks[task] = true;
+        });
+        settemptasks(initialTasks);
+
         if (
           Object.keys(bankData).length !== 0 &&
           (response2.data.gdodId != undefined || response2.data.gdodId != "")
@@ -310,7 +325,7 @@ export default function RequestFormDB() {
       .catch((error) => {
         console.log(error);
       });
-      axios
+    axios
       .get(`http://localhost:5000/authrityManagmentAPI/existingProfession/fullData`)
       .then((response) => {
         const temp = response.data.map((item) => ({
@@ -325,11 +340,12 @@ export default function RequestFormDB() {
               setCurrentExistingProfessionId(item);
               flag = true;
             }
-          }
-
-          );
-          if(!flag){
-            setCurrentExistingProfessionId({label:exisitingProfessionIdTemp, id:"notExistingProfession"});
+          });
+          if (!flag) {
+            setCurrentExistingProfessionId({
+              label: exisitingProfessionIdTemp,
+              id: exisitingProfessionIdTemp,
+            });
           }
         }
       })
@@ -405,7 +421,14 @@ export default function RequestFormDB() {
 
   function handleChange(evt) {
     const { value } = evt.target;
-    if (evt.target.name === "standInCritia") {
+    if (evt.target.name === "stageId" || evt.target.name === "professionId") {
+      setReportData({ ...reportData, [evt.target.name]: value, tasks: [] });
+      settemptasks({});
+    }
+    if (evt.target.name === "existingServiceType") {
+      setExistingServiceType(evt.target.value);
+      setReportData({ ...reportData, serviceType: value });
+    } else if (evt.target.name === "standInCritia") {
       setReportData({
         ...reportData,
         [evt.target.name]: value,
@@ -431,8 +454,131 @@ export default function RequestFormDB() {
   const CheckFormData = () => {
     let flag = true;
     const ErrorReason = [];
+    if (user.admin == "6" || (user.personalnumber == reportData.personalnumberCreator && reportData.status == 25)) {
+      if (chosenGdod == "" || chosenGdod == "בחר") {
+        flag = false;
+        ErrorReason.push("אנא מלא איזה גדוד");
+      }
+      if (!currentExistingProfessionId) {
+        flag = false;
+        ErrorReason.push("אנא מלא מקצוע קיים");
+      }
+      if (reportData.fullNameCreator == "") {
+        flag = false;
+        ErrorReason.push("אנא מלא שם מגיש בקשה");
+      }
+      if (reportData.firstName == "") {
+        flag = false;
+        ErrorReason.push("אנא הכנס שם פרטי");
+      }
+      if (reportData.lastName == "") {
+        flag = false;
+        ErrorReason.push("אנא הכנס שם משפחה");
+      }
+      if (reportData.rank == "" || reportData.rank == "בחר") {
+        flag = false;
+        ErrorReason.push("אנא הכנס דרגה");
+      }
+      if (reportData.existingStageId == "" || reportData.existingStageId == "בחר") {
+        flag = false;
+        ErrorReason.push("אנא הכנס שלב מקצוע");
+      }
+      const c = reportData.personalnumberCreator.charAt(0);
+      const d = reportData.signaturePersonalnumber.charAt(0);
+      const theNumbers = reportData.personalnumber.substring(1);
+      const theNumbers2 = reportData.signaturePersonalnumber.substring(1);
+      if (
+        reportData.personalnumberCreator == "" ||
+        reportData.personalnumberCreator.length < 8 ||
+        !(
+          c.toLowerCase() === "s" ||
+          c.toLowerCase() === "c" ||
+          c.toLowerCase() === "o" ||
+          c.toLowerCase() === "m"
+        )
+      ) {
+        flag = false;
+        ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
+      }
+      if (!/^\d+$/.test(theNumbers)) {
+        flag = false;
+        ErrorReason.push("שבע הספרות המ.א לאחר האות צריכים להיות מספרים");
+      }
+      if (
+        reportData.signaturePersonalnumber == "" ||
+        reportData.signaturePersonalnumber.length < 8 ||
+        !(
+          d.toLowerCase() === "s" ||
+          d.toLowerCase() === "c" ||
+          d.toLowerCase() === "o" ||
+          d.toLowerCase() === "m"
+        )
+      ) {
+        flag = false;
+        ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין של הממליץ כדוגמה");
+      }
+      if (!/^\d+$/.test(theNumbers2)) {
+        flag = false;
+        ErrorReason.push("שבע ספרות המ.א של הממליץ לאחר האות צריכים להיות מספרים");
+      }
+      if (
+        reportData.personalnumber == "" ||
+        reportData.personalnumber.length != 7 ||
+        !/^\d+$/.test(reportData.personalnumber)
+      ) {
+        flag = false;
+        ErrorReason.push("אנא הכנס מספר אישי תקין עבור מתמודד לקידום מקצועי כדוגמה - 1234567");
+      }
+      if (reportData.medicalProfile == "" || reportData.medicalProfile == 0) {
+        flag = false;
+        ErrorReason.push("אנא הכנס פרופיל רפואי תקין");
+      }
+      if (!existingServiceType || existingServiceType == "בחר") {
+        flag = false;
+        ErrorReason.push("אנא מלא סוג שירות ");
+      }
+      if (
+        reportData.signatureName == "" ||
+        reportData.signatureRole == "" ||
+        reportData.signaturePersonalnumber == "" ||
+        reportData.signatureRank == "" ||
+        reportData.recommandation == ""
+      ) {
+        flag = false;
+        ErrorReason.push("יש להשלים את פרטי חוות הדעת וכל פרטי הממליץ");
+      }
+      if (!currentProfessionId) {
+        flag = false;
+        ErrorReason.push("יש למלא מקצוע מבוקש לקידום");
+      }
+      if (
+        professionIdList.find((profession) => profession.label == currentProfessionId?.label)
+          ?.stagesData?.length !== 0
+      ) {
+        if (reportData.stageId == "") {
+          flag = false;
+          ErrorReason.push("יש למלא שלב מקצועי מבוקש לקידום");
+        }
+      }
 
-    if (reportData.standInCritia == "") {
+      if (reportData.stageId) {
+        if (
+          Object.keys(temptasks).filter((task) => temptasks[task] === true).length == 0 &&
+          professionIdList
+            .find((profession) => profession.label == currentProfessionId?.label)
+            ?.stagesData.find((stage) => stage._id == reportData.stageId)?.tasks?.length > 0
+        ) {
+          flag = false;
+          ErrorReason.push("יש לבחור לפחות מטלה אחת");
+        }
+      }
+    }
+
+    if (
+      reportData.standInCritia == "" &&
+      !(user.personalnumber == reportData.personalnumberCreator && reportData.status == 25) &&
+      !(user.admin == 6 && reportData.status == 25)
+    ) {
       flag = false;
       ErrorReason.push("אנא מלא את השדה עמידה בקריטריונים");
     }
@@ -464,75 +610,6 @@ export default function RequestFormDB() {
       }
     }
 
-    // if (data.fullName == "") {
-    //   flag = false;
-    //   ErrorReason.push("אנא הכנס שם מלא");
-    // }
-    // const c = data.personalnumber.charAt(0);
-
-    // if (
-    //   reportData.personalnumber == "" ||
-    //   reportData.personalnumber.length != 8 ||
-    //   !(
-    //     c.toLowerCase() === "s" ||
-    //     c.toLowerCase() === "c" ||
-    //     c.toLowerCase() === "o" ||
-    //     c.toLowerCase() === "m"
-    //   )
-    // ) {
-    //   flag = false;
-    //   ErrorReason.push("אנא הכנס מספר אישי תקין");
-    // }
-
-    // if (!(reportData.medicalProfile >= 10 || reportData.medicalProfile <= 99)) {
-    //   flag = false;
-    //   ErrorReason.push("אנא הכנס פרופיל רפואי תקין");
-    // }
-
-    // if (reportData.gdodId == "") {
-    //   flag = false;
-    //   ErrorReason.push("אנא בחר גדוד");
-    // }
-
-    // if (reportData.professionId == "") {
-    //   flag = false;
-    //   ErrorReason.push("אנא בחר מקצוע מבוקש לקידום");
-    // }
-
-    // if (
-    //   reportData.professionId != "" &&
-    //   reportData.professionId.stagesData.length !== 0 &&
-    //   reportData.stageId == ""
-    // ) {
-    //   flag = false;
-    //   ErrorReason.push("אנא בחר שלב מקצועי מבוקש לקידום ");
-    // }
-
-    // if (
-    //   reportData.professionId != "" &&
-    //   reportData.professionId.stagesData.length != 0 &&
-    //   reportData.stageId != "" &&
-    //   reportData.professionId?.stagesData.filter((obj) => obj._id == reportData.stageId)[0]
-    //     ?.tasks != 0 &&
-    //   reportData.tasks.length == 0
-    // ) {
-    //   flag = false;
-    //   ErrorReason.push("אנא בחר מטלה אחת לפחות");
-    // }
-
-    // if (
-    //   !(
-    //     reportData.signatureName != "" &&
-    //     reportData.signatureRank != "" &&
-    //     reportData.signatureRank != "" &&
-    //     reportData.recommandation != ""
-    //   ) ||
-    //   reportData.recommandationFileId != null
-    // ) {
-    //   flag = false;
-    //   ErrorReason.push("אנא השלם את פרטי החווד והמלצות");
-    // }
-
     if (flag !== true) {
       ErrorReason.forEach((reason) => {
         toast.error(reason);
@@ -545,15 +622,25 @@ export default function RequestFormDB() {
     }
   };
 
-  const handleCheckboxChange = (itemId) => {
-    const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
-    const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
-
-    settempRequiredTasks(updatedCheckedItems);
-    if (reportData.requiredTasks.indexOf(itemId) != -1) {
-      reportData.requiredTasks.splice(reportData.requiredTasks.indexOf(itemId), 1);
+  const handleCheckboxChange = (e, itemId) => {
+    if (e.target.name === "tasks") {
+      const updatedCheckedItems = { ...temptasks, [itemId]: !temptasks[itemId] };
+      settemptasks(updatedCheckedItems);
+      if (reportData?.tasks?.indexOf(itemId) != -1) {
+        reportData?.tasks?.splice(reportData?.tasks?.indexOf(itemId), 1);
+      } else {
+        reportData?.tasks?.push(itemId);
+      }
     } else {
-      reportData.requiredTasks.push(itemId);
+      const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
+      const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
+
+      settempRequiredTasks(updatedCheckedItems);
+      if (reportData.requiredTasks.indexOf(itemId) != -1) {
+        reportData.requiredTasks.splice(reportData.requiredTasks.indexOf(itemId), 1);
+      } else {
+        reportData.requiredTasks.push(itemId);
+      }
     }
   };
   // remade function but not sure if works on army so left the last one
@@ -669,7 +756,11 @@ export default function RequestFormDB() {
         // ? status here is that we are NOT qualified - 999
         status = 999;
       } else {
-        status = 888;
+        if ((user.personalnumber == reportData.personalnumberCreator && reportData.status == 25) || (user.admin == 6 && reportData.status == 25) ) {
+          return status;
+        } else {
+          status = 888;
+        }
       }
     }
     console.log(`getNewStatus - status: ${status}`);
@@ -686,12 +777,14 @@ export default function RequestFormDB() {
       error: false,
       NavigateToReferrer: false,
     });
+
     const requestData = {
       firstName: reportData.firstName,
       lastName: reportData.lastName,
       rank: reportData.rank,
-      existingProfessionId: reportData.existingProfessionId,
+      existingProfessionId: currentExistingProfessionId?.label,
       existingStageId: reportData.existingStageId,
+      existingServiceType: existingServiceType,
       declaration: reportData.declaration,
       fullNameCreator: reportData.fullNameCreator,
       requestID: reportData.requestID,
@@ -699,11 +792,11 @@ export default function RequestFormDB() {
       personalnumberCreator: reportData.personalnumberCreator,
       medicalProfile: reportData.medicalProfile,
 
-      gdodId: reportData.gdodId,
-      professionId: reportData.professionId,
+      gdodId: chosenGdod,
+      professionId: currentProfessionId.id,
       stageId: reportData.stageId,
 
-      tasks: reportData.tasks,
+      tasks: Object.keys(temptasks).filter((task) => temptasks[task] === true),
       requiredTasks: reportData.requiredTasks,
       recommandation: reportData.recommandation,
       recommandationFileId: reportData.recommandationFileId,
@@ -957,26 +1050,24 @@ export default function RequestFormDB() {
     ! ---------no edit only view----------
     ? 3 – רמ"ד פיתוח המקצועיות
     ? 4 – נציג יחידה
-    ? 5 - מנהל פיקוד
+    ? 5 - משתמש פיקוד
+    ? 6 - מנהל מערכת
      */
     let flag = false;
 
-    //  every user is supposed to be able to edit his own requests if 25%(noa said)
-    if (user.personalnumber == reportData.personalnumberCreator && status == 25) {
+    if (user.admin == 0 || user.admin == 1 || user.admin == 2 || user.admin == 6) {
       flag = false;
-    } else if (user.admin == 0 || user.admin == 1 || user.admin == 2) {
-      flag = false;
-    // } else if (user.admin == 2) {
-    //   if (
-    //     inputName === "standInCritia" ||
-    //     inputName === "requiredTasks" ||
-    //     inputName === "note" ||
-    //     inputName === "appointmentDate"
-    //   ) {
-    //     flag = false;
-    //   } else {
-    //     flag = true;
-    //   }
+      // } else if (user.admin == 2) {
+      //   if (
+      //     inputName === "standInCritia" ||
+      //     inputName === "requiredTasks" ||
+      //     inputName === "note" ||
+      //     inputName === "appointmentDate"
+      //   ) {
+      //     flag = false;
+      //   } else {
+      //     flag = true;
+      //   }
     } else if (user.admin == 3 || user.admin == 4 || user.admin == 5) {
       flag = true;
     }
@@ -1052,7 +1143,13 @@ export default function RequestFormDB() {
                         name="fullNameCreator"
                         value={reportData.fullNameCreator}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       />
                     </Col>
                     <Col
@@ -1069,7 +1166,13 @@ export default function RequestFormDB() {
                         name="personalnumberCreator"
                         value={reportData.personalnumberCreator}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       />
                     </Col>
                   </Row>
@@ -1094,7 +1197,13 @@ export default function RequestFormDB() {
                         name="firstName"
                         value={reportData.firstName}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       />
                     </Col>
                     <Col
@@ -1111,7 +1220,13 @@ export default function RequestFormDB() {
                         name="lastName"
                         value={reportData.lastName}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       />
                     </Col>
                     <Col
@@ -1128,7 +1243,13 @@ export default function RequestFormDB() {
                         name="rank"
                         value={reportData.rank}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {rankOption.map((rank) => (
@@ -1152,7 +1273,13 @@ export default function RequestFormDB() {
                         name="personalnumber"
                         value={reportData.personalnumber}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       />
                     </Col>
                     <Col
@@ -1169,7 +1296,13 @@ export default function RequestFormDB() {
                         name="medicalProfile"
                         value={reportData.medicalProfile}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       >
                         <option value="">בחר</option>
                         <option value="21">21</option>
@@ -1205,23 +1338,86 @@ export default function RequestFormDB() {
                         onChange={handleChange}
                         disabled
                       /> */}
-                      <Autocomplete
+                      {/* <Autocomplete
                         disablePortal
                         id="existingProfessionId"
                         name="existingProfessionId"
                         options={existingProfessionIdList}
                         value={currentExistingProfessionId}
                         selectOnFocus
-                        disabled
+                        disabled={user.admin != 6 && user.admin !=4}
                         onChange={(event, newValue) => {
                           console.log(newValue);
                           setData({
                             ...reportData,
-                            professionId: newValue,
+                            existingProfessionId: newValue,
                           });
                           setCurrentExistingProfessionId(newValue);
                         }} // sx={{ width: 300 }}
                         renderInput={(params) => <TextField {...params} label="בחר" />}
+                      /> */}
+                      <Autocomplete
+                        value={currentExistingProfessionId}
+                        onChange={(event, newValue) => {
+                          if (typeof newValue === "string") {
+                            setCurrentExistingProfessionId({
+                              label: newValue,
+                            });
+                          } else if (newValue && newValue.inputValue) {
+                            // Create a new value from the user input
+                            setCurrentExistingProfessionId({
+                              label: newValue.inputValue,
+                            });
+                          } else {
+                            setCurrentExistingProfessionId(newValue);
+                          }
+                        }}
+                        filterOptions={(options, params) => {
+                          const filtered = filter(options, params);
+
+                          const { inputValue } = params;
+                          // Suggest the creation of a new value
+                          const isExisting = options.some((option) => inputValue === option.label);
+                          if (inputValue !== "" && !isExisting) {
+                            filtered.push({
+                              inputValue,
+                              label: `הוסף - ${inputValue}`,
+                            });
+                          }
+
+                          return filtered;
+                        }}
+                        selectOnFocus
+                        clearOnBlur
+                        handleHomeEndKeys
+                        id="existingProfessionId"
+                        options={existingProfessionIdList}
+                        getOptionLabel={(option) => {
+                          // Value selected with enter, right from the input
+                          if (typeof option === "string") {
+                            return option;
+                          }
+                          // Add "xxx" option created dynamically
+                          if (option.inputValue) {
+                            return option.inputValue;
+                          }
+                          // Regular option
+                          return option.label;
+                        }}
+                        renderOption={(props, option) => <li {...props}>{option.label}</li>}
+                        sx={{ width: 300 }}
+                        freeSolo
+                        forcePopupIcon={true}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
+                        renderInput={(params) => (
+                          <TextField {...params} label="בחר או הוסף מקצוע" />
+                        )}
                       />
                     </Col>
                     <Col
@@ -1238,12 +1434,48 @@ export default function RequestFormDB() {
                         name="existingStageId"
                         value={reportData.existingStageId}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {stageOption.map((rank) => (
                           <>
                             <option value={rank.id}>{rank.value}</option>
+                          </>
+                        ))}
+                      </Input>
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>סוג שירות</h6>
+                      <Input
+                        placeholder="סוג שירות"
+                        type="select"
+                        name="existingServiceType"
+                        value={reportData.serviceType}
+                        onChange={handleChange}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
+                      >
+                        <option value="בחר">בחר</option>
+                        {serviceOption.map((service) => (
+                          <>
+                            <option value={service.id}>{service.value}</option>
                           </>
                         ))}
                       </Input>
@@ -1272,8 +1504,20 @@ export default function RequestFormDB() {
                         value={chosenPikod}
                         onChange={(evt) => {
                           setChosenPikod(evt.target.value);
+                          setChosenOgda("בחר");
+                          filteredOgdas = [];
+                          setChosenHativa("בחר");
+                          filteredHativas = [];
+                          setChosenGdod("בחר");
+                          filteredGdods = [];
                         }}
-                        disabled={chosenOgda !== "בחר"}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          ) && chosenOgda !== "בחר"
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {pikods.map((pikod) => (
@@ -1298,8 +1542,18 @@ export default function RequestFormDB() {
                         value={chosenOgda}
                         onChange={(evt) => {
                           setChosenOgda(evt.target.value);
+                          setChosenHativa("בחר");
+                          filteredHativas = [];
+                          setChosenGdod("בחר");
+                          filteredGdods = [];
                         }}
-                        disabled={chosenHativa !== "בחר" || chosenPikod === "בחר"}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          ) || chosenPikod == "בחר"
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {filteredOgdas.map((ogda) => (
@@ -1324,8 +1578,18 @@ export default function RequestFormDB() {
                         value={chosenHativa}
                         onChange={(evt) => {
                           setChosenHativa(evt.target.value);
+                          setChosenGdod("בחר");
+                          filteredGdods = [];
                         }}
-                        disabled={chosenGdod !== "בחר" || chosenOgda === "בחר"}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          ) ||
+                          chosenPikod == "בחר" ||
+                          chosenOgda == "בחר"
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {filteredHativas.map((hativa) => (
@@ -1352,7 +1616,16 @@ export default function RequestFormDB() {
                           setChosenGdod(evt.target.value);
                         }}
                         // disabled={chosenHativa === "בחר"}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          ) ||
+                          chosenPikod == "בחר" ||
+                          chosenOgda == "בחר" ||
+                          chosenHativa == "בחר"
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {filteredGdods.map((gdod) => (
@@ -1386,9 +1659,14 @@ export default function RequestFormDB() {
                         options={professionIdList}
                         value={currentProfessionId}
                         selectOnFocus
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                         onChange={(event, newValue) => {
-                          console.log(newValue);
                           setData({
                             ...reportData,
                             professionId: newValue,
@@ -1397,40 +1675,52 @@ export default function RequestFormDB() {
                           });
                           setCurrentProfessionId(newValue);
                           settemptasks({});
+                          setReportData({
+                            ...reportData,
+                            stageId: "",
+                          });
                         }} // sx={{ width: 300 }}
                         renderInput={(params) => <TextField {...params} label="בחר" />}
                       />
                     </Col>
-                    {reportData.professionId != "" && reportData.stageId !== 0 && (
-                      <Col
-                        style={{
-                          justifyContent: "right",
-                          alignContent: "right",
-                          textAlign: "right",
-                        }}
-                      >
-                        <h6 style={{}}>שלב מקצועי מבוקש לקידום</h6>
-                        <Input
-                          // placeholder={textPlaceHolderInputs[5]}
-                          name="stageId"
-                          type="select"
-                          value={reportData.stageId}
-                          onChange={handleChange}
-                          disabled
+
+                    {currentProfessionId &&
+                      professionIdList.find(
+                        (profession) => profession.label == currentProfessionId?.label
+                      )?.stagesData?.length !== 0 && (
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
                         >
-                          <option defult value="">
-                            בחר
-                          </option>
-                          {currentProfessionId.stagesData.map((rl) => (
-                            <option value={rl._id}>{rl.name}</option>
-                          ))}
-                        </Input>
-                      </Col>
-                    )}
+                          <h6 style={{}}>שלב מקצועי מבוקש לקידום</h6>
+                          <Input
+                            // placeholder={textPlaceHolderInputs[5]}
+                            name="stageId"
+                            type="select"
+                            value={reportData.stageId}
+                            onChange={handleChange}
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
+                          >
+                            <option defult value="">
+                              בחר
+                            </option>
+                            {currentProfessionId?.stagesData?.map((rl) => (
+                              <option value={rl._id}>{rl.name}</option>
+                            ))}
+                          </Input>
+                        </Col>
+                      )}
                   </Row>
                 </FormGroup>
-
-                {reportData.tasks?.length !== 0 && reportData.status == 25 && (
                   <FormGroup>
                     <Row
                       style={{
@@ -1446,8 +1736,11 @@ export default function RequestFormDB() {
                           textAlign: "right",
                         }}
                       >
-                        {/* TODO-add by array from aggregation */}
-                        <h6 style={{}}>ביצוע מטלות</h6>
+                        {reportData.tasks?.length !== 0 ||
+                          (professionIdList
+                            .find((profession) => profession.label == currentProfessionId?.label)
+                            ?.stagesData.find((stage) => stage._id == reportData.stageId)?.tasks
+                            ?.length > 0) ? <h6 style={{}}>ביצוע מטלות</h6>:""}
                         {/* {reportData.tasks?.map((rl) => (
                           <h6 style={{}}>{rl}</h6>
                         ))}
@@ -1462,29 +1755,38 @@ export default function RequestFormDB() {
                             (item) => item._id == reportData.stageId
                           )
                         )} */}
-                        {/* {console.log(reportData.stageId)} */}
-                        {/* {console.log(currentProfessionId?.stagesData)} */}
-                        {currentProfessionId?.stagesData[
-                          currentProfessionId?.stagesData?.findIndex(
-                            (item) => item._id == reportData.stageId
-                          )
-                        ]?.tasks?.map((rl) => (
-                          <h6 style={{}}>
-                            <Input
-                              type="checkbox"
-                              name="tasks"
-                              value={rl}
-                              checked={reportData?.tasks?.indexOf(rl) != -1 || false}
-                              disabled
-                            />
-                            {rl}
-                          </h6>
-                        ))}
+                        {reportData.tasks?.length !== 0 ||
+                        professionIdList
+                          .find((profession) => profession.label == currentProfessionId?.label)
+                          ?.stagesData.find((stage) => stage._id == reportData.stageId)?.tasks
+                          ?.length > 0
+                          ? professionIdList
+                              .find((profession) => profession.label == currentProfessionId?.label)
+                              ?.stagesData.find((stage) => stage._id == reportData.stageId)
+                              ?.tasks?.map((rl) => (
+                                <h6 style={{}}>
+                                  <Input
+                                    type="checkbox"
+                                    name="tasks"
+                                    value={rl}
+                                    checked={temptasks[rl] || false}
+                                    onChange={(e) => handleCheckboxChange(e, rl)}
+                                    disabled={
+                                      !(
+                                        user.admin == 6 ||
+                                        (user.personalnumber == reportData.personalnumberCreator &&
+                                          reportData.status == 25)
+                                      )
+                                    }
+                                  />
+                                  {rl}
+                                </h6>
+                              ))
+                          : ""}
                       </Col>
                     </Row>
                   </FormGroup>
-                )}
-                {reportData.status == 25 && (
+                {reportData.status == 25 || user.admin == "6" ? (
                   <>
                     <FormGroup>
                       <h6 style={{ fontWeight: "bold" }}>הצהרת מתמודד לקידום המקצועי</h6>
@@ -1502,7 +1804,14 @@ export default function RequestFormDB() {
                             name="tasks"
                             // value={data.declaration}
                             checked={reportData.declaration}
-                            disabled
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
+
                             // onChange={() => setData({ ...data, declaration: !data.declaration })}
                           />
                           המתמודד לקידום מקצועי מכיר שההכשרה אינה מזכה בשעות לגמו"ש
@@ -1585,7 +1894,13 @@ export default function RequestFormDB() {
                             name="recommandation"
                             value={reportData.recommandation}
                             onChange={handleChange}
-                            disabled
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
                           />
                         </Col>
                       </Row>
@@ -1618,7 +1933,13 @@ export default function RequestFormDB() {
                             name="signaturePersonalnumber"
                             value={reportData.signaturePersonalnumber}
                             onChange={handleChange}
-                            disabled
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
                           />
                         </Col>
                         <Col
@@ -1635,7 +1956,14 @@ export default function RequestFormDB() {
                             name="signatureRank"
                             value={reportData.signatureRank}
                             onChange={handleChange}
-                            disabled
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
+
                             // helperText='רס"ן ומעלה'
                           />
                         </Col>
@@ -1653,7 +1981,13 @@ export default function RequestFormDB() {
                             name="signatureName"
                             value={reportData.signatureName}
                             onChange={handleChange}
-                            disabled
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
                           />
                         </Col>
                         <Col
@@ -1670,7 +2004,13 @@ export default function RequestFormDB() {
                             name="signatureRole"
                             value={reportData.signatureRole}
                             onChange={handleChange}
-                            disabled
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
                           />
                         </Col>
                       </Row>
@@ -1741,6 +2081,8 @@ export default function RequestFormDB() {
                       </Row>
                     </FormGroup>
                   </>
+                ) : (
+                  ""
                 )}
                 <MDBox
                   sx={{
@@ -1849,7 +2191,7 @@ export default function RequestFormDB() {
                               name="requiredTasks"
                               value={rl}
                               checked={reportData.requiredTasks?.includes(rl) || false}
-                              onChange={() => handleCheckboxChange(rl)}
+                              onChange={(e) => handleCheckboxChange(e, rl)}
                               // disabled={
                               //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
                               //   reportData.status != 25

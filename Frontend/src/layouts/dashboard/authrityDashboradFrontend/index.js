@@ -135,96 +135,155 @@ function Dashboard() {
       })
       .catch((error) => {});
   }, []);
-
   // מכניס את כל היחידות מהבנק
   useMemo(async () => {
-    if(user.admin == "0" || user.admin == "2"){
-    axios
-      .post(`http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData`)
-      .then(async (response) => {
-        if (response.data.length > 0) {
-          if (Object.keys(bankData).length !== 0) {
-            response.data.forEach((r) => {
-              const gdodT = bankData.Unit_bank.gdods[r.gdodId];
-              r.gdodName = gdodT.name;
-              r.hativaId = gdodT.hativaId;
-              const hativaT = bankData.Unit_bank.hativas[r.hativaId];
-              r.hativaName = hativaT.name;
-              r.ogdaId = hativaT.ogdaId;
-              const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
-              r.ogdaName = ogdaT.name;
-              r.pikodId = ogdaT.pikodId;
-              const pikodT = bankData.Unit_bank.pikods[r.pikodId];
-              r.pikodName = pikodT.name;
-            });
-            setRequestsData(response.data);
-            setFilteredRequests(response.data);
-          }
-        }
-        // [...msdArray, ...response.data];
-        // console.log(msdArray);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/Profession/fullData`)
-      .then((response) => {
-        const temp = response.data.map((item) => ({
-          label: `${item.name} - ${item.number}`,
-          id: item._id,
-          stagesData: item.stagesData,
-        }));
-        setProfessionIdList(temp);
-        // console.log(temp);
-      })
-      .catch((error) => {
-        // console.log(error);
-      });
-    } else if (user.admin == "5"){
-      setChosenPikod(user.pikod)
+    if (user.admin == "0" || user.admin == "2" || user.admin == "3" || user.admin == "6") {
       axios
-      .post(`http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByPikod/${user.pikod}`)
-      .then(async (response) => {
-        if (response.data.length > 0) {
-          if (Object.keys(bankData).length !== 0) {
-            response.data.forEach((r) => {
-              const gdodT = bankData.Unit_bank.gdods[r.gdodId];
-              r.gdodName = gdodT.name;
-              r.hativaId = gdodT.hativaId;
-              const hativaT = bankData.Unit_bank.hativas[r.hativaId];
-              r.hativaName = hativaT.name;
-              r.ogdaId = hativaT.ogdaId;
-              const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
-              r.ogdaName = ogdaT.name;
-              r.pikodId = ogdaT.pikodId;
-              const pikodT = bankData.Unit_bank.pikods[r.pikodId];
-              r.pikodName = pikodT.name;
-            });
-            setRequestsData(response.data);
-            setFilteredRequests(response.data);
+        .post(`http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData`)
+        .then(async (response) => {
+          if (response.data.length > 0) {
+            if (Object.keys(bankData).length !== 0) {
+              response.data.forEach((r) => {
+                const gdodT = bankData.Unit_bank.gdods[r.gdodId];
+                r.gdodName = gdodT.name;
+                r.hativaId = gdodT.hativaId;
+                const hativaT = bankData.Unit_bank.hativas[r.hativaId];
+                r.hativaName = hativaT.name;
+                r.ogdaId = hativaT.ogdaId;
+                const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
+                r.ogdaName = ogdaT.name;
+                r.pikodId = ogdaT.pikodId;
+                const pikodT = bankData.Unit_bank.pikods[r.pikodId];
+                r.pikodName = pikodT.name;
+              });
+              setRequestsData(response.data);
+              setFilteredRequests(response.data);
+            }
           }
+          // [...msdArray, ...response.data];
+          // console.log(msdArray);
+        })
+        .catch((error) => {
+          console.error(error);
+        });
+      axios
+        .get(`http://localhost:5000/authrityManagmentAPI/Profession/fullData`)
+        .then((response) => {
+          const temp = response.data.map((item) => ({
+            label: `${item.name} - ${item.number}`,
+            id: item._id,
+            stagesData: item.stagesData,
+          }));
+          setProfessionIdList(temp);
+          // console.log(temp);
+        })
+        .catch((error) => {
+          // console.log(error);
+        });
+    } else if (user.admin == "5") {
+      setChosenPikod(user.pikod);
+      let body;
+      if (bankData != {}) {
+        body = {
+          gdods: bankData.Unit_bank?.Top[user.pikod],
+        };
+        if (!body.gdods) {
+          body = {
+            gdods: ["999"],
+          };
         }
-        // [...msdArray, ...response.data];
-        // console.log(msdArray);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-    axios
-      .get(`http://localhost:5000/authrityManagmentAPI/Profession/fullData`)
-      .then((response) => {
-        const temp = response.data.map((item) => ({
-          label: `${item.name} - ${item.number}`,
-          id: item._id,
-          stagesData: item.stagesData,
-        }));
-        setProfessionIdList(temp);
-        // console.log(temp);
-      })
-      .catch((error) => {
-        // console.log(error);
-      });
+      }
+
+      axios
+        .post(
+          `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByPikod/${user.pikod}`,
+          body
+        )
+        .then(async (response) => {
+          if (response.data.length > 0) {
+            if (Object.keys(bankData).length !== 0) {
+              response.data.forEach((r) => {
+                const gdodT = bankData.Unit_bank.gdods[r.gdodId];
+                r.gdodName = gdodT.name;
+                r.hativaId = gdodT.hativaId;
+                const hativaT = bankData.Unit_bank.hativas[r.hativaId];
+                r.hativaName = hativaT.name;
+                r.ogdaId = hativaT.ogdaId;
+                const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
+                r.ogdaName = ogdaT.name;
+                r.pikodId = ogdaT.pikodId;
+                const pikodT = bankData.Unit_bank.pikods[r.pikodId];
+                r.pikodName = pikodT.name;
+              });
+              setRequestsData(response.data);
+              setFilteredRequests(response.data);
+            }
+          }
+          // [...msdArray, ...response.data];
+          // console.log(msdArray);
+        })
+        .catch((error) => {
+          console.error(error);
+        });
+      axios
+        .get(`http://localhost:5000/authrityManagmentAPI/Profession/fullData`)
+        .then((response) => {
+          const temp = response.data.map((item) => ({
+            label: `${item.name} - ${item.number}`,
+            id: item._id,
+            stagesData: item.stagesData,
+          }));
+          setProfessionIdList(temp);
+          // console.log(temp);
+        })
+        .catch((error) => {
+          // console.log(error);
+        });
+    } else if (user.admin == "4") {
+      axios
+        .post(
+          `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumber}`
+        )
+        .then(async (response) => {
+          if (response.data.length > 0) {
+            if (Object.keys(bankData).length !== 0) {
+              response.data.forEach((r) => {
+                const gdodT = bankData.Unit_bank.gdods[r.gdodId];
+                r.gdodName = gdodT.name;
+                r.hativaId = gdodT.hativaId;
+                const hativaT = bankData.Unit_bank.hativas[r.hativaId];
+                r.hativaName = hativaT.name;
+                r.ogdaId = hativaT.ogdaId;
+                const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
+                r.ogdaName = ogdaT.name;
+                r.pikodId = ogdaT.pikodId;
+                const pikodT = bankData.Unit_bank.pikods[r.pikodId];
+                r.pikodName = pikodT.name;
+              });
+              setRequestsData(response.data);
+              setFilteredRequests(response.data);
+            }
+          }
+          // [...msdArray, ...response.data];
+          // console.log(msdArray);
+        })
+        .catch((error) => {
+          console.error(error);
+        });
+      axios
+        .get(`http://localhost:5000/authrityManagmentAPI/Profession/fullData`)
+        .then((response) => {
+          const temp = response.data.map((item) => ({
+            label: `${item.name} - ${item.number}`,
+            id: item._id,
+            stagesData: item.stagesData,
+          }));
+          setProfessionIdList(temp);
+          // console.log(temp);
+        })
+        .catch((error) => {
+          // console.log(error);
+        });
     }
   }, [bankData]);
 
@@ -312,7 +371,8 @@ function Dashboard() {
   const statusesArr = [
     { name: "ממתין להתייחסות בה'ד 20", value: "25", color: "info" },
     { name: "ממתין לזימון", value: "50", color: "warning" },
-    { name: "ביצע מבחן", value: "75", color: "primary" },
+    { name: "נקבע זימון", value: "75", color: "primary" },
+    { name: "ביצע מבחן", value: "85", color: "info" },
     { name: "הוסמך", value: "100", color: "success" },
     { name: "לא עומד בקריטריונים", value: "888", color: "error" },
     { name: "לא הוסמך", value: "999", color: "error" },
@@ -321,15 +381,16 @@ function Dashboard() {
     ["25"]: 0,
     ["50"]: 1,
     ["75"]: 2,
-    ["100"]: 3,
-    ["888"]: 4,
-    ["999"]: 5,
+    ["85"]: 3,
+    ["100"]: 4,
+    ["888"]: 5,
+    ["999"]: 6,
   };
   let numOfAllCreatedRequestToday = 0;
   let numOfAllOpenRequest = 0;
   let numOf25Precents = 0;
   let numOf50Precents = 0;
-  const statusDataArr = [0, 0, 0, 0, 0, 0];
+  const statusDataArr = [0, 0, 0, 0, 0, 0, 0];
   const topProfessionsArr = {};
   const stages = {};
   requestsData.forEach((requestElement) => {
@@ -567,7 +628,7 @@ function Dashboard() {
                     onChange={(evt) => {
                       setChosenPikod(evt.target.value);
                     }}
-                    disabled={user.admin==="5" || chosenOgda !== "בחר"}
+                    disabled={user.admin === "5" || chosenOgda !== "בחר"}
                   >
                     <option value="בחר">בחר</option>
                     {pikods.map((pikod) => (
@@ -748,7 +809,7 @@ function Dashboard() {
       <Grid container spacing={3}>
         {/* <Grid item xs={6}>
           <Grid container spacing={1}> */}
-        <Grid item xs={12/5}>
+        <Grid item xs={12 / 5}>
           <DefaultInfoCard
             icon="folder_open"
             title={`סה"כ בקשות`}
@@ -756,33 +817,29 @@ function Dashboard() {
             value={requestsData.length}
           />
         </Grid>
-        <Grid item xs={12/5}>
+        <Grid item xs={12 / 5}>
           <DefaultInfoCard
             icon="today"
             title="בקשות שנפתחו היום"
             value={numOfAllCreatedRequestToday}
           />
         </Grid>
-        <Grid item xs={12/5}>
+        <Grid item xs={12 / 5}>
           <DefaultInfoCard icon="source" title="בקשות פתוחות" value={numOfAllOpenRequest} />
         </Grid>
         {/* </Grid>
         </Grid> */}
         {/* <Grid sx={{ mt: 0.5 }} container spacing={3} justifyContent="space-between"> */}
-          <Grid item xs={12/5}>
-            <DefaultInfoCard
-              icon="source"
-              title="בקשות ממתינות להתייחסות"
-              value={numOf25Precents}
-            />
-          </Grid>
-          <Grid item xs={12/5}>
-            <DefaultInfoCard
-              icon="source"
-              title="בקשות ממתינות להוראת זימון"
-              value={numOf50Precents}
-            />
-          </Grid>
+        <Grid item xs={12 / 5}>
+          <DefaultInfoCard icon="source" title="בקשות ממתינות להתייחסות" value={numOf25Precents} />
+        </Grid>
+        <Grid item xs={12 / 5}>
+          <DefaultInfoCard
+            icon="source"
+            title="בקשות ממתינות להוראת זימון"
+            value={numOf50Precents}
+          />
+        </Grid>
         {/* </Grid> */}
         <Grid item xs={6}>
           <VerticalBarChartLabel

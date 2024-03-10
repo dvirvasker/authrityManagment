@@ -7,7 +7,6 @@ const { getUnitTree } = require("../../on_run_req/getUnitTree");
 //unit bank for the getbanks response
 let Unit_bank = {};
 
-
 //TODO - add aggregate function to get all requests with their stages, frames and professions....
 exports.find = (req, res) => {
   Request.find((err, request) => {
@@ -253,12 +252,8 @@ exports.getRequestFullDataByFrame = (req, res) => {
     .catch((err) => res.status(400).json("Error: " + err));
 };
 
-
-  
-exports.getRequestFullDataByPikod = async(req, res) => {
-
-  const pikodId = req.params.id;
-//for the army
+exports.getRequestFullDataByPikod = async (req, res) => {
+  //for the army
   // try{
   //   const Unit_bank = await fetch("http://the docker api ip here/api/get_banks")
   //   Unit_bank = res.data.Unit_bank
@@ -266,21 +261,22 @@ exports.getRequestFullDataByPikod = async(req, res) => {
   // catch{
   //   console.log("problem with the api")
   // }
-//for the local
-  Unit_bank = await getUnitTree();
-  
-//for both
-  let gdods = Unit_bank.Top[pikodId];
+  //for the local
+  // Unit_bank = await getUnitTree();
 
+  //for both
+  // let gdods = Unit_bank.Top[pikodId];
+  
+  const { gdods } = req.body;
 
   const piple = [
     {
       $match: {
         gdodId: {
-          $in: gdods // Checks if the gdodId of the request is present in the object
+          $in: gdods, // Checks if the gdodId of the request is present in the object
         },
-      }
-    },
+      },
+    },
     {
       $addFields: {
         stageId_id: {
@@ -345,6 +341,7 @@ exports.getRequestFullDataByPikod = async(req, res) => {
       res.json(cf); //? removing all unnecessary arrays from the original array
     })
     .catch((err) => res.status(400).json("Error: " + err));
+  
 };
 
 exports.getRequestFullDataByStatusByFrame = (req, res) => {
@@ -833,6 +830,7 @@ exports.create = (req, res) => {
 
   const existingProfessionId = req.body.existingProfessionId;
   const existingStageId = req.body.existingStageId;
+  const serviceType = req.body.existingServiceType;
   const declaration = req.body.declaration;
 
   const gdodId = req.body.gdodId;
@@ -863,7 +861,6 @@ exports.create = (req, res) => {
 
   const status = req.body.status;
   const isQualified = req.body.isQualified;
-
   const request = new Request({
     requestID,
     firstName,
@@ -875,6 +872,7 @@ exports.create = (req, res) => {
     fullNameCreator,
     existingProfessionId,
     existingStageId,
+    serviceType,
     declaration,
 
     gdodId,
@@ -929,6 +927,7 @@ exports.update = (req, res) => {
 
     request.existingProfessionId = req.body.existingProfessionId;
     request.existingStageId = req.body.existingStageId;
+    request.serviceType = req.body.existingServiceType;
     request.personalnumberCreator = req.body.personalnumberCreator;
     request.fullNameCreator = req.body.fullNameCreator;
     request.personalnumber = req.body.personalnumber;

@@ -143,8 +143,11 @@ export default function data() {
       typeName = "נציג יחידה";
       color = "mekatnar";
     } else if (admin === "5") {
-      typeName = "מנהל פיקוד";
+      typeName = "משתמש פיקוד";
       color = "info";
+    } else if (admin === "6") {
+      typeName = "מנהל מערכת";
+      color = "mekatnar";
     }
     return [typeName, color];
   };
