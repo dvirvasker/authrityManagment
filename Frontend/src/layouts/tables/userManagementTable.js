@@ -186,7 +186,6 @@ const userManagementTable = () => {
       </MDBox>
     </Dialog>
   );
-  
 
   const table = () => (
     <MDBox pt={6} pb={3}>
@@ -203,31 +202,30 @@ const userManagementTable = () => {
               borderRadius="lg"
               coloredShadow="mekatnar"
             >
-              <Row>              
+              <Row>
                 <Grid container justifyContent="space-between">
-
-              <MDTypography variant="h3" color="white">
-                {tableTittle}
-              </MDTypography>
-                <Grid item xs={2} md={1} xl={0.5}>
-                <Link to={`/authentication/admin/edituser/addUser`} key={"addUser"}>
-                  <Tooltip title="הוסף משתמש חדש" arrow>
-                    <MDButton
-                      variant="gradient"
-                      // onClick={() => {
-                      //   // setIsInfoPressed(true);
-                      //   // setpressedID(hozla._id);
-                      // }}
-                      circular="true"
-                      iconOnly="true"
-                      size="medium"
-                    >
-                      <Icon>add</Icon>
-                    </MDButton>
-                  </Tooltip>
-                  </Link>
-                </Grid>{" "}
-              </Grid>
+                  <MDTypography variant="h3" color="white">
+                    {tableTittle}
+                  </MDTypography>
+                  <Grid item xs={2} md={1} xl={0.5}>
+                    <Link to="/authentication/admin/edituser/addUser" key="addUser">
+                      <Tooltip title="הוסף משתמש חדש" arrow>
+                        <MDButton
+                          variant="gradient"
+                          // onClick={() => {
+                          //   // setIsInfoPressed(true);
+                          //   // setpressedID(hozla._id);
+                          // }}
+                          circular="true"
+                          iconOnly="true"
+                          size="medium"
+                        >
+                          <Icon>add</Icon>
+                        </MDButton>
+                      </Tooltip>
+                    </Link>
+                  </Grid>{" "}
+                </Grid>
               </Row>
             </MDBox>
             <MDBox pt={3}>

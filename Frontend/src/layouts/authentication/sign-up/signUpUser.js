@@ -483,28 +483,26 @@ function SignUpUser() {
             </Select>
           </FormControl>
           {signUpData.admin == "5" && (
-            <>
-              <MDBox my={2}>
-                <FormControl required>
-                  <InputLabel id="pikod">בחר פיקוד</InputLabel>
-                  <Select
-                    required
-                    labelId="pikod"
-                    name="pikod"
-                    id="pikod"
-                    value={signUpData.pikod}
-                    onChange={handleChange}
-                    autoWidth
-                    label="בחר פיקוד"
-                    sx={{ height: 50, minWidth: 150 }}
-                  >
-                    {pikods.map((pikod) => (
-                      <MenuItem value={pikod.id}>{pikod.name}</MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </MDBox>
-            </>
+            <MDBox my={2}>
+              <FormControl required>
+                <InputLabel id="pikod">בחר פיקוד</InputLabel>
+                <Select
+                  required
+                  labelId="pikod"
+                  name="pikod"
+                  id="pikod"
+                  value={signUpData.pikod}
+                  onChange={handleChange}
+                  autoWidth
+                  label="בחר פיקוד"
+                  sx={{ height: 50, minWidth: 150 }}
+                >
+                  {pikods.map((pikod) => (
+                    <MenuItem value={pikod.id}>{pikod.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </MDBox>
           )}
           {signUpData.admin == "1" && (
             <MDBox my={2}>
