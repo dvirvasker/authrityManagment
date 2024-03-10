@@ -454,7 +454,7 @@ export default function RequestFormDB() {
   const CheckFormData = () => {
     let flag = true;
     const ErrorReason = [];
-    if (user.admin == "6" || (user.admin == "4" && reportData.status == 25)) {
+    if (user.admin == "6" || (user.personalnumber == reportData.personalnumberCreator && reportData.status == 25)) {
       if (chosenGdod == "" || chosenGdod == "בחר") {
         flag = false;
         ErrorReason.push("אנא מלא איזה גדוד");
@@ -1736,11 +1736,6 @@ export default function RequestFormDB() {
                           textAlign: "right",
                         }}
                       >
-                        {console.log(reportData.tasks?.length !== 0)}
-                        {console.log(professionIdList
-                            .find((profession) => profession.label == currentProfessionId?.label)
-                            ?.stagesData.find((stage) => stage._id == reportData.stageId)?.tasks
-                            ?.length > 0)}
                         {reportData.tasks?.length !== 0 ||
                           (professionIdList
                             .find((profession) => profession.label == currentProfessionId?.label)
