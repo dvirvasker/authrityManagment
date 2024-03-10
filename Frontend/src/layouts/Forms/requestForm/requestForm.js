@@ -615,7 +615,11 @@ export default function RequestForm() {
     }
     const c = data.personalnumberCreator.charAt(0);
     const theNumbers = data.personalnumber.substring(1);
-
+    const theNumbers2 = data.signaturePersonalnumber.substring(1);
+    if (!/^\d+$/.test(theNumbers2)) {
+      flag = false;
+      ErrorReason.push("שבע ספרות המ.א של הממליץ לאחר האות צריכים להיות מספרים");
+    }
     if (
       data.personalnumberCreator == "" ||
       data.personalnumberCreator.length < 8 ||
