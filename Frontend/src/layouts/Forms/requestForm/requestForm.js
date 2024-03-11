@@ -237,7 +237,7 @@ export default function RequestForm() {
     rank: "",
 
     personalnumber: "",
-
+    personalPhoneNumber: "",
     medicalProfile: 97,
     existingProfessionId: "",
     existingStageId: "",
@@ -613,6 +613,10 @@ export default function RequestForm() {
       flag = false;
       ErrorReason.push("אנא הכנס דרגה");
     }
+    if (data.personalPhoneNumber == "" || !/^\d{10}$/.test(data.personalPhoneNumber)) {
+      flag = false;
+      ErrorReason.push("אנא הכנס מספר טלפון תקין");
+    }
     const c = data.personalnumberCreator.charAt(0);
     const theNumbers = data.personalnumber.substring(1);
     const theNumbers2 = data.signaturePersonalnumber.substring(1);
@@ -860,6 +864,7 @@ export default function RequestForm() {
                 requestID: msd,
                 personalnumber: data.personalnumber,
                 medicalProfile: data.medicalProfile,
+                personalPhoneNumber: data.personalPhoneNumber,
 
                 gdodId: chosenGdod,
                 professionId: data.professionId.id,
@@ -959,6 +964,7 @@ export default function RequestForm() {
             declaration: data.declaration,
             fullNameCreator: data.fullNameCreator,
             personalnumberCreator: data.personalnumberCreator,
+            personalPhoneNumber: data.personalPhoneNumber,
             requestID: msd,
             personalnumber: data.personalnumber,
             medicalProfile: data.medicalProfile,
@@ -1049,6 +1055,7 @@ export default function RequestForm() {
             requestID: msd,
             personalnumber: data.personalnumber,
             medicalProfile: data.medicalProfile,
+            personalPhoneNumber: data.personalPhoneNumber,
 
             gdodId: chosenGdod,
             professionId: data.professionId.id,
@@ -1133,6 +1140,7 @@ export default function RequestForm() {
         requestID: msd,
         personalnumber: data.personalnumber,
         medicalProfile: data.medicalProfile,
+        personalPhoneNumber: data.personalPhoneNumber,
 
         gdodId: chosenGdod,
         professionId: data.professionId.id,
@@ -1479,22 +1487,15 @@ export default function RequestForm() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>פרופיל רפואי</h6>
+                      <h6 style={{}}>מס' טלפון</h6>
                       <Input
-                        placeholder="פרופיל רפואי"
-                        type="select"
-                        name="medicalProfile"
-                        value={data.medicalProfile}
+                        placeholder="מס' טלפון"
+                        type="string"
+                        name="personalPhoneNumber"
+                        value={data.personalPhoneNumber}
                         onChange={handleChange}
-                      >
-                        <option value="">בחר</option>
-                        <option value="21">21</option>
-                        <option value="45">45</option>
-                        <option value="64">64</option>
-                        <option value="72">72</option>
-                        <option value="82">82</option>
-                        <option value="97">97</option>
-                      </Input>
+                        maxlength="10"
+                      />
                     </Col>
                   </Row>
                 </FormGroup>
@@ -1593,6 +1594,7 @@ export default function RequestForm() {
                         )}
                       />
                     </Col>
+
                     <Col
                       style={{
                         justifyContent: "right",
@@ -1614,6 +1616,30 @@ export default function RequestForm() {
                             <option value={rank.id}>{rank.value}</option>
                           </>
                         ))}
+                      </Input>
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>פרופיל רפואי</h6>
+                      <Input
+                        placeholder="פרופיל רפואי"
+                        type="select"
+                        name="medicalProfile"
+                        value={data.medicalProfile}
+                        onChange={handleChange}
+                      >
+                        <option value="">בחר</option>
+                        <option value="21">21</option>
+                        <option value="45">45</option>
+                        <option value="64">64</option>
+                        <option value="72">72</option>
+                        <option value="82">82</option>
+                        <option value="97">97</option>
                       </Input>
                     </Col>
                     <Col

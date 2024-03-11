@@ -478,6 +478,10 @@ export default function RequestFormDB() {
         flag = false;
         ErrorReason.push("אנא הכנס שם משפחה");
       }
+      if (reportData.personalPhoneNumber == "" || !/^\d{10}$/.test(reportData.personalPhoneNumber)) {
+        flag = false;
+        ErrorReason.push("אנא הכנס מספר טלפון תקין");
+      }
       if (reportData.rank == "" || reportData.rank == "בחר") {
         flag = false;
         ErrorReason.push("אנא הכנס דרגה");
@@ -797,6 +801,7 @@ export default function RequestFormDB() {
       personalnumber: reportData.personalnumber,
       personalnumberCreator: reportData.personalnumberCreator,
       medicalProfile: reportData.medicalProfile,
+      personalPhoneNumber: reportData.personalPhoneNumber,
 
       gdodId: chosenGdod,
       professionId: currentProfessionId.id,
@@ -1295,13 +1300,14 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>פרופיל רפואי</h6>
+                      <h6 style={{}}>מס' טלפון</h6>
                       <Input
-                        placeholder="פרופיל רפואי"
-                        type="select"
-                        name="medicalProfile"
-                        value={reportData.medicalProfile}
+                        placeholder="מס' טלפון"
+                        type="string"
+                        name="personalPhoneNumber"
+                        value={reportData.personalPhoneNumber}
                         onChange={handleChange}
+                        maxlength="10"
                         disabled={
                           !(
                             user.admin == 6 ||
@@ -1309,15 +1315,7 @@ export default function RequestFormDB() {
                               reportData.status == 25)
                           )
                         }
-                      >
-                        <option value="">בחר</option>
-                        <option value="21">21</option>
-                        <option value="45">45</option>
-                        <option value="64">64</option>
-                        <option value="72">72</option>
-                        <option value="82">82</option>
-                        <option value="97">97</option>
-                      </Input>
+                      />
                     </Col>
                   </Row>
                 </FormGroup>
@@ -1454,6 +1452,37 @@ export default function RequestFormDB() {
                             <option value={rank.id}>{rank.value}</option>
                           </>
                         ))}
+                      </Input>
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>פרופיל רפואי</h6>
+                      <Input
+                        placeholder="פרופיל רפואי"
+                        type="select"
+                        name="medicalProfile"
+                        value={reportData.medicalProfile}
+                        onChange={handleChange}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
+                      >
+                        <option value="">בחר</option>
+                        <option value="21">21</option>
+                        <option value="45">45</option>
+                        <option value="64">64</option>
+                        <option value="72">72</option>
+                        <option value="82">82</option>
+                        <option value="97">97</option>
                       </Input>
                     </Col>
                     <Col
