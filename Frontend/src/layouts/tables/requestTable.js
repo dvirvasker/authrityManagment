@@ -294,7 +294,7 @@ const requestTable = (props) => {
     }
 
     for (let i = 0; i < tempdata_to_excel.length; i++) {
-      console.log(tempdata_to_excel[i])
+      console.log(tempdata_to_excel[i]);
       tempdata_to_excel[i].requestID
         ? (tempdata_to_excel[i].requestID_m = tempdata_to_excel[i].requestID)
         : (tempdata_to_excel[i].requestID = " ");
@@ -304,7 +304,8 @@ const requestTable = (props) => {
         : (tempdata_to_excel[i].fullNameCreator_m = " ");
 
       tempdata_to_excel[i].personalnumberCreator
-        ? (tempdata_to_excel[i].personalnumberCreator_m = tempdata_to_excel[i].personalnumberCreator)
+        ? (tempdata_to_excel[i].personalnumberCreator_m =
+            tempdata_to_excel[i].personalnumberCreator)
         : (tempdata_to_excel[i].personalnumberCreator_m = " ");
 
       tempdata_to_excel[i].firstName
@@ -526,9 +527,9 @@ const requestTable = (props) => {
   const tableTittle = getTableName();
 
   const table = () => (
-    <MDBox pt={6} pb={3}>
+    <MDBox pt={6} pb={3} >
       <Grid container spacing={6}>
-        <Grid item xs={12}>
+        <Grid item xs={12} >
           <Card>
             <MDBox
               mx={2}

@@ -6,3 +6,30 @@
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
+
+
+.scrollbar-h::-webkit-scrollbar{
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+.scrollbar-h::-webkit-scrollbar-thumb{
+  background: #c8c8c8;
+  border-radius: 1rem;
+}
+
+.data-table{
+  max-height: 65vh;
+}
+
+@media screen and (max-height: 1200px){
+  .data-table{
+    max-height: 60vh;
+  }
+}
+
+@media screen and (max-height: 900px){
+  .data-table{
+    max-height: 50vh;
+  }
+}
