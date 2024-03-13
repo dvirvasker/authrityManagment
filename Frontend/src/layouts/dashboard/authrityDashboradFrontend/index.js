@@ -144,17 +144,27 @@ function Dashboard() {
           if (response.data.length > 0) {
             if (Object.keys(bankData).length !== 0) {
               response.data.forEach((r) => {
-                const gdodT = bankData.Unit_bank.gdods[r.gdodId];
-                r.gdodName = gdodT.name;
-                r.hativaId = gdodT.hativaId;
-                const hativaT = bankData.Unit_bank.hativas[r.hativaId];
-                r.hativaName = hativaT.name;
-                r.ogdaId = hativaT.ogdaId;
-                const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
-                r.ogdaName = ogdaT.name;
-                r.pikodId = ogdaT.pikodId;
-                const pikodT = bankData.Unit_bank.pikods[r.pikodId];
-                r.pikodName = pikodT.name;
+                if (bankData.Unit_bank.gdods[r.gdodId]) {
+                  const gdodT = bankData.Unit_bank.gdods[r.gdodId];
+                  r.gdodName = gdodT.name;
+                  r.hativaId = gdodT.hativaId;
+                  const hativaT = bankData.Unit_bank.hativas[r.hativaId];
+                  r.hativaName = hativaT.name;
+                  r.ogdaId = hativaT.ogdaId;
+                  const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
+                  r.ogdaName = ogdaT.name;
+                  r.pikodId = ogdaT.pikodId;
+                  const pikodT = bankData.Unit_bank.pikods[r.pikodId];
+                  r.pikodName = pikodT.name;
+                } else {
+                  r.gdodName = "";
+                  r.hativaName = "";
+                  r.ogdaName = "";
+                  r.pikodName = "";
+                  r.hativaId = "";
+                  r.ogdaId = "";
+                  r.pikodId = "";
+                }
               });
               setRequestsData(response.data);
               setFilteredRequests(response.data);
@@ -203,17 +213,27 @@ function Dashboard() {
           if (response.data.length > 0) {
             if (Object.keys(bankData).length !== 0) {
               response.data.forEach((r) => {
-                const gdodT = bankData.Unit_bank.gdods[r.gdodId];
-                r.gdodName = gdodT.name;
-                r.hativaId = gdodT.hativaId;
-                const hativaT = bankData.Unit_bank.hativas[r.hativaId];
-                r.hativaName = hativaT.name;
-                r.ogdaId = hativaT.ogdaId;
-                const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
-                r.ogdaName = ogdaT.name;
-                r.pikodId = ogdaT.pikodId;
-                const pikodT = bankData.Unit_bank.pikods[r.pikodId];
-                r.pikodName = pikodT.name;
+                if (bankData.Unit_bank.gdods[r.gdodId]) {
+                  const gdodT = bankData.Unit_bank.gdods[r.gdodId];
+                  r.gdodName = gdodT.name;
+                  r.hativaId = gdodT.hativaId;
+                  const hativaT = bankData.Unit_bank.hativas[r.hativaId];
+                  r.hativaName = hativaT.name;
+                  r.ogdaId = hativaT.ogdaId;
+                  const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
+                  r.ogdaName = ogdaT.name;
+                  r.pikodId = ogdaT.pikodId;
+                  const pikodT = bankData.Unit_bank.pikods[r.pikodId];
+                  r.pikodName = pikodT.name;
+                } else {
+                  r.gdodName = "";
+                  r.hativaName = "";
+                  r.ogdaName = "";
+                  r.pikodName = "";
+                  r.hativaId = "";
+                  r.ogdaId = "";
+                  r.pikodId = "";
+                }
               });
               setRequestsData(response.data);
               setFilteredRequests(response.data);
@@ -248,17 +268,27 @@ function Dashboard() {
           if (response.data.length > 0) {
             if (Object.keys(bankData).length !== 0) {
               response.data.forEach((r) => {
-                const gdodT = bankData.Unit_bank.gdods[r.gdodId];
-                r.gdodName = gdodT.name;
-                r.hativaId = gdodT.hativaId;
-                const hativaT = bankData.Unit_bank.hativas[r.hativaId];
-                r.hativaName = hativaT.name;
-                r.ogdaId = hativaT.ogdaId;
-                const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
-                r.ogdaName = ogdaT.name;
-                r.pikodId = ogdaT.pikodId;
-                const pikodT = bankData.Unit_bank.pikods[r.pikodId];
-                r.pikodName = pikodT.name;
+                if (bankData.Unit_bank.gdods[r.gdodId]) {
+                  const gdodT = bankData.Unit_bank.gdods[r.gdodId];
+                  r.gdodName = gdodT.name;
+                  r.hativaId = gdodT.hativaId;
+                  const hativaT = bankData.Unit_bank.hativas[r.hativaId];
+                  r.hativaName = hativaT.name;
+                  r.ogdaId = hativaT.ogdaId;
+                  const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
+                  r.ogdaName = ogdaT.name;
+                  r.pikodId = ogdaT.pikodId;
+                  const pikodT = bankData.Unit_bank.pikods[r.pikodId];
+                  r.pikodName = pikodT.name;
+                } else {
+                  r.gdodName = "";
+                  r.hativaName = "";
+                  r.ogdaName = "";
+                  r.pikodName = "";
+                  r.hativaId = "";
+                  r.ogdaId = "";
+                  r.pikodId = "";
+                }
               });
               setRequestsData(response.data);
               setFilteredRequests(response.data);
