@@ -53,6 +53,11 @@ const { user } = isAuthenticated();
 // import logoInvesion from "assets/images/small-logos/logo-invision.svg";
 
 // export default function data(merhavAmlah, typetakala, sourceHoliya, urgents, statusre, typeclass) {
+const serviceOption = [
+  { id: "sadir", value: "חובה" },
+  { id: "keva", value: "קבע" },
+  { id: "miloohim", value: "מילואים" },
+];
 
 export default function data(
   requestType,
@@ -268,35 +273,68 @@ export default function data(
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumber}`;
       } else if (user.admin == "1") {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByFrame/${user.frame}`;
+      } else if (user.admin == "5") {
+        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByPikod/${user.pikod}`;
       } else {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData`;
       }
     } else if (requestType.length != 0) {
-      if (user.admin == "1") {
+      if (user.admin == "4") {
+        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumber}`;
+      } else if (user.admin == "1") {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatusByFrame/${user.frame}`;
+      } else if (user.admin == "5") {
+        axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByPikod/${user.pikod}`;
       } else {
         axiosStr = `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByStatus`;
       }
     }
     // console.log(axiosStr);
     // console.log(requestType);
+    let body;
+    if (user.admin == 5) {
+      if (bankData != {}) {
+        body = {
+          gdods: bankData.Unit_bank?.Top[user.pikod],
+        };
+        if (!body.gdods) {
+          body = {
+            gdods: ["999"],
+          };
+        }
+      }
+    } else {
+      body = {
+        status: requestType.length == 0 ? [] : requestType,
+      };
+    }
+
     axios
-      .post(axiosStr, { status: requestType.length == 0 ? [] : requestType })
+      .post(axiosStr, body)
       .then((response) => {
         if (Object.keys(bankData).length !== 0) {
           response.data.forEach((r) => {
-            const gdodT = bankData.Unit_bank.gdods[r.gdodId];
-            r.gdodName = gdodT.name;
-            r.hativaId = gdodT.hativaId;
-            const hativaT = bankData.Unit_bank.hativas[r.hativaId];
-            r.hativaName = hativaT.name;
-            r.ogdaId = hativaT.ogdaId;
-            const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
-            r.ogdaName = ogdaT.name;
-            r.pikodId = ogdaT.pikodId;
-            const pikodT = bankData.Unit_bank.pikods[r.pikodId];
-            r.pikodName = pikodT.name;
-            // console.log(r);
+            if (bankData.Unit_bank.gdods[r.gdodId]) {
+              const gdodT = bankData.Unit_bank.gdods[r.gdodId];
+              r.gdodName = gdodT.name;
+              r.hativaId = gdodT.hativaId;
+              const hativaT = bankData.Unit_bank.hativas[r.hativaId];
+              r.hativaName = hativaT.name;
+              r.ogdaId = hativaT.ogdaId;
+              const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
+              r.ogdaName = ogdaT.name;
+              r.pikodId = ogdaT.pikodId;
+              const pikodT = bankData.Unit_bank.pikods[r.pikodId];
+              r.pikodName = pikodT.name;
+            } else {
+              r.gdodName = "";
+              r.hativaName = "";
+              r.ogdaName = "";
+              r.pikodName = "";
+              r.hativaId = "";
+              r.ogdaId = "";
+              r.pikodId = "";
+            }
           });
           // console.log(response.data);
           setRequestDB(response.data);
@@ -347,6 +385,7 @@ export default function data(
       lastName: cf.lastName,
       personalnumberCreator: cf.personalnumberCreator,
       personalnumber: cf.personalnumber,
+      personalPhoneNumber: cf.personalPhoneNumber,
       gdod: cf.gdodName,
       ogda: cf.ogdaName,
       hativa: cf.hativaName,
@@ -365,6 +404,10 @@ export default function data(
           ? cf.professionId_n[0].name
           : "",
       stageId: cf.stageId_n.length > 0 ? cf.stageId_n[0].name : "",
+      serviceType:
+        cf.serviceType != null
+          ? serviceOption.find((service) => service.id == cf.serviceType)?.value ?? ""
+          : "",
       appointmentDate: cf.appointmentDate != null ? cf.appointmentDate.split("T")[0] : "",
       createdAt: cf.createdAt != null ? cf.createdAt.split("T")[0] : "",
       updatedAt: cf.updatedAt != null ? cf.updatedAt.split("T")[0] : "",
@@ -389,7 +432,10 @@ export default function data(
             iconOnly="true"
             size="medium"
           >
-            {user.admin === "0" || user.admin === "2" || user.admin === "4" ? (
+            {user.admin === "0" ||
+            user.admin === "6" ||
+            user.admin === "2" ||
+            user.admin === "4" ? (
               <Icon>edit</Icon>
             ) : (
               <Icon>info </Icon>
@@ -463,6 +509,11 @@ export default function data(
               align: "center",
             },
             {
+              Header: "סוג שירות",
+              accessor: "serviceType",
+              align: "center",
+            },
+            {
               Header: "סטטוס הבקשה",
               accessor: "status",
               align: "center",
@@ -478,7 +529,12 @@ export default function data(
               align: "center",
             },
           ]
-        : user.admin === "0" || user.admin === "1" || user.admin === "2" || user.admin === "4"
+        : user.admin === "0" ||
+          user.admin === "1" ||
+          user.admin === "2" ||
+          user.admin === "4" ||
+          user.admin === "5" ||
+          user.admin === "6"
         ? [
             {
               Header: "מספר אסמכתא",
@@ -528,6 +584,11 @@ export default function data(
             {
               Header: "שלב מקצועי מבוקש",
               accessor: "stageId",
+              align: "center",
+            },
+            {
+              Header: "סוג שירות",
+              accessor: "serviceType",
               align: "center",
             },
             {
@@ -595,6 +656,11 @@ export default function data(
             {
               Header: "שלב מקצועי מבוקש",
               accessor: "stageId",
+              align: "center",
+            },
+            {
+              Header: "סוג שירות",
+              accessor: "serviceType",
               align: "center",
             },
             {

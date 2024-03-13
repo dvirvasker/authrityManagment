@@ -97,6 +97,7 @@ import {
   Modal,
   Select,
   TextField,
+  createFilterOptions,
 } from "@mui/material";
 import MDAlert from "components/MDAlert";
 import { DropzoneAreaBase } from "material-ui-dropzone";
@@ -110,12 +111,14 @@ import PersonAddAlt1Icon from "@mui/icons-material/PersonAddAlt1";
 import { authenticate, isAuthenticated, signin } from "auth/index";
 import MDProgress from "components/MDProgress";
 import { m } from "framer-motion";
+import profilesListData from "layouts/profile/data/profilesListData";
 const { user } = isAuthenticated();
 
 // console.log("Hozla Print Request Form");
 // console.log(user);
 
 // FIXME_ARMY - all the alam wans need to be fixed
+const filter = createFilterOptions();
 
 export default function RequestFormDB() {
   const params = useParams();
@@ -129,13 +132,18 @@ export default function RequestFormDB() {
   });
 
   const [reportData, setReportData] = useState({ requiredTasks: ["מבחן בטיחות"] });
+  const [existingProfessionIdList, setExistingProfessionIdList] = useState([]);
   const [professionIdList, setProfessionIdList] = useState([]);
+  const [currentExistingProfessionId, setCurrentExistingProfessionId] = useState({
+    label: "",
+    id: "",
+  });
   const [currentProfessionId, setCurrentProfessionId] = useState({
     label: "",
     id: "",
     stagesData: [],
   });
-
+  const [existingServiceType, setExistingServiceType] = useState("בחר");
   const [bankData, setBankData] = useState({});
   const [pikods, setPikods] = useState([]);
   const [ogdas, setOgdas] = useState([]);
@@ -161,9 +169,9 @@ export default function RequestFormDB() {
   const [tempRequiredTasks, settempRequiredTasks] = useState({ "מבחן בטיחות": true });
   const inputRef = React.useRef(null);
 
-  const filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
-  const filteredHativas = hativas.filter((hativa) => hativa.ogdaId === chosenOgda);
-  const filteredGdods = gdods.filter((gdod) => gdod.hativaId === chosenHativa);
+  let filteredOgdas = ogdas.filter((ogda) => ogda.pikodId === chosenPikod);
+  let filteredHativas = hativas.filter((hativa) => hativa.ogdaId === chosenOgda);
+  let filteredGdods = gdods.filter((gdod) => gdod.hativaId === chosenHativa);
 
   const rankOption = [
     { id: "טוראי", value: "טוראי" },
@@ -197,6 +205,11 @@ export default function RequestFormDB() {
     { id: "12", value: "12" },
   ];
 
+  const serviceOption = [
+    { id: "sadir", value: "חובה" },
+    { id: "keva", value: "קבע" },
+    { id: "miloohim", value: "מילואים" },
+  ];
   useEffect(() => {
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
@@ -229,9 +242,10 @@ export default function RequestFormDB() {
       })
       .catch((error) => {});
   }, []);
-
   useEffect(() => {
+    let exisitingProfessionIdTemp = "";
     let professionIdTemp = "";
+    let flag = false;
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/Request/find/${params.id}`)
       .then((response2) => {
@@ -241,6 +255,15 @@ export default function RequestFormDB() {
           setReportData({ ...response2.data });
         }
         professionIdTemp = response2.data.professionId;
+        exisitingProfessionIdTemp = response2.data.existingProfessionId;
+        setExistingServiceType(response2.data.serviceType);
+
+        let initialTasks = {};
+        response2.data.tasks?.forEach((task) => {
+          initialTasks[task] = true;
+        });
+        settemptasks(initialTasks);
+
         if (
           Object.keys(bankData).length !== 0 &&
           (response2.data.gdodId != undefined || response2.data.gdodId != "")
@@ -297,6 +320,33 @@ export default function RequestFormDB() {
               setCurrentProfessionId(item);
             }
           });
+        }
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/existingProfession/fullData`)
+      .then((response) => {
+        const temp = response.data.map((item) => ({
+          label: `${item.name} - ${item.number}`,
+          id: item._id,
+        }));
+        setExistingProfessionIdList(temp);
+        // console.log(response.data);
+        if (exisitingProfessionIdTemp !== "") {
+          temp.forEach((item) => {
+            if (item.id === exisitingProfessionIdTemp) {
+              setCurrentExistingProfessionId(item);
+              flag = true;
+            }
+          });
+          if (!flag) {
+            setCurrentExistingProfessionId({
+              label: exisitingProfessionIdTemp,
+              id: exisitingProfessionIdTemp,
+            });
+          }
         }
       })
       .catch((error) => {
@@ -371,7 +421,14 @@ export default function RequestFormDB() {
 
   function handleChange(evt) {
     const { value } = evt.target;
-    if (evt.target.name === "standInCritia") {
+    if (evt.target.name === "stageId" || evt.target.name === "professionId") {
+      setReportData({ ...reportData, [evt.target.name]: value, tasks: [] });
+      settemptasks({});
+    }
+    if (evt.target.name === "existingServiceType") {
+      setExistingServiceType(evt.target.value);
+      setReportData({ ...reportData, serviceType: value });
+    } else if (evt.target.name === "standInCritia") {
       setReportData({
         ...reportData,
         [evt.target.name]: value,
@@ -397,8 +454,138 @@ export default function RequestFormDB() {
   const CheckFormData = () => {
     let flag = true;
     const ErrorReason = [];
+    if (
+      user.admin == "6" ||
+      (user.personalnumber == reportData.personalnumberCreator && reportData.status == 25)
+    ) {
+      if (chosenGdod == "" || chosenGdod == "בחר") {
+        flag = false;
+        ErrorReason.push("אנא מלא איזה גדוד");
+      }
+      if (!currentExistingProfessionId) {
+        flag = false;
+        ErrorReason.push("אנא מלא מקצוע קיים");
+      }
+      if (reportData.fullNameCreator == "") {
+        flag = false;
+        ErrorReason.push("אנא מלא שם מגיש בקשה");
+      }
+      if (reportData.firstName == "") {
+        flag = false;
+        ErrorReason.push("אנא הכנס שם פרטי");
+      }
+      if (reportData.lastName == "") {
+        flag = false;
+        ErrorReason.push("אנא הכנס שם משפחה");
+      }
+      if (reportData.personalPhoneNumber == "" || !/^\d{10}$/.test(reportData.personalPhoneNumber)) {
+        flag = false;
+        ErrorReason.push("אנא הכנס מספר טלפון תקין");
+      }
+      if (reportData.rank == "" || reportData.rank == "בחר") {
+        flag = false;
+        ErrorReason.push("אנא הכנס דרגה");
+      }
+      if (reportData.existingStageId == "" || reportData.existingStageId == "בחר") {
+        flag = false;
+        ErrorReason.push("אנא הכנס שלב מקצוע");
+      }
+      const c = reportData.personalnumberCreator.charAt(0);
+      const d = reportData.signaturePersonalnumber.charAt(0);
+      const theNumbers = reportData.personalnumber.substring(1);
+      const theNumbers2 = reportData.signaturePersonalnumber.substring(1);
+      if (
+        reportData.personalnumberCreator == "" ||
+        reportData.personalnumberCreator.length < 8 ||
+        !(
+          c.toLowerCase() === "s" ||
+          c.toLowerCase() === "c" ||
+          c.toLowerCase() === "o" ||
+          c.toLowerCase() === "m"
+        )
+      ) {
+        flag = false;
+        ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
+      }
+      if (!/^\d+$/.test(theNumbers)) {
+        flag = false;
+        ErrorReason.push("שבע הספרות המ.א לאחר האות צריכים להיות מספרים");
+      }
+      if (
+        reportData.signaturePersonalnumber == "" ||
+        reportData.signaturePersonalnumber.length < 8 ||
+        !(
+          d.toLowerCase() === "s" ||
+          d.toLowerCase() === "c" ||
+          d.toLowerCase() === "o" ||
+          d.toLowerCase() === "m"
+        )
+      ) {
+        flag = false;
+        ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין של הממליץ כדוגמה");
+      }
+      if (!/^\d+$/.test(theNumbers2)) {
+        flag = false;
+        ErrorReason.push("שבע ספרות המ.א של הממליץ לאחר האות צריכים להיות מספרים");
+      }
+      if (
+        reportData.personalnumber == "" ||
+        reportData.personalnumber.length != 7 ||
+        !/^\d+$/.test(reportData.personalnumber)
+      ) {
+        flag = false;
+        ErrorReason.push("אנא הכנס מספר אישי תקין עבור מתמודד לקידום מקצועי כדוגמה - 1234567");
+      }
+      if (reportData.medicalProfile == "" || reportData.medicalProfile == 0) {
+        flag = false;
+        ErrorReason.push("אנא הכנס פרופיל רפואי תקין");
+      }
+      if (!existingServiceType || existingServiceType == "בחר") {
+        flag = false;
+        ErrorReason.push("אנא מלא סוג שירות ");
+      }
+      if (
+        reportData.signatureName == "" ||
+        reportData.signatureRole == "" ||
+        reportData.signaturePersonalnumber == "" ||
+        reportData.signatureRank == "" ||
+        reportData.recommandation == ""
+      ) {
+        flag = false;
+        ErrorReason.push("יש להשלים את פרטי חוות הדעת וכל פרטי הממליץ");
+      }
+      if (!currentProfessionId) {
+        flag = false;
+        ErrorReason.push("יש למלא מקצוע מבוקש לקידום");
+      }
+      if (
+        professionIdList.find((profession) => profession.label == currentProfessionId?.label)
+          ?.stagesData?.length !== 0
+      ) {
+        if (reportData.stageId == "") {
+          flag = false;
+          ErrorReason.push("יש למלא שלב מקצועי מבוקש לקידום");
+        }
+      }
 
-    if (reportData.standInCritia == "") {
+      if (reportData.stageId) {
+        if (
+          Object.keys(temptasks).filter((task) => temptasks[task] === true).length == 0 &&
+          professionIdList
+            .find((profession) => profession.label == currentProfessionId?.label)
+            ?.stagesData.find((stage) => stage._id == reportData.stageId)?.tasks?.length > 0
+        ) {
+          flag = false;
+          ErrorReason.push("יש לבחור לפחות מטלה אחת");
+        }
+      }
+    }
+
+    if (
+      reportData.standInCritia == "" &&
+      !(user.personalnumber == reportData.personalnumberCreator && reportData.status == 25) &&
+      !(user.admin == 6 && reportData.status == 25)
+    ) {
       flag = false;
       ErrorReason.push("אנא מלא את השדה עמידה בקריטריונים");
     }
@@ -426,78 +613,9 @@ export default function RequestFormDB() {
       }
       if (!flagTemp) {
         flag = false;
-        ErrorReason.push("לא ניתן למלא את שדה סטטוס ההסמכה במידה ולא בוצעו הבחינות שנדרשו");
+        ErrorReason.push("לא ניתן להזין הסמכה - המתמודד לא ביצע מטלות נדרשות");
       }
     }
-
-    // if (data.fullName == "") {
-    //   flag = false;
-    //   ErrorReason.push("אנא הכנס שם מלא");
-    // }
-    // const c = data.personalnumber.charAt(0);
-
-    // if (
-    //   reportData.personalnumber == "" ||
-    //   reportData.personalnumber.length != 8 ||
-    //   !(
-    //     c.toLowerCase() === "s" ||
-    //     c.toLowerCase() === "c" ||
-    //     c.toLowerCase() === "o" ||
-    //     c.toLowerCase() === "m"
-    //   )
-    // ) {
-    //   flag = false;
-    //   ErrorReason.push("אנא הכנס מספר אישי תקין");
-    // }
-
-    // if (!(reportData.medicalProfile >= 10 || reportData.medicalProfile <= 99)) {
-    //   flag = false;
-    //   ErrorReason.push("אנא הכנס פרופיל רפואי תקין");
-    // }
-
-    // if (reportData.gdodId == "") {
-    //   flag = false;
-    //   ErrorReason.push("אנא בחר גדוד");
-    // }
-
-    // if (reportData.professionId == "") {
-    //   flag = false;
-    //   ErrorReason.push("אנא בחר מקצוע מבוקש לקידום");
-    // }
-
-    // if (
-    //   reportData.professionId != "" &&
-    //   reportData.professionId.stagesData.length !== 0 &&
-    //   reportData.stageId == ""
-    // ) {
-    //   flag = false;
-    //   ErrorReason.push("אנא בחר שלב מקצועי מבוקש לקידום ");
-    // }
-
-    // if (
-    //   reportData.professionId != "" &&
-    //   reportData.professionId.stagesData.length != 0 &&
-    //   reportData.stageId != "" &&
-    //   reportData.professionId?.stagesData.filter((obj) => obj._id == reportData.stageId)[0]
-    //     ?.tasks != 0 &&
-    //   reportData.tasks.length == 0
-    // ) {
-    //   flag = false;
-    //   ErrorReason.push("אנא בחר מטלה אחת לפחות");
-    // }
-
-    // if (
-    //   !(
-    //     reportData.signatureName != "" &&
-    //     reportData.signatureRank != "" &&
-    //     reportData.signatureRank != "" &&
-    //     reportData.recommandation != ""
-    //   ) ||
-    //   reportData.recommandationFileId != null
-    // ) {
-    //   flag = false;
-    //   ErrorReason.push("אנא השלם את פרטי החווד והמלצות");
-    // }
 
     if (flag !== true) {
       ErrorReason.forEach((reason) => {
@@ -511,15 +629,25 @@ export default function RequestFormDB() {
     }
   };
 
-  const handleCheckboxChange = (itemId) => {
-    const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
-    const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
-
-    settempRequiredTasks(updatedCheckedItems);
-    if (reportData.requiredTasks.indexOf(itemId) != -1) {
-      reportData.requiredTasks.splice(reportData.requiredTasks.indexOf(itemId), 1);
+  const handleCheckboxChange = (e, itemId) => {
+    if (e.target.name === "tasks") {
+      const updatedCheckedItems = { ...temptasks, [itemId]: !temptasks[itemId] };
+      settemptasks(updatedCheckedItems);
+      if (reportData?.tasks?.indexOf(itemId) != -1) {
+        reportData?.tasks?.splice(reportData?.tasks?.indexOf(itemId), 1);
+      } else {
+        reportData?.tasks?.push(itemId);
+      }
     } else {
-      reportData.requiredTasks.push(itemId);
+      const isChecked = tempRequiredTasks[itemId]; // This will be false if itemId doesn't exist
+      const updatedCheckedItems = { ...tempRequiredTasks, [itemId]: !isChecked };
+
+      settempRequiredTasks(updatedCheckedItems);
+      if (reportData.requiredTasks.indexOf(itemId) != -1) {
+        reportData.requiredTasks.splice(reportData.requiredTasks.indexOf(itemId), 1);
+      } else {
+        reportData.requiredTasks.push(itemId);
+      }
     }
   };
   // remade function but not sure if works on army so left the last one
@@ -635,7 +763,14 @@ export default function RequestFormDB() {
         // ? status here is that we are NOT qualified - 999
         status = 999;
       } else {
-        status = 888;
+        if (
+          (user.personalnumber == reportData.personalnumberCreator && reportData.status == 25) ||
+          (user.admin == 6 && reportData.status == 25)
+        ) {
+          status = 25;
+        } else {
+          status = 888;
+        }
       }
     }
     console.log(`getNewStatus - status: ${status}`);
@@ -652,24 +787,27 @@ export default function RequestFormDB() {
       error: false,
       NavigateToReferrer: false,
     });
+
     const requestData = {
       firstName: reportData.firstName,
       lastName: reportData.lastName,
       rank: reportData.rank,
-      existingProfessionId: reportData.existingProfessionId,
+      existingProfessionId: currentExistingProfessionId?.label,
       existingStageId: reportData.existingStageId,
+      existingServiceType,
       declaration: reportData.declaration,
       fullNameCreator: reportData.fullNameCreator,
       requestID: reportData.requestID,
       personalnumber: reportData.personalnumber,
       personalnumberCreator: reportData.personalnumberCreator,
       medicalProfile: reportData.medicalProfile,
+      personalPhoneNumber: reportData.personalPhoneNumber,
 
-      gdodId: reportData.gdodId,
-      professionId: reportData.professionId,
+      gdodId: chosenGdod,
+      professionId: currentProfessionId.id,
       stageId: reportData.stageId,
 
-      tasks: reportData.tasks,
+      tasks: Object.keys(temptasks).filter((task) => temptasks[task] === true),
       requiredTasks: reportData.requiredTasks,
       recommandation: reportData.recommandation,
       recommandationFileId: reportData.recommandationFileId,
@@ -911,34 +1049,37 @@ export default function RequestFormDB() {
     </MDBox>
   );
 
-  const isDisabled = (inputName) => {
+  const isDisabled = (inputName, status) => {
     /*
     ! ---------edit all----------
     ? 0 – קה"ד
     ? 1 – מפקד מסגרת
 
-    ! ---------edit (תאריך זימון,התייחסות בה"ד 20), others only view----------
+    ! ---------edit all----------
     ? 2 – מנחה הכשרות חילי
 
     ! ---------no edit only view----------
     ? 3 – רמ"ד פיתוח המקצועיות
     ? 4 – נציג יחידה
+    ? 5 - משתמש פיקוד
+    ? 6 - מנהל מערכת
      */
     let flag = false;
-    if (user.admin == 0 || user.admin == 1) {
+
+    if (user.admin == 0 || user.admin == 1 || user.admin == 2 || user.admin == 6) {
       flag = false;
-    } else if (user.admin == 2) {
-      if (
-        inputName === "standInCritia" ||
-        inputName === "requiredTasks" ||
-        inputName === "note" ||
-        inputName === "appointmentDate"
-      ) {
-        flag = false;
-      } else {
-        flag = true;
-      }
-    } else if (user.admin == 3 || user.admin == 4) {
+      // } else if (user.admin == 2) {
+      //   if (
+      //     inputName === "standInCritia" ||
+      //     inputName === "requiredTasks" ||
+      //     inputName === "note" ||
+      //     inputName === "appointmentDate"
+      //   ) {
+      //     flag = false;
+      //   } else {
+      //     flag = true;
+      //   }
+    } else if (user.admin == 3 || user.admin == 4 || user.admin == 5) {
       flag = true;
     }
 
@@ -1013,7 +1154,13 @@ export default function RequestFormDB() {
                         name="fullNameCreator"
                         value={reportData.fullNameCreator}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       />
                     </Col>
                     <Col
@@ -1030,7 +1177,13 @@ export default function RequestFormDB() {
                         name="personalnumberCreator"
                         value={reportData.personalnumberCreator}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       />
                     </Col>
                   </Row>
@@ -1055,7 +1208,13 @@ export default function RequestFormDB() {
                         name="firstName"
                         value={reportData.firstName}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       />
                     </Col>
                     <Col
@@ -1072,7 +1231,13 @@ export default function RequestFormDB() {
                         name="lastName"
                         value={reportData.lastName}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       />
                     </Col>
                     <Col
@@ -1089,7 +1254,13 @@ export default function RequestFormDB() {
                         name="rank"
                         value={reportData.rank}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {rankOption.map((rank) => (
@@ -1113,7 +1284,13 @@ export default function RequestFormDB() {
                         name="personalnumber"
                         value={reportData.personalnumber}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       />
                     </Col>
                     <Col
@@ -1123,23 +1300,22 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>פרופיל רפואי</h6>
+                      <h6 style={{}}>מס' טלפון</h6>
                       <Input
-                        placeholder="פרופיל רפואי"
-                        type="select"
-                        name="medicalProfile"
-                        value={reportData.medicalProfile}
+                        placeholder="מס' טלפון"
+                        type="string"
+                        name="personalPhoneNumber"
+                        value={reportData.personalPhoneNumber}
                         onChange={handleChange}
-                        disabled
-                      >
-                        <option value="">בחר</option>
-                        <option value="21">21</option>
-                        <option value="45">45</option>
-                        <option value="64">64</option>
-                        <option value="72">72</option>
-                        <option value="82">82</option>
-                        <option value="97">97</option>
-                      </Input>
+                        maxlength="10"
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
+                      />
                     </Col>
                   </Row>
                 </FormGroup>
@@ -1158,13 +1334,94 @@ export default function RequestFormDB() {
                       }}
                     >
                       <h6 style={{}}>מקצוע קיים</h6>
-                      <Input
+                      {/* <Input
                         placeholder="מקצוע קיים"
                         type="string"
                         name="existingProfessionId"
-                        value={reportData.existingProfessionId}
+                        value={currentExistingProfessionId}
                         onChange={handleChange}
                         disabled
+                      /> */}
+                      {/* <Autocomplete
+                        disablePortal
+                        id="existingProfessionId"
+                        name="existingProfessionId"
+                        options={existingProfessionIdList}
+                        value={currentExistingProfessionId}
+                        selectOnFocus
+                        disabled={user.admin != 6 && user.admin !=4}
+                        onChange={(event, newValue) => {
+                          console.log(newValue);
+                          setData({
+                            ...reportData,
+                            existingProfessionId: newValue,
+                          });
+                          setCurrentExistingProfessionId(newValue);
+                        }} // sx={{ width: 300 }}
+                        renderInput={(params) => <TextField {...params} label="בחר" />}
+                      /> */}
+                      <Autocomplete
+                        value={currentExistingProfessionId}
+                        onChange={(event, newValue) => {
+                          if (typeof newValue === "string") {
+                            setCurrentExistingProfessionId({
+                              label: newValue,
+                            });
+                          } else if (newValue && newValue.inputValue) {
+                            // Create a new value from the user input
+                            setCurrentExistingProfessionId({
+                              label: newValue.inputValue,
+                            });
+                          } else {
+                            setCurrentExistingProfessionId(newValue);
+                          }
+                        }}
+                        filterOptions={(options, params) => {
+                          const filtered = filter(options, params);
+
+                          const { inputValue } = params;
+                          // Suggest the creation of a new value
+                          const isExisting = options.some((option) => inputValue === option.label);
+                          if (inputValue !== "" && !isExisting) {
+                            filtered.push({
+                              inputValue,
+                              label: `הוסף - ${inputValue}`,
+                            });
+                          }
+
+                          return filtered;
+                        }}
+                        selectOnFocus
+                        clearOnBlur
+                        handleHomeEndKeys
+                        id="existingProfessionId"
+                        options={existingProfessionIdList}
+                        getOptionLabel={(option) => {
+                          // Value selected with enter, right from the input
+                          if (typeof option === "string") {
+                            return option;
+                          }
+                          // Add "xxx" option created dynamically
+                          if (option.inputValue) {
+                            return option.inputValue;
+                          }
+                          // Regular option
+                          return option.label;
+                        }}
+                        renderOption={(props, option) => <li {...props}>{option.label}</li>}
+                        sx={{ width: 300 }}
+                        freeSolo
+                        forcePopupIcon={true}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
+                        renderInput={(params) => (
+                          <TextField {...params} label="בחר או הוסף מקצוע" />
+                        )}
                       />
                     </Col>
                     <Col
@@ -1181,12 +1438,79 @@ export default function RequestFormDB() {
                         name="existingStageId"
                         value={reportData.existingStageId}
                         onChange={handleChange}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {stageOption.map((rank) => (
                           <>
                             <option value={rank.id}>{rank.value}</option>
+                          </>
+                        ))}
+                      </Input>
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>פרופיל רפואי</h6>
+                      <Input
+                        placeholder="פרופיל רפואי"
+                        type="select"
+                        name="medicalProfile"
+                        value={reportData.medicalProfile}
+                        onChange={handleChange}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
+                      >
+                        <option value="">בחר</option>
+                        <option value="21">21</option>
+                        <option value="45">45</option>
+                        <option value="64">64</option>
+                        <option value="72">72</option>
+                        <option value="82">82</option>
+                        <option value="97">97</option>
+                      </Input>
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>סוג שירות</h6>
+                      <Input
+                        placeholder="סוג שירות"
+                        type="select"
+                        name="existingServiceType"
+                        value={reportData.serviceType}
+                        onChange={handleChange}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
+                      >
+                        <option value="בחר">בחר</option>
+                        {serviceOption.map((service) => (
+                          <>
+                            <option value={service.id}>{service.value}</option>
                           </>
                         ))}
                       </Input>
@@ -1215,8 +1539,20 @@ export default function RequestFormDB() {
                         value={chosenPikod}
                         onChange={(evt) => {
                           setChosenPikod(evt.target.value);
+                          setChosenOgda("בחר");
+                          filteredOgdas = [];
+                          setChosenHativa("בחר");
+                          filteredHativas = [];
+                          setChosenGdod("בחר");
+                          filteredGdods = [];
                         }}
-                        disabled={chosenOgda !== "בחר"}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          ) && chosenOgda !== "בחר"
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {pikods.map((pikod) => (
@@ -1241,8 +1577,18 @@ export default function RequestFormDB() {
                         value={chosenOgda}
                         onChange={(evt) => {
                           setChosenOgda(evt.target.value);
+                          setChosenHativa("בחר");
+                          filteredHativas = [];
+                          setChosenGdod("בחר");
+                          filteredGdods = [];
                         }}
-                        disabled={chosenHativa !== "בחר" || chosenPikod === "בחר"}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          ) || chosenPikod == "בחר"
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {filteredOgdas.map((ogda) => (
@@ -1267,8 +1613,18 @@ export default function RequestFormDB() {
                         value={chosenHativa}
                         onChange={(evt) => {
                           setChosenHativa(evt.target.value);
+                          setChosenGdod("בחר");
+                          filteredGdods = [];
                         }}
-                        disabled={chosenGdod !== "בחר" || chosenOgda === "בחר"}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          ) ||
+                          chosenPikod == "בחר" ||
+                          chosenOgda == "בחר"
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {filteredHativas.map((hativa) => (
@@ -1295,7 +1651,16 @@ export default function RequestFormDB() {
                           setChosenGdod(evt.target.value);
                         }}
                         // disabled={chosenHativa === "בחר"}
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          ) ||
+                          chosenPikod == "בחר" ||
+                          chosenOgda == "בחר" ||
+                          chosenHativa == "בחר"
+                        }
                       >
                         <option value="בחר">בחר</option>
                         {filteredGdods.map((gdod) => (
@@ -1329,9 +1694,14 @@ export default function RequestFormDB() {
                         options={professionIdList}
                         value={currentProfessionId}
                         selectOnFocus
-                        disabled
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
                         onChange={(event, newValue) => {
-                          console.log(newValue);
                           setData({
                             ...reportData,
                             professionId: newValue,
@@ -1340,57 +1710,77 @@ export default function RequestFormDB() {
                           });
                           setCurrentProfessionId(newValue);
                           settemptasks({});
+                          setReportData({
+                            ...reportData,
+                            stageId: "",
+                          });
                         }} // sx={{ width: 300 }}
                         renderInput={(params) => <TextField {...params} label="בחר" />}
                       />
                     </Col>
-                    {reportData.professionId != "" && reportData.stageId !== 0 && (
-                      <Col
-                        style={{
-                          justifyContent: "right",
-                          alignContent: "right",
-                          textAlign: "right",
-                        }}
-                      >
-                        <h6 style={{}}>שלב מקצועי מבוקש לקידום</h6>
-                        <Input
-                          // placeholder={textPlaceHolderInputs[5]}
-                          name="stageId"
-                          type="select"
-                          value={reportData.stageId}
-                          onChange={handleChange}
-                          disabled
+
+                    {currentProfessionId &&
+                      professionIdList.find(
+                        (profession) => profession.label == currentProfessionId?.label
+                      )?.stagesData?.length !== 0 && (
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
                         >
-                          <option defult value="">
-                            בחר
-                          </option>
-                          {currentProfessionId.stagesData.map((rl) => (
-                            <option value={rl._id}>{rl.name}</option>
-                          ))}
-                        </Input>
-                      </Col>
-                    )}
+                          <h6 style={{}}>שלב מקצועי מבוקש לקידום</h6>
+                          <Input
+                            // placeholder={textPlaceHolderInputs[5]}
+                            name="stageId"
+                            type="select"
+                            value={reportData.stageId}
+                            onChange={handleChange}
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
+                          >
+                            <option defult value="">
+                              בחר
+                            </option>
+                            {currentProfessionId?.stagesData?.map((rl) => (
+                              <option value={rl._id}>{rl.name}</option>
+                            ))}
+                          </Input>
+                        </Col>
+                      )}
                   </Row>
                 </FormGroup>
-                {reportData.tasks?.length !== 0 && (
-                  <FormGroup>
-                    <Row
+                <FormGroup>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
+                    <Col
                       style={{
+                        justifyContent: "right",
+                        alignContent: "right",
                         marginTop: "1rem",
-                        marginBottom: "1rem",
+                        textAlign: "right",
                       }}
                     >
-                      <Col
-                        style={{
-                          justifyContent: "right",
-                          alignContent: "right",
-                          marginTop: "1rem",
-                          textAlign: "right",
-                        }}
-                      >
-                        {/* TODO-add by array from aggregation */}
+                      {reportData.tasks?.length !== 0 ||
+                      professionIdList
+                        .find((profession) => profession.label == currentProfessionId?.label)
+                        ?.stagesData.find((stage) => stage._id == reportData.stageId)?.tasks
+                        ?.length > 0 ? (
                         <h6 style={{}}>ביצוע מטלות</h6>
-                        {/* {reportData.tasks?.map((rl) => (
+                      ) : (
+                        ""
+                      )}
+                      {/* {reportData.tasks?.map((rl) => (
                           <h6 style={{}}>{rl}</h6>
                         ))}
                         {console.log(reportData.tasks)}
@@ -1404,237 +1794,89 @@ export default function RequestFormDB() {
                             (item) => item._id == reportData.stageId
                           )
                         )} */}
-                        {/* {console.log(reportData.stageId)} */}
-                        {/* {console.log(currentProfessionId?.stagesData)} */}
-                        {currentProfessionId?.stagesData[
-                          currentProfessionId?.stagesData?.findIndex(
-                            (item) => item._id == reportData.stageId
-                          )
-                        ]?.tasks?.map((rl) => (
-                          <h6 style={{}}>
-                            <Input
-                              type="checkbox"
-                              name="tasks"
-                              value={rl}
-                              checked={reportData?.tasks?.indexOf(rl) != -1 || false}
-                              disabled
-                            />
-                            {rl}
-                          </h6>
-                        ))}
+                      {reportData.tasks?.length !== 0 ||
+                      professionIdList
+                        .find((profession) => profession.label == currentProfessionId?.label)
+                        ?.stagesData.find((stage) => stage._id == reportData.stageId)?.tasks
+                        ?.length > 0
+                        ? professionIdList
+                            .find((profession) => profession.label == currentProfessionId?.label)
+                            ?.stagesData.find((stage) => stage._id == reportData.stageId)
+                            ?.tasks?.map((rl) => (
+                              <h6 style={{}}>
+                                <Input
+                                  type="checkbox"
+                                  name="tasks"
+                                  value={rl}
+                                  checked={temptasks[rl] || false}
+                                  onChange={(e) => handleCheckboxChange(e, rl)}
+                                  disabled={
+                                    !(
+                                      user.admin == 6 ||
+                                      (user.personalnumber == reportData.personalnumberCreator &&
+                                        reportData.status == 25)
+                                    )
+                                  }
+                                />
+                                {rl}
+                              </h6>
+                            ))
+                        : ""}
+                    </Col>
+                  </Row>
+                </FormGroup>
+                {reportData.status == 25 || user.admin == "6" ? (
+                  <>
+                    <FormGroup>
+                      <h6 style={{ fontWeight: "bold" }}>הצהרת מתמודד לקידום המקצועי</h6>
+                      <Col
+                        style={{
+                          justifyContent: "right",
+                          alignContent: "right",
+                          marginTop: "1rem",
+                          textAlign: "right",
+                        }}
+                      >
+                        <h6 style={{}}>
+                          <Input
+                            type="checkbox"
+                            name="tasks"
+                            // value={data.declaration}
+                            checked={reportData.declaration}
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
+
+                            // onChange={() => setData({ ...data, declaration: !data.declaration })}
+                          />
+                          המתמודד לקידום מקצועי מכיר שההכשרה אינה מזכה בשעות לגמו"ש
+                        </h6>
                       </Col>
-                    </Row>
-                  </FormGroup>
-                )}
-                <FormGroup>
-                  <h6 style={{ fontWeight: "bold" }}>הצהרת מתמודד לקידום המקצועי</h6>
-                  <Col
-                    style={{
-                      justifyContent: "right",
-                      alignContent: "right",
-                      marginTop: "1rem",
-                      textAlign: "right",
-                    }}
-                  >
-                    <h6 style={{}}>
-                      <Input
-                        type="checkbox"
-                        name="tasks"
-                        // value={data.declaration}
-                        checked={reportData.declaration}
-                        disabled
-                        // onChange={() => setData({ ...data, declaration: !data.declaration })}
-                      />
-                      המתמודד לקידום מקצועי מכיר שההכשרה אינה מזכה בשעות לגמו"ש
-                    </h6>
-                  </Col>
-                </FormGroup>
-                <FormGroup>
-                  <h5 style={{}}>חוות דעת והמלצות</h5>
-                  <FormGroup>
-                    {showFileRecomendation === false ? (
-                      <MDButton color="mekatnar" variant="outlined" onClick={getFilesRecomendation}>
-                        {reportData.recommandationFileId != ""
-                          ? "לחץ לפתיחה"
-                          : "אין קבצי חווד להורדה"}{" "}
-                      </MDButton>
-                    ) : (
-                      <FormText variant="body2" color="mekatnar">
-                        לחץ כדי להוריד
-                      </FormText>
-                    )}
-                    {recomendationfilesFromDB &&
-                      recomendationfilesFromDB.map((file, index) => (
-                        <FormGroup>
-                          <MDBox
-                            bgColor="light"
-                            borderRadius="lg"
-                            opacity={5}
-                            shadow="lg"
-                            variant="contained"
-                            p={1}
-                          >
-                            <MDAlert color="mekatnar">
-                              <MDButton
-                                dir="ltr"
-                                iconOnly
-                                variant="text"
-                                onClick={() => openFileANewWindows(file.filePath, file.fileName)}
-                              >
-                                <Icon fontSize="small">download</Icon>&nbsp;
-                              </MDButton>
-                              <MDBox color="light">
-                                {/* <MDTypography variant="h6" color="light">{index}</MDTypography> */}
-                                <MDTypography variant="h6" color="white">
-                                  {file.fileName}
-                                </MDTypography>
-                                <MDTypography variant="body2" color="white">
-                                  {file.fileSize}
-                                </MDTypography>
-                              </MDBox>
-                            </MDAlert>
-                          </MDBox>
-                        </FormGroup>
-                      ))}
-                  </FormGroup>
-                </FormGroup>
-                <FormGroup>
-                  <Row
-                    style={{
-                      marginTop: "1rem",
-                      marginBottom: "1rem",
-                    }}
-                  >
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>חוות דעת מפקד (רס"ן ומעלה)</h6>
-                      <Input
-                        placeholder='חוות דעת מפקד (רס"ן ומעלה)'
-                        type="textarea"
-                        name="recommandation"
-                        value={reportData.recommandation}
-                        onChange={handleChange}
-                        disabled
-                      />
-                    </Col>
-                  </Row>
-                  <Row
-                    style={{
-                      marginTop: "1rem",
-                      marginBottom: "1rem",
-                    }}
-                  >
-                    <h6
-                      style={{
-                        justifyContent: "center",
-                        alignContent: "center",
-                        textAlign: "center",
-                      }}
-                    >
-                      פרטי ממליץ הבקשה (רס"ן ומעלה)
-                    </h6>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>מספר אישי</h6>
-                      <Input
-                        placeholder="מספר אישי"
-                        type="string"
-                        name="signaturePersonalnumber"
-                        value={reportData.signaturePersonalnumber}
-                        onChange={handleChange}
-                        disabled
-                      />
-                    </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>דרגה</h6>
-                      <Input
-                        placeholder="דרגה"
-                        type="string"
-                        name="signatureRank"
-                        value={reportData.signatureRank}
-                        onChange={handleChange}
-                        disabled
-                        // helperText='רס"ן ומעלה'
-                      />
-                    </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>שם מלא</h6>
-                      <Input
-                        placeholder="שם מלא "
-                        type="string"
-                        name="signatureName"
-                        value={reportData.signatureName}
-                        onChange={handleChange}
-                        disabled
-                      />
-                    </Col>
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                      }}
-                    >
-                      <h6 style={{}}>תפקיד</h6>
-                      <Input
-                        placeholder="תפקיד"
-                        type="string"
-                        name="signatureRole"
-                        value={reportData.signatureRole}
-                        onChange={handleChange}
-                        disabled
-                      />
-                    </Col>
-                  </Row>
-                  <Row
-                    style={{
-                      marginTop: "1rem",
-                      marginBottom: "1rem",
-                    }}
-                  >
-                    <Col
-                      style={{
-                        justifyContent: "right",
-                        alignContent: "right",
-                        textAlign: "right",
-                        marginTop: "1rem",
-                      }}
-                    >
-                      <h6 style={{}}>מסמכים נוספים</h6>
+                    </FormGroup>
+                    <FormGroup>
+                      <h5 style={{}}>חוות דעת והמלצות</h5>
                       <FormGroup>
-                        {showFileExtra === false ? (
-                          <MDButton color="mekatnar" variant="outlined" onClick={getFilesExtra}>
-                            {reportData.files?.length != 0 ? "לחץ לפתיחה" : "אין קבצי חווד להורדה"}{" "}
+                        {showFileRecomendation === false ? (
+                          <MDButton
+                            color="mekatnar"
+                            variant="outlined"
+                            onClick={getFilesRecomendation}
+                          >
+                            {reportData.recommandationFileId != ""
+                              ? "לחץ לפתיחה"
+                              : "אין קבצי חווד להורדה"}{" "}
                           </MDButton>
                         ) : (
                           <FormText variant="body2" color="mekatnar">
                             לחץ כדי להוריד
                           </FormText>
                         )}
-                        {extraFilesFromDB &&
-                          extraFilesFromDB.map((file, index) => (
+                        {recomendationfilesFromDB &&
+                          recomendationfilesFromDB.map((file, index) => (
                             <FormGroup>
                               <MDBox
                                 bgColor="light"
@@ -1669,9 +1911,218 @@ export default function RequestFormDB() {
                             </FormGroup>
                           ))}
                       </FormGroup>
-                    </Col>
-                  </Row>
-                </FormGroup>
+                    </FormGroup>
+                    <FormGroup>
+                      <Row
+                        style={{
+                          marginTop: "1rem",
+                          marginBottom: "1rem",
+                        }}
+                      >
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>חוות דעת מפקד (רס"ן ומעלה)</h6>
+                          <Input
+                            placeholder='חוות דעת מפקד (רס"ן ומעלה)'
+                            type="textarea"
+                            name="recommandation"
+                            value={reportData.recommandation}
+                            onChange={handleChange}
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
+                          />
+                        </Col>
+                      </Row>
+                      <Row
+                        style={{
+                          marginTop: "1rem",
+                          marginBottom: "1rem",
+                        }}
+                      >
+                        <h6
+                          style={{
+                            justifyContent: "center",
+                            alignContent: "center",
+                            textAlign: "center",
+                          }}
+                        >
+                          פרטי ממליץ הבקשה (רס"ן ומעלה)
+                        </h6>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>מספר אישי</h6>
+                          <Input
+                            placeholder="מספר אישי"
+                            type="string"
+                            name="signaturePersonalnumber"
+                            value={reportData.signaturePersonalnumber}
+                            onChange={handleChange}
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
+                          />
+                        </Col>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>דרגה</h6>
+                          <Input
+                            placeholder="דרגה"
+                            type="string"
+                            name="signatureRank"
+                            value={reportData.signatureRank}
+                            onChange={handleChange}
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
+
+                            // helperText='רס"ן ומעלה'
+                          />
+                        </Col>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>שם מלא</h6>
+                          <Input
+                            placeholder="שם מלא "
+                            type="string"
+                            name="signatureName"
+                            value={reportData.signatureName}
+                            onChange={handleChange}
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
+                          />
+                        </Col>
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                          }}
+                        >
+                          <h6 style={{}}>תפקיד</h6>
+                          <Input
+                            placeholder="תפקיד"
+                            type="string"
+                            name="signatureRole"
+                            value={reportData.signatureRole}
+                            onChange={handleChange}
+                            disabled={
+                              !(
+                                user.admin == 6 ||
+                                (user.personalnumber == reportData.personalnumberCreator &&
+                                  reportData.status == 25)
+                              )
+                            }
+                          />
+                        </Col>
+                      </Row>
+                      <Row
+                        style={{
+                          marginTop: "1rem",
+                          marginBottom: "1rem",
+                        }}
+                      >
+                        <Col
+                          style={{
+                            justifyContent: "right",
+                            alignContent: "right",
+                            textAlign: "right",
+                            marginTop: "1rem",
+                          }}
+                        >
+                          <h6 style={{}}>מסמכים נוספים</h6>
+                          <FormGroup>
+                            {showFileExtra === false ? (
+                              <MDButton color="mekatnar" variant="outlined" onClick={getFilesExtra}>
+                                {reportData.files?.length != 0
+                                  ? "לחץ לפתיחה"
+                                  : "אין קבצי חווד להורדה"}{" "}
+                              </MDButton>
+                            ) : (
+                              <FormText variant="body2" color="mekatnar">
+                                לחץ כדי להוריד
+                              </FormText>
+                            )}
+                            {extraFilesFromDB &&
+                              extraFilesFromDB.map((file, index) => (
+                                <FormGroup>
+                                  <MDBox
+                                    bgColor="light"
+                                    borderRadius="lg"
+                                    opacity={5}
+                                    shadow="lg"
+                                    variant="contained"
+                                    p={1}
+                                  >
+                                    <MDAlert color="mekatnar">
+                                      <MDButton
+                                        dir="ltr"
+                                        iconOnly
+                                        variant="text"
+                                        onClick={() =>
+                                          openFileANewWindows(file.filePath, file.fileName)
+                                        }
+                                      >
+                                        <Icon fontSize="small">download</Icon>&nbsp;
+                                      </MDButton>
+                                      <MDBox color="light">
+                                        {/* <MDTypography variant="h6" color="light">{index}</MDTypography> */}
+                                        <MDTypography variant="h6" color="white">
+                                          {file.fileName}
+                                        </MDTypography>
+                                        <MDTypography variant="body2" color="white">
+                                          {file.fileSize}
+                                        </MDTypography>
+                                      </MDBox>
+                                    </MDAlert>
+                                  </MDBox>
+                                </FormGroup>
+                              ))}
+                          </FormGroup>
+                        </Col>
+                      </Row>
+                    </FormGroup>
+                  </>
+                ) : (
+                  ""
+                )}
                 <MDBox
                   sx={{
                     justifyContent: "center",
@@ -1715,7 +2166,7 @@ export default function RequestFormDB() {
                         //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
                         //   reportData.status != 25
                         // }
-                        disabled={isDisabled("standInCritia")}
+                        disabled={isDisabled("standInCritia", reportData.status)}
                       >
                         <option disabled defult value="">
                           בחר
@@ -1753,7 +2204,7 @@ export default function RequestFormDB() {
                         //   reportData.status == 888 ||
                         //   reportData.status == 999
                         // }
-                        disabled={isDisabled("appointmentDate")}
+                        disabled={isDisabled("appointmentDate", reportData.status)}
                       />
                     </Col>
                     <Row
@@ -1779,13 +2230,14 @@ export default function RequestFormDB() {
                               name="requiredTasks"
                               value={rl}
                               checked={reportData.requiredTasks?.includes(rl) || false}
-                              onChange={() => handleCheckboxChange(rl)}
+                              onChange={(e) => handleCheckboxChange(e, rl)}
                               // disabled={
                               //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
                               //   reportData.status != 25
                               // }
                               disabled={
-                                isDisabled("requiredTasks") || reportData.standInCritia != "true"
+                                isDisabled("requiredTasks", reportData.status) ||
+                                reportData.standInCritia != "true"
                               }
                             />
                             {rl}
@@ -1818,7 +2270,7 @@ export default function RequestFormDB() {
                         //   !(user.admin == 0 || user.admin == 1 || user.admin == 2) ||
                         //   reportData.status != 25
                         // }
-                        disabled={isDisabled("note")}
+                        disabled={isDisabled("note", reportData.status)}
                       />
                     </Col>
                   </Row>
@@ -1879,7 +2331,7 @@ export default function RequestFormDB() {
                               type="select"
                               value={reportData.doneSafetyTest}
                               onChange={handleChange}
-                              disabled={!(user.admin == 0 || user.admin == 1)}
+                              disabled={isDisabled("doneSafetyTest", reportData.status)}
                             >
                               <option defult value="">
                                 בחר
@@ -1911,7 +2363,7 @@ export default function RequestFormDB() {
                               value={reportData.donePracticalTest}
                               onChange={handleChange}
                               // disabled={!(user.admin == 0 || user.admin == 1)}
-                              disabled={isDisabled("donePracticalTest")}
+                              disabled={isDisabled("donePracticalTest", reportData.status)}
                             >
                               <option disabled defult value="">
                                 בחר
@@ -1942,7 +2394,7 @@ export default function RequestFormDB() {
                               type="select"
                               value={reportData.doneTheoreticTest}
                               onChange={handleChange}
-                              disabled={isDisabled("doneTheoreticTest")}
+                              disabled={isDisabled("doneTheoreticTest", reportData.status)}
                               // disabled={!(user.admin == 0 || user.admin == 1)}
                             >
                               <option disabled defult value="">
@@ -1984,7 +2436,7 @@ export default function RequestFormDB() {
                               value={reportData.isQualified}
                               onChange={handleChange}
                               // disabled={!(user.admin == 0 || user.admin == 1)}
-                              disabled={isDisabled("isQualified")}
+                              disabled={isDisabled("isQualified", reportData.status)}
                             >
                               <option disabled defult value="">
                                 בחר

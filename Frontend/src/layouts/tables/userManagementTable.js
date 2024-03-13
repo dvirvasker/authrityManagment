@@ -34,19 +34,30 @@ import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 import DataTable from "examples/Tables/DataTable";
 
 // Data
-import { Dialog, DialogContent, FormControl, InputLabel, MenuItem, Select } from "@mui/material";
+import {
+  Dialog,
+  DialogContent,
+  FormControl,
+  Icon,
+  InputLabel,
+  MenuItem,
+  Select,
+  Tooltip,
+} from "@mui/material";
 import adminManagementData from "layouts/tables/data/userManagementTable";
 import { useEffect, useState } from "react";
 
 import { authenticate, isAuthenticated, signin } from "auth/index";
 import axios from "axios";
-import { Navigate, Outlet } from "react-router-dom";
+import { Link, Navigate, Outlet } from "react-router-dom";
 import { CardBody, Col, Container, Form, FormGroup, FormText, Input, Label, Row } from "reactstrap";
+import MDButton from "components/MDButton";
 
 const userManagementTable = () => {
   const tableTittle = "ניהול משתמשים";
 
   const [dbError, setDbError] = useState(false);
+
   //   const { columns, rows } = authorsTableData();
   // eslint-disable-next-line consistent-return
   useEffect(() => {
@@ -175,6 +186,7 @@ const userManagementTable = () => {
       </MDBox>
     </Dialog>
   );
+
   const table = () => (
     <MDBox pt={6} pb={3}>
       <Grid container spacing={6}>
@@ -190,9 +202,31 @@ const userManagementTable = () => {
               borderRadius="lg"
               coloredShadow="mekatnar"
             >
-              <MDTypography variant="h3" color="white">
-                {tableTittle}
-              </MDTypography>
+              <Row>
+                <Grid container justifyContent="space-between">
+                  <MDTypography variant="h3" color="white">
+                    {tableTittle}
+                  </MDTypography>
+                  <Grid item xs={2} md={1} xl={0.5}>
+                    <Link to="/authentication/admin/edituser/addUser" key="addUser">
+                      <Tooltip title="הוסף משתמש חדש" arrow>
+                        <MDButton
+                          variant="gradient"
+                          // onClick={() => {
+                          //   // setIsInfoPressed(true);
+                          //   // setpressedID(hozla._id);
+                          // }}
+                          circular="true"
+                          iconOnly="true"
+                          size="medium"
+                        >
+                          <Icon>add</Icon>
+                        </MDButton>
+                      </Tooltip>
+                    </Link>
+                  </Grid>{" "}
+                </Grid>
+              </Row>
             </MDBox>
             <MDBox pt={3}>
               {pRows.length !== 0 ? (

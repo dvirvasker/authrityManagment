@@ -39,6 +39,7 @@ import MDTypography from "components/MDTypography";
 // Material Dashboard 2 React example components
 import DataTableBodyCell from "examples/Tables/DataTable/DataTableBodyCell";
 import DataTableHeadCell from "examples/Tables/DataTable/DataTableHeadCell";
+import "../../../layouts/Forms/form.css";
 
 function DataTable({
   entriesPerPage,
@@ -154,7 +155,7 @@ function DataTable({
   }
 
   return (
-    <TableContainer sx={{ boxShadow: "none" }}>
+    <TableContainer className="scrollbar-h data-table" sx={{ boxShadow: "none" }}>
       {entriesPerPage || canSearch ? (
         <MDBox display="flex" justifyContent="space-between" alignItems="center" p={3}>
           {entriesPerPage && (

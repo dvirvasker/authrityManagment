@@ -97,7 +97,8 @@ const requestTable = (props) => {
   const statusesArr = [
     { name: "ממתין להתייחסות בה'ד 20", value: "25", color: "info" },
     { name: "ממתין לזימון", value: "50", color: "warning" },
-    { name: "ביצע מבחן", value: "75", color: "primary" },
+    { name: "נקבע זימון", value: "75", color: "primary" },
+    { name: "ביצע מבחן", value: "85", color: "info" },
     { name: "הוסמך", value: "100", color: "success" },
     { name: "לא עומד בקריטריונים", value: "888", color: "error" },
     { name: "לא הוסמך", value: "999", color: "error" },
@@ -177,6 +178,8 @@ const requestTable = (props) => {
         .catch((error) => {
           console.log(error);
         });
+    } else if (user.admin == "5") {
+      setChosenPikod(user.pikod);
     }
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
@@ -213,6 +216,7 @@ const requestTable = (props) => {
   }, []);
 
   //   const { columns, rows } = authorsTableData();
+
   const {
     columns: pColumns,
     rows: pRows,
@@ -290,6 +294,7 @@ const requestTable = (props) => {
     }
 
     for (let i = 0; i < tempdata_to_excel.length; i++) {
+      console.log(tempdata_to_excel[i]);
       tempdata_to_excel[i].requestID
         ? (tempdata_to_excel[i].requestID_m = tempdata_to_excel[i].requestID)
         : (tempdata_to_excel[i].requestID = " ");
@@ -315,6 +320,10 @@ const requestTable = (props) => {
         ? (tempdata_to_excel[i].personalnumber_m = tempdata_to_excel[i].personalnumber)
         : (tempdata_to_excel[i].personalnumber_m = " ");
 
+      tempdata_to_excel[i].personalPhoneNumber
+        ? (tempdata_to_excel[i].personalPhoneNumber_m = tempdata_to_excel[i].personalPhoneNumber)
+        : (tempdata_to_excel[i].personalPhoneNumber_m = " ");
+
       tempdata_to_excel[i].professionId
         ? (tempdata_to_excel[i].professionId_m = tempdata_to_excel[i].professionId)
         : (tempdata_to_excel[i].professionId_m = " ");
@@ -322,6 +331,10 @@ const requestTable = (props) => {
       tempdata_to_excel[i].stageId
         ? (tempdata_to_excel[i].stageId_m = tempdata_to_excel[i].stageId)
         : (tempdata_to_excel[i].stageId_m = " ");
+
+      tempdata_to_excel[i].serviceType
+        ? (tempdata_to_excel[i].serviceType_m = tempdata_to_excel[i].serviceType)
+        : (tempdata_to_excel[i].serviceType_m = " ");
 
       tempdata_to_excel[i].appointmentDate
         ? (tempdata_to_excel[i].appointmentDate_m = tempdata_to_excel[i].appointmentDate)
@@ -367,11 +380,14 @@ const requestTable = (props) => {
       delete tempdata_to_excel[i].lastName;
       delete tempdata_to_excel[i].personalnumberCreator;
       delete tempdata_to_excel[i].personalnumber;
+      delete tempdata_to_excel[i].personalPhoneNumber;
 
       delete tempdata_to_excel[i].statusStr;
 
       delete tempdata_to_excel[i].professionId;
       delete tempdata_to_excel[i].stageId;
+      delete tempdata_to_excel[i].serviceType;
+
       delete tempdata_to_excel[i].appointmentDate;
       delete tempdata_to_excel[i].updatedAt;
       delete tempdata_to_excel[i].createdAt;
@@ -418,6 +434,8 @@ const requestTable = (props) => {
 
       professionId_m: "מקצוע מבוקש",
       stageId_m: "שלב מקצועי מבוקש",
+      serviceType_m: "סוג שירות",
+      personalPhoneNumber_m: "מס טלפון",
 
       appointmentDate_m: "תאריך זימון",
 
@@ -468,22 +486,27 @@ const requestTable = (props) => {
       if (props.titleTable === "RequestTable") {
         if (user.admin == "1") {
           name = `בקשות המערכת - מסגרת ${userFrame?.name}`;
+        } else if (user.admin == "5") {
+          let name1 = pikods.find((pikod) => pikod.id === chosenPikod);
+          name = `בקשות המערכת -  ${name1?.name}`;
         } else if (user.admin == "4") {
           name = "בקשות המערכת שלי";
+        } else if (user.admin == "6") {
+          name = "כל בקשות המערכת";
         } else {
           name = "בקשות המערכת";
         }
       } else if (props.titleTable === "RequestTableSummary") {
         if (user.admin == "1") {
-          name = `סיכום הסמכות - מסגרת ${userFrame?.name}`;
+          name = `מסך ניהול הסמכות - מסגרת ${userFrame?.name}`;
         } else {
-          name = "סיכום הסמכות";
+          name = "מסך ניהול הסמכות";
         }
       } else if (props.titleTable === "RequestTableDateAppointmnet") {
         if (user.admin == "1") {
-          name = `הוראת זימון - מסגרת ${userFrame?.name}`;
+          name = `מסך תפעול בה'ד 20 - מסגרת ${userFrame?.name}`;
         } else {
-          name = "הוראת זימון";
+          name = 'מסך תפעול בה"ד 20';
         }
       }
     } else {
@@ -504,9 +527,9 @@ const requestTable = (props) => {
   const tableTittle = getTableName();
 
   const table = () => (
-    <MDBox pt={6} pb={3}>
+    <MDBox pt={6} pb={3} >
       <Grid container spacing={6}>
-        <Grid item xs={12}>
+        <Grid item xs={12} >
           <Card>
             <MDBox
               mx={2}
@@ -524,7 +547,7 @@ const requestTable = (props) => {
               <Grid container justifyContent="flex-end">
                 {/* <Link to="/UploadEcxelFile"> */}
                 {props.requestType === "all" ||
-                  (props.requestType.length == 0 && (
+                  (props.requestType.length == 7 && (
                     <Grid item xs={2} md={1} xl={0.5}>
                       <Tooltip title="הוסף בקשה חדשה" arrow>
                         <MDButton
@@ -588,7 +611,7 @@ const requestTable = (props) => {
                         // console.log(evt.target.value);
                         setChosenPikod(evt.target.value);
                       }}
-                      disabled={chosenOgda !== "בחר"}
+                      disabled={user.admin == "5" || chosenOgda !== "בחר"}
                     >
                       <option value="בחר">בחר</option>
                       {pikods.map((pikod) => (

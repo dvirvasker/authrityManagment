@@ -67,6 +67,7 @@ function Dashboard() {
     dateArray: [],
     reports: [],
   });
+  const [chosenPikod, setChosenPikod] = useState({ name: "" });
 
   const [top7ClassReport, setTop7ClassReport] = useState([]);
 
@@ -138,6 +139,11 @@ function Dashboard() {
     return 0;
     // both are equal
   };
+  useEffect(() => {
+    if (user.admin === "5") {
+      setChosenPikod(user.pikod);
+    }
+  }, []);
 
   useMemo(async () => {
     console.log(user.personalnumber);
@@ -333,6 +339,9 @@ function Dashboard() {
       title = `עבור מסגרות טנא`;
     } else if (user.admin === "3") {
       title = `עבור יחידה ${getname(user.source_holi, holis)}`;
+    } else if (user.admin === "5") {
+      // const name1 = pikods.find((pikod) => pikod.id === chosenPikod);
+      title = `עבור `;
     }
     return title;
   };

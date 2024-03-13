@@ -66,6 +66,7 @@ import { Form, Input } from "reactstrap";
 // ? ToraHailit user ==> 3
 function SignUpUser() {
   const navigate = useNavigate();
+  const validFirstCharacters = ["s", "m", "c", "o"];
 
   const [signUpData, setSignUpData] = useState({
     firstName: "",
@@ -74,6 +75,7 @@ function SignUpUser() {
 
     admin: "",
     frame: null,
+    pikod: null,
 
     password: "",
 
@@ -95,6 +97,7 @@ function SignUpUser() {
       .get(`http://localhost:5000/authrityManagmentAPI/Frame/find`)
       .then((response) => {
         setFrames(response.data);
+        // console.log(response.data)
       })
       .catch((error) => {
         console.log(error);
@@ -102,6 +105,23 @@ function SignUpUser() {
       });
   }, []);
 
+  const [pikods, setPikods] = useState([]);
+  useEffect(() => {
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/get_banks`)
+      .then((response) => {
+        setPikods(
+          Object.entries(response.data.data.Unit_bank.pikods).map(([key, value]) => ({
+            ...value,
+            id: key,
+          }))
+        );
+      })
+      .catch((error) => {
+        console.log(error);
+        console.log(error.code);
+      });
+  }, []);
   //* ------------------Pop up models messages--------------------------
 
   const handleCloseSuccsecModal = () => {
@@ -120,6 +140,7 @@ function SignUpUser() {
   const handleCloseErrorModal = () => {
     setSignUpData({
       ...signUpData,
+      errortype: "",
       loading: false,
       error: false,
       successmsg: false,
@@ -180,13 +201,12 @@ function SignUpUser() {
         textAlign="center"
       >
         <MDTypography variant="h1" fontWeight="medium" color="white" mt={1}>
-          שגיאה בהרשמה
+          {signUpData.errortype == "300"
+            ? "משתמש עם המספר אישי כבר קיים, נסה להתחבר במקום"
+            : "שגיאה בהרשמה"}
         </MDTypography>
 
         <DialogContent>
-          <MDTypography variant="h6" fontWeight="medium" color="white" mt={1}>
-            וודא שהינך כבר רשום למערכת, במידה ולא נסה שנית מאוחר יותר
-          </MDTypography>
           <MDButton onClick={handleCloseErrorModal} variant="gradient" color="light">
             סגירה
           </MDButton>
@@ -271,7 +291,13 @@ function SignUpUser() {
       ErrorReason.push("אנא בחר סוג משתמש ");
       // toast.error(ErrorReason);
     }
+    if (signUpData.admin === "5" && signUpData.pikod == null) {
+      flag = false;
+      ErrorReason.push("אנא בחר אזור פיקוד ");
+      // toast.error(ErrorReason);
+    }
     const c = signUpData.personalnumber.charAt(0);
+    const theNumbers = signUpData.personalnumber.substring(1);
     if (
       signUpData.personalnumber === "" ||
       signUpData.personalnumber.length < 8 ||
@@ -286,7 +312,10 @@ function SignUpUser() {
       ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
       // toast.error(ErrorReason);
     }
-
+    if (!/^\d+$/.test(theNumbers)) {
+      flag = false;
+      ErrorReason.push("שבע הספרות המ.א לאחר האות צריכים להיות מספרים");
+    }
     if (flag !== true) {
       ErrorReason.forEach((reason) => {
         toast.error(reason);
@@ -310,6 +339,7 @@ function SignUpUser() {
       approved: signUpData.admin == "4",
       password: signUpData.password,
       frame: signUpData.admin == "1" ? signUpData.frame : null,
+      pikod: signUpData.admin == "5" ? signUpData.pikod : null,
     };
     await axios
       .post(`http://localhost:5000/authrityManagmentAPI/signup`, newUser)
@@ -326,8 +356,18 @@ function SignUpUser() {
         updateRefreshCount(count);
       })
       .catch((error) => {
-        console.log(error);
-        setSignUpData({ ...signUpData, loading: false, error: true, successmsg: false });
+        console.log(error.message);
+        if (error.message == "Request failed with status code 300") {
+          setSignUpData({
+            ...signUpData,
+            errortype: "300",
+            loading: false,
+            error: true,
+            successmsg: false,
+          });
+        } else {
+          setSignUpData({ ...signUpData, loading: false, error: true, successmsg: false });
+        }
       });
   };
 
@@ -371,8 +411,17 @@ function SignUpUser() {
               label="מספר אישי"
               value={signUpData.personalnumber}
               fullWidth
-              helperText="s\m\c\o נא להזין מספר אישי עם קידומת"
               inputProps={{ maxLength: 8 }}
+              error={
+                signUpData.personalnumber.length > 0 &&
+                !validFirstCharacters.includes(signUpData.personalnumber.charAt(0).toLowerCase())
+              }
+              helperText={
+                signUpData.personalnumber.length > 0 &&
+                !validFirstCharacters.includes(signUpData.personalnumber.charAt(0).toLowerCase())
+                  ? "smco נא להזין מספר אישי עם קידומת"
+                  : ""
+              }
             />
           </MDBox>
           <MDBox mb={2}>
@@ -429,9 +478,32 @@ function SignUpUser() {
               <MenuItem value="2">מנחה הכשרות חילי</MenuItem>
               <MenuItem value="3">רמ"ד פיתוח המקצועיות</MenuItem>
               <MenuItem value="4">נציג יחידה</MenuItem>
+              <MenuItem value="5">משתמש פיקוד</MenuItem>
+              <MenuItem value="6">מנהל מערכת</MenuItem>
             </Select>
           </FormControl>
-
+          {signUpData.admin == "5" && (
+            <MDBox my={2}>
+              <FormControl required>
+                <InputLabel id="pikod">בחר פיקוד</InputLabel>
+                <Select
+                  required
+                  labelId="pikod"
+                  name="pikod"
+                  id="pikod"
+                  value={signUpData.pikod}
+                  onChange={handleChange}
+                  autoWidth
+                  label="בחר פיקוד"
+                  sx={{ height: 50, minWidth: 150 }}
+                >
+                  {pikods.map((pikod) => (
+                    <MenuItem value={pikod.id}>{pikod.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </MDBox>
+          )}
           {signUpData.admin == "1" && (
             <MDBox my={2}>
               <FormControl required>

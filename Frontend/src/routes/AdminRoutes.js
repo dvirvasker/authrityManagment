@@ -99,19 +99,24 @@ const AdminRoutes = [
     key: "RequestTable",
     icon: <Icon fontSize="small">topic</Icon>,
     route: "/RequestTable",
-    component: <RequestTable requestType={[]} titleTable="RequestTable" />,
+    component: (
+      <RequestTable
+        requestType={["25", "50", "75", "85", "100", "888", "999"]}
+        titleTable="RequestTable"
+      />
+    ),
   },
   {
     type: "collapse",
-    name: "הוראת זימון",
+    name: 'מסך תפעול בה"ד 20',
     key: "RequestTableDateAppointmnet",
     icon: <Icon fontSize="small">edit_calendar</Icon>,
     route: "/RequestTableDateAppointmnet",
-    component: <RequestTable requestType={["50"]} titleTable="RequestTableDateAppointmnet" />,
+    component: <RequestTable requestType={["25", "50"]} titleTable="RequestTableDateAppointmnet" />,
   },
   {
     type: "collapse",
-    name: "סיכום הסמכות",
+    name: "מסך ניהול הסמכות",
     key: "RequestTableSummary",
     icon: <Icon fontSize="small">description</Icon>,
     route: "/RequestTableSummary",
