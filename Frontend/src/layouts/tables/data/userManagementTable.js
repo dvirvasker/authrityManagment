@@ -67,7 +67,7 @@ export default function data() {
       .get(`http://localhost:5000/authrityManagmentAPI/usersLevel`)
       .then((response) => {
         // console.log(response.data);
-        if (user.user.admin === "0" || user.user.admin === "2") {
+        if (user.user.admin === "0" || user.user.admin === "2" || user.user.admin === "6") {
           setRequestDB(response.data);
         } else {
           setRequestDB(response.data.filter((u) => u.admin !== "0" && u.admin !== "2"));

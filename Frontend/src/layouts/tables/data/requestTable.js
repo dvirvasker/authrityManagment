@@ -376,6 +376,7 @@ export default function data(
       lastName: cf.lastName,
       personalnumberCreator: cf.personalnumberCreator,
       personalnumber: cf.personalnumber,
+      personalPhoneNumber: cf.personalPhoneNumber,
       gdod: cf.gdodName,
       ogda: cf.ogdaName,
       hativa: cf.hativaName,

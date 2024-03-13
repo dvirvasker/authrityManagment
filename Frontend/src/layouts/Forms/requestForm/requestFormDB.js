@@ -454,7 +454,10 @@ export default function RequestFormDB() {
   const CheckFormData = () => {
     let flag = true;
     const ErrorReason = [];
-    if (user.admin == "6" || (user.personalnumber == reportData.personalnumberCreator && reportData.status == 25)) {
+    if (
+      user.admin == "6" ||
+      (user.personalnumber == reportData.personalnumberCreator && reportData.status == 25)
+    ) {
       if (chosenGdod == "" || chosenGdod == "בחר") {
         flag = false;
         ErrorReason.push("אנא מלא איזה גדוד");
@@ -474,6 +477,10 @@ export default function RequestFormDB() {
       if (reportData.lastName == "") {
         flag = false;
         ErrorReason.push("אנא הכנס שם משפחה");
+      }
+      if (reportData.personalPhoneNumber == "" || !/^\d{10}$/.test(reportData.personalPhoneNumber)) {
+        flag = false;
+        ErrorReason.push("אנא הכנס מספר טלפון תקין");
       }
       if (reportData.rank == "" || reportData.rank == "בחר") {
         flag = false;
@@ -756,8 +763,11 @@ export default function RequestFormDB() {
         // ? status here is that we are NOT qualified - 999
         status = 999;
       } else {
-        if ((user.personalnumber == reportData.personalnumberCreator && reportData.status == 25) || (user.admin == 6 && reportData.status == 25) ) {
-          return status;
+        if (
+          (user.personalnumber == reportData.personalnumberCreator && reportData.status == 25) ||
+          (user.admin == 6 && reportData.status == 25)
+        ) {
+          status = 25;
         } else {
           status = 888;
         }
@@ -784,13 +794,14 @@ export default function RequestFormDB() {
       rank: reportData.rank,
       existingProfessionId: currentExistingProfessionId?.label,
       existingStageId: reportData.existingStageId,
-      existingServiceType: existingServiceType,
+      existingServiceType,
       declaration: reportData.declaration,
       fullNameCreator: reportData.fullNameCreator,
       requestID: reportData.requestID,
       personalnumber: reportData.personalnumber,
       personalnumberCreator: reportData.personalnumberCreator,
       medicalProfile: reportData.medicalProfile,
+      personalPhoneNumber: reportData.personalPhoneNumber,
 
       gdodId: chosenGdod,
       professionId: currentProfessionId.id,
@@ -1289,13 +1300,14 @@ export default function RequestFormDB() {
                         textAlign: "right",
                       }}
                     >
-                      <h6 style={{}}>פרופיל רפואי</h6>
+                      <h6 style={{}}>מס' טלפון</h6>
                       <Input
-                        placeholder="פרופיל רפואי"
-                        type="select"
-                        name="medicalProfile"
-                        value={reportData.medicalProfile}
+                        placeholder="מס' טלפון"
+                        type="string"
+                        name="personalPhoneNumber"
+                        value={reportData.personalPhoneNumber}
                         onChange={handleChange}
+                        maxlength="10"
                         disabled={
                           !(
                             user.admin == 6 ||
@@ -1303,15 +1315,7 @@ export default function RequestFormDB() {
                               reportData.status == 25)
                           )
                         }
-                      >
-                        <option value="">בחר</option>
-                        <option value="21">21</option>
-                        <option value="45">45</option>
-                        <option value="64">64</option>
-                        <option value="72">72</option>
-                        <option value="82">82</option>
-                        <option value="97">97</option>
-                      </Input>
+                      />
                     </Col>
                   </Row>
                 </FormGroup>
@@ -1448,6 +1452,37 @@ export default function RequestFormDB() {
                             <option value={rank.id}>{rank.value}</option>
                           </>
                         ))}
+                      </Input>
+                    </Col>
+                    <Col
+                      style={{
+                        justifyContent: "right",
+                        alignContent: "right",
+                        textAlign: "right",
+                      }}
+                    >
+                      <h6 style={{}}>פרופיל רפואי</h6>
+                      <Input
+                        placeholder="פרופיל רפואי"
+                        type="select"
+                        name="medicalProfile"
+                        value={reportData.medicalProfile}
+                        onChange={handleChange}
+                        disabled={
+                          !(
+                            user.admin == 6 ||
+                            (user.personalnumber == reportData.personalnumberCreator &&
+                              reportData.status == 25)
+                          )
+                        }
+                      >
+                        <option value="">בחר</option>
+                        <option value="21">21</option>
+                        <option value="45">45</option>
+                        <option value="64">64</option>
+                        <option value="72">72</option>
+                        <option value="82">82</option>
+                        <option value="97">97</option>
                       </Input>
                     </Col>
                     <Col
@@ -1721,27 +1756,31 @@ export default function RequestFormDB() {
                       )}
                   </Row>
                 </FormGroup>
-                  <FormGroup>
-                    <Row
+                <FormGroup>
+                  <Row
+                    style={{
+                      marginTop: "1rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
+                    <Col
                       style={{
+                        justifyContent: "right",
+                        alignContent: "right",
                         marginTop: "1rem",
-                        marginBottom: "1rem",
+                        textAlign: "right",
                       }}
                     >
-                      <Col
-                        style={{
-                          justifyContent: "right",
-                          alignContent: "right",
-                          marginTop: "1rem",
-                          textAlign: "right",
-                        }}
-                      >
-                        {reportData.tasks?.length !== 0 ||
-                          (professionIdList
-                            .find((profession) => profession.label == currentProfessionId?.label)
-                            ?.stagesData.find((stage) => stage._id == reportData.stageId)?.tasks
-                            ?.length > 0) ? <h6 style={{}}>ביצוע מטלות</h6>:""}
-                        {/* {reportData.tasks?.map((rl) => (
+                      {reportData.tasks?.length !== 0 ||
+                      professionIdList
+                        .find((profession) => profession.label == currentProfessionId?.label)
+                        ?.stagesData.find((stage) => stage._id == reportData.stageId)?.tasks
+                        ?.length > 0 ? (
+                        <h6 style={{}}>ביצוע מטלות</h6>
+                      ) : (
+                        ""
+                      )}
+                      {/* {reportData.tasks?.map((rl) => (
                           <h6 style={{}}>{rl}</h6>
                         ))}
                         {console.log(reportData.tasks)}
@@ -1755,37 +1794,37 @@ export default function RequestFormDB() {
                             (item) => item._id == reportData.stageId
                           )
                         )} */}
-                        {reportData.tasks?.length !== 0 ||
-                        professionIdList
-                          .find((profession) => profession.label == currentProfessionId?.label)
-                          ?.stagesData.find((stage) => stage._id == reportData.stageId)?.tasks
-                          ?.length > 0
-                          ? professionIdList
-                              .find((profession) => profession.label == currentProfessionId?.label)
-                              ?.stagesData.find((stage) => stage._id == reportData.stageId)
-                              ?.tasks?.map((rl) => (
-                                <h6 style={{}}>
-                                  <Input
-                                    type="checkbox"
-                                    name="tasks"
-                                    value={rl}
-                                    checked={temptasks[rl] || false}
-                                    onChange={(e) => handleCheckboxChange(e, rl)}
-                                    disabled={
-                                      !(
-                                        user.admin == 6 ||
-                                        (user.personalnumber == reportData.personalnumberCreator &&
-                                          reportData.status == 25)
-                                      )
-                                    }
-                                  />
-                                  {rl}
-                                </h6>
-                              ))
-                          : ""}
-                      </Col>
-                    </Row>
-                  </FormGroup>
+                      {reportData.tasks?.length !== 0 ||
+                      professionIdList
+                        .find((profession) => profession.label == currentProfessionId?.label)
+                        ?.stagesData.find((stage) => stage._id == reportData.stageId)?.tasks
+                        ?.length > 0
+                        ? professionIdList
+                            .find((profession) => profession.label == currentProfessionId?.label)
+                            ?.stagesData.find((stage) => stage._id == reportData.stageId)
+                            ?.tasks?.map((rl) => (
+                              <h6 style={{}}>
+                                <Input
+                                  type="checkbox"
+                                  name="tasks"
+                                  value={rl}
+                                  checked={temptasks[rl] || false}
+                                  onChange={(e) => handleCheckboxChange(e, rl)}
+                                  disabled={
+                                    !(
+                                      user.admin == 6 ||
+                                      (user.personalnumber == reportData.personalnumberCreator &&
+                                        reportData.status == 25)
+                                    )
+                                  }
+                                />
+                                {rl}
+                              </h6>
+                            ))
+                        : ""}
+                    </Col>
+                  </Row>
+                </FormGroup>
                 {reportData.status == 25 || user.admin == "6" ? (
                   <>
                     <FormGroup>

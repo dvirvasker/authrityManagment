@@ -832,7 +832,8 @@ exports.create = (req, res) => {
   const existingStageId = req.body.existingStageId;
   const serviceType = req.body.existingServiceType;
   const declaration = req.body.declaration;
-
+  const personalPhoneNumber = req.body.personalPhoneNumber;
+  
   const gdodId = req.body.gdodId;
   const professionId = req.body.professionId;
   const stageId = req.body.stageId;
@@ -874,6 +875,7 @@ exports.create = (req, res) => {
     existingStageId,
     serviceType,
     declaration,
+    personalPhoneNumber,
 
     gdodId,
     professionId,
@@ -929,6 +931,7 @@ exports.update = (req, res) => {
     request.existingStageId = req.body.existingStageId;
     request.serviceType = req.body.existingServiceType;
     request.personalnumberCreator = req.body.personalnumberCreator;
+    request.personalPhoneNumber = req.body.personalPhoneNumber;
     request.fullNameCreator = req.body.fullNameCreator;
     request.personalnumber = req.body.personalnumber;
     request.medicalProfile = Number(req.body.medicalProfile);
