@@ -3,12 +3,16 @@ const User = require("../../models/authentication/user.model");
 //const expressJwt = require('express-jwt'); // for auth check
 //const {errorHandler} = require('../helpers/dbErrorHandler');
 
-exports.signup = (req, res) => {
-  console.log(
-    `The SignUp server function`
-  );
+exports.signup = async (req, res) => {
+  console.log(`The SignUp server function`);
   console.log("req.body", req.body);
   const user = new User(req.body);
+  const doesUserExit = await User.exists({
+    personalnumber: user.personalnumber,
+  });
+  if (doesUserExit) {
+    return res.status(300).json({ err: "user with this id already exist" });
+  }
   user.save((err, user) => {
     if (err) {
       return res.status(400).json({

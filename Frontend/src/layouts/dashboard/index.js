@@ -340,8 +340,8 @@ function Dashboard() {
     } else if (user.admin === "3") {
       title = `עבור יחידה ${getname(user.source_holi, holis)}`;
     } else if (user.admin === "5") {
-      let name1 = pikods.find(pikod => pikod.id === chosenPikod);
-      title = `עבור  ${name1?.name}`;
+      // const name1 = pikods.find((pikod) => pikod.id === chosenPikod);
+      title = `עבור `;
     }
     return title;
   };

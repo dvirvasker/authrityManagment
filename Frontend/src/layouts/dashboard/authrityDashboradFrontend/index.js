@@ -135,10 +135,9 @@ function Dashboard() {
       })
       .catch((error) => {});
   }, []);
-
   // מכניס את כל היחידות מהבנק
   useMemo(async () => {
-    if (user.admin == "0" || user.admin == "2" || user.admin == "3") {
+    if (user.admin == "0" || user.admin == "2" || user.admin == "3" || user.admin == "6") {
       axios
         .post(`http://localhost:5000/authrityManagmentAPI/Request/getRequestFullData`)
         .then(async (response) => {
@@ -183,12 +182,67 @@ function Dashboard() {
         });
     } else if (user.admin == "5") {
       setChosenPikod(user.pikod);
+      let body;
+      if (bankData != {}) {
+        body = {
+          gdods: bankData.Unit_bank?.Top[user.pikod],
+        };
+        if (!body.gdods) {
+          body = {
+            gdods: ["999"],
+          };
+        }
+      }
+
       axios
         .post(
           `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataByPikod/${user.pikod}`,
-          {
-            gdods: user.admin != 5 ? [] : bankData.Unit_bank.Top[user.pikod],
+          body
+        )
+        .then(async (response) => {
+          if (response.data.length > 0) {
+            if (Object.keys(bankData).length !== 0) {
+              response.data.forEach((r) => {
+                const gdodT = bankData.Unit_bank.gdods[r.gdodId];
+                r.gdodName = gdodT.name;
+                r.hativaId = gdodT.hativaId;
+                const hativaT = bankData.Unit_bank.hativas[r.hativaId];
+                r.hativaName = hativaT.name;
+                r.ogdaId = hativaT.ogdaId;
+                const ogdaT = bankData.Unit_bank.ogdas[r.ogdaId];
+                r.ogdaName = ogdaT.name;
+                r.pikodId = ogdaT.pikodId;
+                const pikodT = bankData.Unit_bank.pikods[r.pikodId];
+                r.pikodName = pikodT.name;
+              });
+              setRequestsData(response.data);
+              setFilteredRequests(response.data);
+            }
           }
+          // [...msdArray, ...response.data];
+          // console.log(msdArray);
+        })
+        .catch((error) => {
+          console.error(error);
+        });
+      axios
+        .get(`http://localhost:5000/authrityManagmentAPI/Profession/fullData`)
+        .then((response) => {
+          const temp = response.data.map((item) => ({
+            label: `${item.name} - ${item.number}`,
+            id: item._id,
+            stagesData: item.stagesData,
+          }));
+          setProfessionIdList(temp);
+          // console.log(temp);
+        })
+        .catch((error) => {
+          // console.log(error);
+        });
+    } else if (user.admin == "4") {
+      axios
+        .post(
+          `http://localhost:5000/authrityManagmentAPI/Request/getRequestFullDataID/${user.personalnumber}`
         )
         .then(async (response) => {
           if (response.data.length > 0) {

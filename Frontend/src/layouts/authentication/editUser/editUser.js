@@ -67,7 +67,10 @@ let { user } = isAuthenticated();
 // ? Hozla user ==> 0
 // ? ToraHailit user ==> 3
 function EditUser() {
+  const validFirstCharacters = ["s", "m", "c", "o"];
+
   const params = useParams();
+  const userId = params.id;
 
   const [editUserData, setEditUserData] = useState({
     firstName: "",
@@ -102,16 +105,17 @@ function EditUser() {
         console.log(error);
         console.log(error.code);
       });
-
-    axios
-      .post(`http://localhost:5000/authrityManagmentAPI/getuserbyid`, { userid: params.id })
-      .then((response) => {
-        setEditUserData(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-        console.log(error.code);
-      });
+    if (userId != "addUser") {
+      axios
+        .post(`http://localhost:5000/authrityManagmentAPI/getuserbyid`, { userid: userId })
+        .then((response) => {
+          setEditUserData(response.data);
+        })
+        .catch((error) => {
+          console.log(error);
+          console.log(error.code);
+        });
+    }
   }, []);
 
   const [pikods, setPikods] = useState([]);
@@ -155,6 +159,7 @@ function EditUser() {
   const handleCloseErrorModal = () => {
     setData({
       ...data,
+      errortype: "",
       loading: false,
       error: false,
       successmsg: false,
@@ -188,7 +193,7 @@ function EditUser() {
         textAlign="center"
       >
         <MDTypography variant="h1" fontWeight="medium" color="white" mt={1}>
-          פרטי המשתמש עודכנו בהצלחה
+          {userId != "addUser" ? "פרטי המשתמש עודכנו בהצלחה" : "המשתמש הוסף בהצלחה"}
         </MDTypography>
         <MDButton onClick={handleCloseSuccsecModal} variant="gradient" color="light">
           סגירה
@@ -215,16 +220,26 @@ function EditUser() {
         textAlign="center"
       >
         <MDTypography variant="h1" fontWeight="medium" color="white" mt={1}>
-          שגיאה בעדכון
+          {userId != "addUser"
+            ? "שגיאה בעדכון"
+            : data.errortype == "300"
+            ? "המשתמש כבר קיים, נסה לערוך במקום להוסיף"
+            : "שגיאה בהוספה"}
         </MDTypography>
 
         <DialogContent>
           <MDTypography variant="h6" fontWeight="medium" color="white" mt={1}>
-            אנא נסה שינית מאוחר יותר{" "}
+            {userId != "addUser" ? "אנא נסה שינית מאוחר יותר" : ""}
           </MDTypography>
-          <MDButton onClick={handleCloseErrorModal} variant="gradient" color="light">
-            סגירה
-          </MDButton>
+          {data.errortype != "300" ? (
+            <MDButton onClick={handleCloseErrorModal} variant="gradient" color="light">
+              סגירה
+            </MDButton>
+          ) : (
+            <MDButton onClick={handleCloseSuccsecModal} variant="gradient" color="light">
+              חזור לטבלת משתמשים
+            </MDButton>
+          )}
         </DialogContent>
       </MDBox>
     </Dialog>
@@ -312,6 +327,8 @@ function EditUser() {
       // toast.error(ErrorReason);
     }
     const c = editUserData.personalnumber.charAt(0);
+    const theNumbers = editUserData.personalnumber.substring(1);
+
     if (
       editUserData.personalnumber.length < 8 ||
       editUserData.personalnumber === "" ||
@@ -326,7 +343,10 @@ function EditUser() {
       ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין כדוגמה");
       // toast.error(ErrorReason);
     }
-
+    if (!/^\d+$/.test(theNumbers)) {
+      flag = false;
+      ErrorReason.push("שבע הספרות המ.א לאחר האות צריכים להיות מספרים");
+    }
     if (flag !== true) {
       ErrorReason.forEach((reason) => {
         toast.error(reason);
@@ -352,23 +372,48 @@ function EditUser() {
       frame: editUserData.admin == "1" ? editUserData.frame : null,
       pikod: editUserData.admin == "5" ? editUserData.pikod : null,
     };
-    await axios
-      .put(`http://localhost:5000/authrityManagmentAPI/user/update/${params.id}`, updateUser)
-      .then((res) => {
-        if (res.data.personalnumber === user.personalnumber) {
-          authenticate(res.data);
-          user = isAuthenticated().user;
+    if (userId != "addUser") {
+      await axios
+        .put(`http://localhost:5000/authrityManagmentAPI/user/update/${params.id}`, updateUser)
+        .then((res) => {
+          if (res.data.personalnumber === user.personalnumber) {
+            authenticate(res.data);
+            user = isAuthenticated().user;
+            const count = parseInt(localStorage.getItem("RefreshCount"), 10) + 1;
+            updateRefreshCount(count);
+          }
+          setData({ ...data, loading: false, error: false, successmsg: true });
           const count = parseInt(localStorage.getItem("RefreshCount"), 10) + 1;
           updateRefreshCount(count);
-        }
-        setData({ ...data, loading: false, error: false, successmsg: true });
-        const count = parseInt(localStorage.getItem("RefreshCount"), 10) + 1;
-        updateRefreshCount(count);
-      })
-      .catch((error) => {
-        console.log(error);
-        setData({ ...data, loading: false, error: true, successmsg: false });
-      });
+        })
+        .catch((error) => {
+          console.log(error);
+          setData({ ...data, loading: false, error: true, successmsg: false });
+        });
+    } else {
+      await axios
+        .post(`http://localhost:5000/authrityManagmentAPI/signup`, updateUser)
+        .then((res) => {
+          // console.log(`gotten new user from sign up`);
+          // console.log(`${res.data}`);
+          // console.log({ personalnumber: res.data.user.personalnumber });
+          // console.log(res.data.user.personalnumber);
+          if (data.admin === "4") {
+            authenticate(res.data);
+          }
+          setData({ ...data, loading: false, error: false, successmsg: true });
+          const count = parseInt(localStorage.getItem("RefreshCount"), 10) + 1;
+          updateRefreshCount(count);
+        })
+        .catch((error) => {
+          console.log(error.message);
+          if (error.message == "Request failed with status code 300") {
+            setData({ ...data, errortype: "300", loading: false, error: true, successmsg: false });
+          } else {
+            setData({ ...data, loading: false, error: true, successmsg: false });
+          }
+        });
+    }
   };
 
   const onSubmit = (event) => {
@@ -393,7 +438,7 @@ function EditUser() {
         textAlign="center"
       >
         <MDTypography variant="h4" fontWeight="medium" color="white" mt={1}>
-          {` עדכון פרטי משתמש`}
+          {userId != "addUser" ? "עדכון פרטי משתמש" : "הוספת משתמש"}
         </MDTypography>
       </MDBox>
       <MDBox pt={4} pb={3} px={3}>
@@ -409,6 +454,16 @@ function EditUser() {
               value={editUserData.personalnumber}
               fullWidth
               inputProps={{ maxLength: 8 }}
+              error={
+                editUserData.personalnumber.length > 0 &&
+                !validFirstCharacters.includes(editUserData.personalnumber.charAt(0).toLowerCase())
+              }
+              helperText={
+                editUserData.personalnumber.length > 0 &&
+                !validFirstCharacters.includes(editUserData.personalnumber.charAt(0).toLowerCase())
+                  ? "smco נא להזין מספר אישי עם קידומת"
+                  : ""
+              }
             />
           </MDBox>
           <MDBox mb={2}>
@@ -464,7 +519,8 @@ function EditUser() {
               <MenuItem value="2">מנחה הכשרות חילי</MenuItem>
               <MenuItem value="3">רמ"ד פיתוח המקצועיות</MenuItem>
               <MenuItem value="4">נציג יחידה</MenuItem>
-              <MenuItem value="5">מנהל פיקוד</MenuItem>
+              <MenuItem value="5">משתמש פיקוד</MenuItem>
+              <MenuItem value="6">מנהל מערכת</MenuItem>
             </Select>
           </FormControl>
 
@@ -544,39 +600,53 @@ function EditUser() {
             mt={3}
           >
             <MDBox px={5}>
-              <MDButton variant="gradient" color="mekatnar" type="submit" fullWidth>
-                עדכן
-              </MDButton>
+              {userId != "addUser" ? (
+                <MDButton variant="gradient" color="mekatnar" type="submit" fullWidth>
+                  עדכן
+                </MDButton>
+              ) : (
+                <MDButton variant="gradient" color="mekatnar" type="submit" fullWidth>
+                  הוסף
+                </MDButton>
+              )}
             </MDBox>
             <MDBox>
-              <MDButton
-                variant="gradient"
-                color="error"
-                fullWidth
-                onClick={() => {
-                  axios
-                    .post(`http://localhost:5000/authrityManagmentAPI/user/remove/${params.id}`)
-                    .then((response) => {
-                      if (params.id === user.id) {
-                        signout();
-                        user = isAuthenticated().user;
-                        window.location.reload(true);
+              {userId != "addUser" ? (
+                <MDButton
+                  variant="gradient"
+                  color="error"
+                  fullWidth
+                  onClick={() => {
+                    axios
+                      .post(`http://localhost:5000/authrityManagmentAPI/user/remove/${params.id}`)
+                      .then((response) => {
+                        if (params.id === user.id) {
+                          signout();
+                          user = isAuthenticated().user;
+                          window.location.reload(true);
+                          const count = parseInt(localStorage.getItem("RefreshCount"), 10) + 1;
+                          updateRefreshCount(count);
+                        }
+                        setData({ ...data, loading: false, error: false, successmsg: true });
+                        // console.log(response.data);
                         const count = parseInt(localStorage.getItem("RefreshCount"), 10) + 1;
                         updateRefreshCount(count);
-                      }
-                      setData({ ...data, loading: false, error: false, successmsg: true });
-                      // console.log(response.data);
-                      const count = parseInt(localStorage.getItem("RefreshCount"), 10) + 1;
-                      updateRefreshCount(count);
-                    })
-                    .catch((error) => {
-                      console.log(error);
-                    });
-                }}
-                size="medium"
-              >
-                מחק משתמש
-              </MDButton>
+                      })
+                      .catch((error) => {
+                        console.log(error);
+                      });
+                  }}
+                  size="medium"
+                >
+                  מחק משתמש
+                </MDButton>
+              ) : (
+                <Link to="/AdminManagementTable">
+                  <MDButton variant="gradient" color="error" fullWidth size="medium">
+                    ביטול
+                  </MDButton>
+                </Link>
+              )}
             </MDBox>
             <MDBox />
           </MDBox>

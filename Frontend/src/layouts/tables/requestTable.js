@@ -294,6 +294,7 @@ const requestTable = (props) => {
     }
 
     for (let i = 0; i < tempdata_to_excel.length; i++) {
+      console.log(tempdata_to_excel[i]);
       tempdata_to_excel[i].requestID
         ? (tempdata_to_excel[i].requestID_m = tempdata_to_excel[i].requestID)
         : (tempdata_to_excel[i].requestID = " ");
@@ -319,6 +320,10 @@ const requestTable = (props) => {
         ? (tempdata_to_excel[i].personalnumber_m = tempdata_to_excel[i].personalnumber)
         : (tempdata_to_excel[i].personalnumber_m = " ");
 
+      tempdata_to_excel[i].personalPhoneNumber
+        ? (tempdata_to_excel[i].personalPhoneNumber_m = tempdata_to_excel[i].personalPhoneNumber)
+        : (tempdata_to_excel[i].personalPhoneNumber_m = " ");
+
       tempdata_to_excel[i].professionId
         ? (tempdata_to_excel[i].professionId_m = tempdata_to_excel[i].professionId)
         : (tempdata_to_excel[i].professionId_m = " ");
@@ -326,6 +331,10 @@ const requestTable = (props) => {
       tempdata_to_excel[i].stageId
         ? (tempdata_to_excel[i].stageId_m = tempdata_to_excel[i].stageId)
         : (tempdata_to_excel[i].stageId_m = " ");
+
+      tempdata_to_excel[i].serviceType
+        ? (tempdata_to_excel[i].serviceType_m = tempdata_to_excel[i].serviceType)
+        : (tempdata_to_excel[i].serviceType_m = " ");
 
       tempdata_to_excel[i].appointmentDate
         ? (tempdata_to_excel[i].appointmentDate_m = tempdata_to_excel[i].appointmentDate)
@@ -371,11 +380,14 @@ const requestTable = (props) => {
       delete tempdata_to_excel[i].lastName;
       delete tempdata_to_excel[i].personalnumberCreator;
       delete tempdata_to_excel[i].personalnumber;
+      delete tempdata_to_excel[i].personalPhoneNumber;
 
       delete tempdata_to_excel[i].statusStr;
 
       delete tempdata_to_excel[i].professionId;
       delete tempdata_to_excel[i].stageId;
+      delete tempdata_to_excel[i].serviceType;
+
       delete tempdata_to_excel[i].appointmentDate;
       delete tempdata_to_excel[i].updatedAt;
       delete tempdata_to_excel[i].createdAt;
@@ -422,6 +434,8 @@ const requestTable = (props) => {
 
       professionId_m: "מקצוע מבוקש",
       stageId_m: "שלב מקצועי מבוקש",
+      serviceType_m: "סוג שירות",
+      personalPhoneNumber_m: "מס טלפון",
 
       appointmentDate_m: "תאריך זימון",
 
@@ -477,6 +491,8 @@ const requestTable = (props) => {
           name = `בקשות המערכת -  ${name1?.name}`;
         } else if (user.admin == "4") {
           name = "בקשות המערכת שלי";
+        } else if (user.admin == "6") {
+          name = "כל בקשות המערכת";
         } else {
           name = "בקשות המערכת";
         }
@@ -511,9 +527,9 @@ const requestTable = (props) => {
   const tableTittle = getTableName();
 
   const table = () => (
-    <MDBox pt={6} pb={3}>
+    <MDBox pt={6} pb={3} >
       <Grid container spacing={6}>
-        <Grid item xs={12}>
+        <Grid item xs={12} >
           <Card>
             <MDBox
               mx={2}
