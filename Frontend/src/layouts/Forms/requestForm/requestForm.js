@@ -620,7 +620,7 @@ export default function RequestForm() {
     const c = data.personalnumberCreator.charAt(0);
     const theNumbers = data.personalnumber.substring(1);
     const theNumbers2 = data.signaturePersonalnumber.substring(1);
-    if (!/^\d+$/.test(theNumbers2)) {
+    if (recommandationFile.length == 0 && !/^\d+$/.test(theNumbers2)) {
       flag = false;
       ErrorReason.push("שבע ספרות המ.א של הממליץ לאחר האות צריכים להיות מספרים");
     }
@@ -719,6 +719,10 @@ export default function RequestForm() {
     if (data.declaration === false) {
       flag = false;
       ErrorReason.push("אנא סמן את הצהרת מתמודד לקידום המקצועי ");
+    }
+    if (!value) {
+      flag = false;
+      ErrorReason.push("אנא מלא מקצוע קיים");
     }
     const c5 = data.signaturePersonalnumber.charAt(0);
 
