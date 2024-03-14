@@ -478,7 +478,10 @@ export default function RequestFormDB() {
         flag = false;
         ErrorReason.push("אנא הכנס שם משפחה");
       }
-      if (reportData.personalPhoneNumber == "" || !/^\d{10}$/.test(reportData.personalPhoneNumber)) {
+      if (
+        reportData.personalPhoneNumber == "" ||
+        !/^\d{10}$/.test(reportData.personalPhoneNumber)
+      ) {
         flag = false;
         ErrorReason.push("אנא הכנס מספר טלפון תקין");
       }
@@ -486,10 +489,7 @@ export default function RequestFormDB() {
         flag = false;
         ErrorReason.push("אנא הכנס דרגה");
       }
-      if (reportData.existingStageId == "" || reportData.existingStageId == "בחר") {
-        flag = false;
-        ErrorReason.push("אנא הכנס שלב מקצוע");
-      }
+
       const c = reportData.personalnumberCreator.charAt(0);
       const d = reportData.signaturePersonalnumber.charAt(0);
       const theNumbers = reportData.personalnumber.substring(1);
@@ -512,19 +512,20 @@ export default function RequestFormDB() {
         ErrorReason.push("שבע הספרות המ.א לאחר האות צריכים להיות מספרים");
       }
       if (
-        reportData.signaturePersonalnumber == "" ||
-        reportData.signaturePersonalnumber.length < 8 ||
-        !(
-          d.toLowerCase() === "s" ||
-          d.toLowerCase() === "c" ||
-          d.toLowerCase() === "o" ||
-          d.toLowerCase() === "m"
-        )
+        reportData.recommandationFileId == "" &&
+        (reportData.signaturePersonalnumber == "" ||
+          reportData.signaturePersonalnumber.length < 8 ||
+          !(
+            d.toLowerCase() === "s" ||
+            d.toLowerCase() === "c" ||
+            d.toLowerCase() === "o" ||
+            d.toLowerCase() === "m"
+          ))
       ) {
         flag = false;
         ErrorReason.push("s1234567 - אנא הזן מספר אישי תקין של הממליץ כדוגמה");
       }
-      if (!/^\d+$/.test(theNumbers2)) {
+      if (reportData.recommandationFileId == "" && !/^\d+$/.test(theNumbers2)) {
         flag = false;
         ErrorReason.push("שבע ספרות המ.א של הממליץ לאחר האות צריכים להיות מספרים");
       }
@@ -545,14 +546,15 @@ export default function RequestFormDB() {
         ErrorReason.push("אנא מלא סוג שירות ");
       }
       if (
-        reportData.signatureName == "" ||
-        reportData.signatureRole == "" ||
-        reportData.signaturePersonalnumber == "" ||
-        reportData.signatureRank == "" ||
-        reportData.recommandation == ""
+        reportData.recommandationFileId == "" &&
+        (reportData.signatureName == "" ||
+          reportData.signatureRole == "" ||
+          reportData.signaturePersonalnumber == "" ||
+          reportData.signatureRank == "" ||
+          reportData.recommandation == "")
       ) {
         flag = false;
-        ErrorReason.push("יש להשלים את פרטי חוות הדעת וכל פרטי הממליץ");
+        ErrorReason.push("אנא השלם את פרטי החוות דעת - ע”י מילוי השדות ו/או העלאת הקובץ");
       }
       if (!currentProfessionId) {
         flag = false;
