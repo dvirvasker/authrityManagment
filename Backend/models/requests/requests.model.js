@@ -16,8 +16,8 @@ const requestSchema = new mongoose.Schema(
     personalnumber: { type: String, required: true },
     personalnumberCreator: { type: String, required: true },
     medicalProfile: { type: String, required: true },
-    personalPhoneNumber: { type: String, required: true },
-    
+    personalPhoneNumber: { type: String, default: "" },
+
     gdodId: { type: String, require: true, default: "" },
     professionId: { type: String, require: true },
     stageId: { type: String, require: true },
