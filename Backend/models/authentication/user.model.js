@@ -17,6 +17,7 @@ const UserSchema = new mongoose.Schema(
     ? 3 – רמ"ד פיתוח המקצועיות
     ? 4 – נציג יחידה
     ? 5 – משתמש פיקוד
+    ? 6 – מנהל מערכת
      */
 
     approved: { type: Boolean, default: false },

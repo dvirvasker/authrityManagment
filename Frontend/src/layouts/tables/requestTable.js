@@ -42,7 +42,7 @@ import DataTable from "examples/Tables/DataTable";
 
 // Data
 
-import { Autocomplete, Dialog, DialogContent, Icon, TextField } from "@mui/material";
+import { Autocomplete, Dialog, DialogContent, Icon, Switch, TextField } from "@mui/material";
 import Tooltip from "@mui/material/Tooltip";
 import requestTableData from "layouts/tables/data/requestTable";
 import soldierKevaTableData from "layouts/tables/data/soldierKevaTable";
@@ -64,6 +64,7 @@ const requestTable = (props) => {
   const [dbError, setDbError] = useState(false);
   const [toAddFile, setToAddFile] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [canAddRequest, setCanAddRequest] = useState(false);
 
   const [professions, settyprofessions] = useState("בחר");
   const [frame, setFrame] = useState("בחר");
@@ -140,6 +141,16 @@ const requestTable = (props) => {
   }, [frame]);
 
   useEffect(() => {
+    axios
+      .get(`http://localhost:5000/authrityManagmentAPI/System/findDefualt`)
+      .then((response) => {
+        setCanAddRequest(response.data.canAddRequest);
+        // console.log(response.data.canAddRequest);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+
     axios
       .get(`http://localhost:5000/authrityManagmentAPI/Profession/fullData`)
       .then((response) => {
@@ -526,10 +537,30 @@ const requestTable = (props) => {
   const filteredGdods = gdods.filter((gdod) => gdod.hativaId === chosenHativa);
   const tableTittle = getTableName();
 
+  const handleAddRequestSwitch = () => {
+    axios
+      .put(`http://localhost:5000/authrityManagmentAPI/System/update`, {
+        canAddRequest: !canAddRequest,
+      })
+      .then((response) => {
+        setCanAddRequest(response.data.canAddRequest);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
   const table = () => (
-    <MDBox pt={6} pb={3} >
+    <MDBox pt={6} pb={3}>
       <Grid container spacing={6}>
-        <Grid item xs={12} >
+        <Grid item xs={12}>
+          {user.admin == "6" && (
+            <Switch
+              sx={{ mb: 3, mt: -5 }}
+              checked={canAddRequest}
+              onChange={handleAddRequestSwitch}
+            />
+          )}
           <Card>
             <MDBox
               mx={2}
@@ -546,26 +577,27 @@ const requestTable = (props) => {
               </MDTypography>
               <Grid container justifyContent="flex-end">
                 {/* <Link to="/UploadEcxelFile"> */}
-                {props.requestType === "all" ||
-                  (props.requestType.length == 7 && (
-                    <Grid item xs={2} md={1} xl={0.5}>
-                      <Tooltip title="הוסף בקשה חדשה" arrow>
-                        <MDButton
-                          variant="gradient"
-                          onClick={() => setToAddFile(true)}
-                          // onClick={() => {
-                          //   // setIsInfoPressed(true);
-                          //   // setpressedID(hozla._id);
-                          // }}
-                          circular="true"
-                          iconOnly="true"
-                          size="medium"
-                        >
-                          <Icon>add</Icon>
-                        </MDButton>
-                      </Tooltip>
-                    </Grid>
-                  ))}
+                {canAddRequest &&
+                  (props.requestType === "all" ||
+                    (props.requestType.length == 7 && (
+                      <Grid item xs={2} md={1} xl={0.5}>
+                        <Tooltip title="הוסף בקשה חדשה" arrow>
+                          <MDButton
+                            variant="gradient"
+                            onClick={() => setToAddFile(true)}
+                            // onClick={() => {
+                            //   // setIsInfoPressed(true);
+                            //   // setpressedID(hozla._id);
+                            // }}
+                            circular="true"
+                            iconOnly="true"
+                            size="medium"
+                          >
+                            <Icon>add</Icon>
+                          </MDButton>
+                        </Tooltip>
+                      </Grid>
+                    )))}
 
                 <Grid item xs={2} md={1} xl={0.5}>
                   <Tooltip title="הורדת קובץ אקסל" arrow>

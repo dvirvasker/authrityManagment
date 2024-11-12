@@ -76,12 +76,14 @@ app.use("/authrityManagmentAPI/ExistingProfession", ExistingProfession);
 const Frame = require("./routes/frames/frames");
 app.use("/authrityManagmentAPI/Frame", Frame);
 
-
 const Stage = require("./routes/stages/stages");
 app.use("/authrityManagmentAPI/Stage", Stage);
 
 const Request = require("./routes/requests/requests");
 app.use("/authrityManagmentAPI/Request", Request);
+
+const SystemCanEdit = require("./routes/AdminCanEdit/canEditSystem");
+app.use("/authrityManagmentAPI/System", SystemCanEdit);
 
 //* file uploader Routes
 // upload files
@@ -128,7 +130,7 @@ getBanks().then(() => {
   console.log(Unit_bank);
 });
 
-app.get("/authrityManagmentAPI/get_banks", async (req, res) => {
+app.get("/api/get_banks", async (req, res) => {
   res.json({ data: { Unit_bank, Magadal_bank } });
 });
 
